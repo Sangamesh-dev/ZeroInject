@@ -175,6 +175,12 @@ npm run dev -- --port 5173
 
 ---
 
+## 📝 Blog Post
+Full technical breakdown of the architecture, consensus engine, and benchmark results:
+→ [Prompt Injection Is the New SQL Injection](https://dev.to/sangamesh_dandin/prompt-injection-is-the-new-sql-injection-heres-the-system-we-built-to-stop-it-3cg8)
+
+---
+
 ## Troubleshooting
 
 - **`uvicorn: command not found`** — Your virtual environment isn't active. Run `activate` first.
