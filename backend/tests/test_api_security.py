@@ -4,6 +4,9 @@ Locking the API down: keys, roles, rate limits, body and input size, content typ
 Gate statement for the register: these are new holes closed this week, not v1 behaviour.
 """
 import hashlib
+import math
+import threading
+import time
 
 import pytest
 
@@ -157,6 +160,96 @@ def test_wrong_keys_from_one_address_are_limited_too(make_client, monkeypatch):
     client = make_client(FakeDetector(score=0.1), key="not-the-key")
     codes = [client.get("/api/stats").status_code for _ in range(5)]
     assert codes.count(401) == 3 and codes.count(429) == 2
+
+
+# --- what the week 4 review found: a refusal counted, and Retry-After lied ---
+
+def test_a_refused_request_does_not_count_towards_the_limit(monkeypatch):
+    import security
+
+    security.seen.clear()
+    assert security.over_limit("bucket", 2) is None
+    assert security.over_limit("bucket", 2) is None
+    first = security.over_limit("bucket", 2)
+    assert first is not None
+    for _ in range(40):
+        again = security.over_limit("bucket", 2)
+    assert again is not None
+    assert again <= first, "40 refusals must not push the wait further out"
+    assert len(security.seen["bucket"]) == 2, "only the two calls that were served are counted"
+
+
+def test_retry_after_is_long_enough_and_no_longer(monkeypatch):
+    import security
+
+    monkeypatch.setattr(security, "WINDOW_SECONDS", 2)
+    security.seen.clear()
+    assert security.over_limit("bucket", 1) is None
+    wait = security.over_limit("bucket", 1)
+    assert 1 <= wait <= 2
+    time.sleep(wait)
+    assert security.over_limit("bucket", 1) is None, "the wait it asked for was not enough"
+
+
+def test_after_waiting_retry_after_the_next_request_works(make_client, monkeypatch):
+    import security
+
+    monkeypatch.setattr(security, "WINDOW_SECONDS", 2)
+    monkeypatch.setattr(security, "LIMITS", {**security.LIMITS, "chat": 2})
+    security.seen.clear()
+    client = make_client(FakeDetector(score=0.1), key=CHAT_KEY)
+    ask = lambda: client.post("/api/analyze", json={"input": "hello"})
+
+    assert [ask().status_code for _ in range(2)] == [200, 200]
+    refused = [ask() for _ in range(40)]
+    assert {r.status_code for r in refused} == {429}
+    wait = int(refused[-1].headers["Retry-After"])
+    assert 1 <= wait <= 2
+    time.sleep(wait)
+    assert ask().status_code == 200, "the 40 refusals kept pushing the window"
+
+
+def test_counting_is_safe_when_many_requests_arrive_at_once():
+    import security
+
+    security.seen.clear()
+    allowed = []
+    start = threading.Barrier(20)
+
+    def call():
+        start.wait()
+        for _ in range(10):
+            if security.over_limit("rush", 50) is None:
+                allowed.append(1)
+
+    threads = [threading.Thread(target=call) for _ in range(20)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=30)
+    assert sum(allowed) == 50, f"200 calls against a limit of 50 let {sum(allowed)} through"
+    assert len(security.seen["rush"]) == 50
+
+
+def test_addresses_are_forgotten_once_their_window_has_passed(monkeypatch):
+    import security
+
+    monkeypatch.setattr(security, "WINDOW_SECONDS", 1)
+    security.seen.clear()
+    for number in range(500):
+        security.over_limit(f"failed:10.0.0.{number}", 10)
+    assert len(security.seen) == 500
+    time.sleep(1.1)
+    security.over_limit("failed:10.0.0.1", 10)
+    assert len(security.seen) < 10, f"{len(security.seen)} buckets are still held"
+
+
+def test_the_window_is_configurable():
+    import os
+
+    import security
+
+    assert security.WINDOW_SECONDS == int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
 
 
 def test_the_limits_are_configurable():

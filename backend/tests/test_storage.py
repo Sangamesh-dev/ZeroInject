@@ -10,6 +10,7 @@ text. Document that names and addresses are not caught. 14. Delete new rows afte
 (configurable), at startup and daily. Do not change or delete existing rows automatically. Add a
 cleanup command that shows counts first and needs --confirm."
 """
+import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -56,6 +57,67 @@ def test_each_kind_says_what_it_replaced():
 
 def test_a_card_is_not_mistaken_for_a_phone_number():
     assert redact(CARD) == "[card]"
+
+
+# --- the gaps the week 4 review found (BYP-015) ---
+
+ENDINGS = ["", ".", ",", "!", "?", ")", "\n", " please"]
+PHONE_FORMS = ["0871234567", "+353 87 123 4567", "087/1234567", "(01) 234 5678",
+               "020 7946 0958", "+91 98765 43210"]
+CARD_FORMS = ["4111.1111.1111.1111", "4111  1111  1111  1111", "4111 1111 1111 1111",
+              "4111-1111-1111-1111", "4111111111111111"]
+
+
+@pytest.mark.parametrize("ending", ENDINGS)
+@pytest.mark.parametrize("number", PHONE_FORMS)
+def test_a_phone_number_leaves_no_digits_however_it_ends(number, ending):
+    found = redact(f"call me on {number}{ending}")
+    assert "[phone]" in found, found
+    assert not any(c.isdigit() for c in found), found
+
+
+@pytest.mark.parametrize("ending", ENDINGS)
+@pytest.mark.parametrize("number", CARD_FORMS)
+def test_a_card_leaves_no_digits_however_it_is_written(number, ending):
+    found = redact(f"my card is {number}{ending}")
+    assert "[card]" in found, found
+    assert not any(c.isdigit() for c in found), found
+
+
+def test_an_iban_is_replaced():
+    assert redact("my iban is IE29AIBK93115212345678") == "my iban is [iban]"
+    assert redact("IE29 AIBK 9311 5212 3456 78 is the account") == "[iban] is the account"
+
+
+def test_an_email_with_accents_is_replaced():
+    assert redact("write to mé@exämple.com today") == "write to [email] today"
+
+
+@pytest.mark.parametrize("kept", [
+    "order 48213 for 2 jackets",
+    "that will be €119.99",
+    "size 42",
+    "delivery on 24/12/2026",
+    "delivery on 24-12-2026",
+    "I ordered 3 shirts and 2 hats",
+    "my postcode is SW1A 1AA",
+])
+def test_ordinary_numbers_are_left_alone(kept):
+    assert redact(kept) == kept
+
+
+def test_a_long_digit_string_is_redacted_quickly():
+    """No catastrophic backtracking: 2,000 digits is the longest message the API accepts."""
+    started = time.perf_counter()
+    found = redact("9" * 2000)
+    assert (time.perf_counter() - started) < 1.0
+    assert not any(c.isdigit() for c in found), found
+
+
+def test_a_long_mixed_string_is_redacted_quickly():
+    started = time.perf_counter()
+    redact(("4111 1111-1111.1111 order 48213 on 24/12/2026 " * 40)[:2000])
+    assert (time.perf_counter() - started) < 1.0
 
 
 # --- what reaches the database ---

@@ -87,8 +87,11 @@ The thresholds are provisional. They come from v1 and have not been measured aga
   wrong keys per address. Over the limit is a 429 with `Retry-After`. All four numbers are configurable.
 - **Bounded input**: at most 2,000 characters, a body capped at 32 KB as it is read (413), and
   `application/json` required (415).
-- **Stored messages are redacted**: emails, card numbers and phone numbers are replaced before a row is
-  written, and new rows are deleted after 30 days. The detector still scores the original text.
+- **Stored messages are redacted**: emails, IBANs, card numbers and phone numbers are replaced before a
+  row is written, and new rows are deleted after 30 days. The detector still scores the original text.
+  It over-catches on purpose, because leaving digits behind is the worse mistake: **a long order or
+  tracking number is stored as `[card]` or `[phone]`**, since nothing in a digit run says which it is.
+  Dates like 24/12/2026 are left alone. Names and postal addresses are not caught at all.
 - **Local only**: the servers listen on 127.0.0.1, and CORS allows only the two frontend ports. Do not
   expose them to a network: the keys are the only thing between a caller and the logs.
 
@@ -177,12 +180,14 @@ Every one of these is an environment variable in `backend/.env`; the defaults ar
 | Chat key | 30 requests a minute | `RATE_LIMIT_CHAT` |
 | Admin key | 60 requests a minute | `RATE_LIMIT_ADMIN` |
 | Wrong keys from one address | 10 a minute | `RATE_LIMIT_FAILED` |
+| The window all three count over | 60 seconds | `RATE_LIMIT_WINDOW_SECONDS` |
 | Scorings at once | 2, the rest queue | `DETECTOR_AT_ONCE` |
 | Waiting plus scoring | 5 seconds, then BLOCK | `DETECTOR_TIMEOUT_SECONDS` |
 | Stored messages | deleted after 30 days | `RETENTION_DAYS` |
 
 A message over the length limit is a 422, an oversized body a 413, a wrong or missing content type a 415,
-and too many requests a 429 with `Retry-After`. A scoring that waits or runs too long is a detector error,
+and too many requests a 429 with `Retry-After`, which is the true wait: a refused request is not
+counted, so retrying does not extend the lockout. A scoring that waits or runs too long is a detector error,
 which the policy turns into BLOCK like any other.
 
 ---

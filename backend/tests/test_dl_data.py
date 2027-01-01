@@ -1,7 +1,10 @@
-"""Dev split, window scoring and origin weights. No torch, no downloads: these run in either venv."""
+"""Dev split, window scoring and origin weights. No torch and no downloads, but dl.data reaches
+ml.build, which needs numpy, scipy and scikit-learn: with only the API packages this module skips."""
 import pytest
 
-from dl import data
+pytest.importorskip("sklearn", reason="needs requirements-ml.txt")
+
+from dl import data  # noqa: E402
 
 
 def row(i, label=1, source="gandalf", family="override", group=None, text=None):

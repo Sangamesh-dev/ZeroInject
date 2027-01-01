@@ -6,11 +6,11 @@ reply, a log line or an error message. The server refuses to start unless both h
 """
 import hashlib
 import hmac
-import math
 import logging
+import math
 import os
+import threading
 import time
-from collections import defaultdict
 
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -26,10 +26,15 @@ LIMITS = {
     "admin": int(os.getenv("RATE_LIMIT_ADMIN", "60")),
     "failed": int(os.getenv("RATE_LIMIT_FAILED", "10")),  # a minute, per address
 }
-WINDOW_SECONDS = 60
+WINDOW_SECONDS = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
+MOST_BUCKETS = 10_000  # past this, old buckets are swept even inside a window
 MAX_BODY_BYTES = int(os.getenv("MAX_BODY_BYTES", str(32 * 1024)))
 
-seen: dict[str, list[float]] = defaultdict(list)  # one process, one dict: restarting clears it
+# One process, one dict: restarting clears it. The lock matters because FastAPI runs these
+# endpoints in a thread pool, so two requests can count at the same moment.
+seen: dict[str, list[float]] = {}
+_lock = threading.Lock()
+_swept = 0.0
 
 
 def check_keys_present() -> None:
@@ -55,15 +60,33 @@ def address(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def _forget_old(now: float) -> None:
+    """Drop buckets whose calls have all aged out, so a flood of addresses cannot grow memory."""
+    global _swept
+    if now - _swept < WINDOW_SECONDS and len(seen) <= MOST_BUCKETS:
+        return
+    _swept = now
+    for bucket in [b for b, hits in seen.items() if not hits or now - hits[-1] >= WINDOW_SECONDS]:
+        del seen[bucket]
+
+
 def over_limit(bucket: str, limit: int) -> int | None:
-    """Count this call. Returns the seconds to wait if the bucket is now over its limit."""
+    """
+    Count this call unless it is refused. Returns the seconds to wait when the bucket is full.
+
+    A refused call is NOT counted: counting it would push the window forward with every retry, so
+    a client that kept trying could never get back in and the Retry-After it was given would be a
+    lie. The wait is the time until the oldest counted call leaves the window.
+    """
     now = time.monotonic()
-    hits = [t for t in seen[bucket] if now - t < WINDOW_SECONDS]
-    hits.append(now)
-    seen[bucket] = hits
-    if len(hits) > limit:
-        # When the oldest call in the window falls out, there is room again.
-        return min(WINDOW_SECONDS, max(1, math.ceil(WINDOW_SECONDS - (now - hits[0]))))
+    with _lock:
+        _forget_old(now)
+        hits = [t for t in seen.get(bucket, ()) if now - t < WINDOW_SECONDS]
+        if len(hits) >= limit:
+            seen[bucket] = hits
+            return min(WINDOW_SECONDS, max(1, math.ceil(hits[0] + WINDOW_SECONDS - now)))
+        hits.append(now)
+        seen[bucket] = hits
     return None
 
 
