@@ -46,7 +46,8 @@ def source_average(rows: list[dict], flags: list[bool], label: int) -> dict:
     return {"average": sum(counted.values()) / len(counted) if counted else None,
             "rows_needed": enough, "counted": sorted(counted),
             "too_small_to_average": [name for name in parts if name not in counted],
-            "worst": max(counted, key=counted.get) if counted else None, "sources": parts}
+            # worst means fewest attacks found, or most normal messages flagged
+            "worst": (min if label else max)(counted, key=counted.get) if counted else None, "sources": parts}
 
 
 def choose_average_threshold(rows: list[dict], scores, target) -> float | None:

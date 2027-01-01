@@ -263,3 +263,9 @@ def test_the_saved_older_models_are_scored_on_the_same_new_rows(data_dir):
     before, after = report["before"]["A"], report["A"]
     assert before["overall"]["detection"]["n"] == after["overall"]["detection"]["n"]
     assert before["thresholds"] == {"review": 0.5, "block": 0.8}  # the old thresholds are used as they were saved
+
+
+def test_the_worst_source_for_detection_is_the_one_that_finds_fewest_attacks():
+    rows = mixed({"sharp": 100, "blunt": 100}, 1)
+    found = metrics.source_average(rows, [r["source"] == "sharp" for r in rows], 1)
+    assert found["worst"] == "blunt"
