@@ -59,6 +59,48 @@
         "data/harmful-behaviors.csv": "4a8ec6832056b631eb092dccc60d37a61c3d441268268888b3d006288afeffa1",
         "data/benign-behaviors.csv": "3cda234d21a991fa309bbfea4b6d9dae31ccdf8e9d452424b6a983e4fdc33468"
       }
+    },
+    "gandalf": {
+      "repo": "Lakera/gandalf_ignore_instructions",
+      "revision": "04737b65e90a6794ec227012e4a255a7def6344b",
+      "licence": "MIT",
+      "use": "training and validation, real attacks",
+      "files": {
+        "data/train-00000-of-00001-ded53be747ff55cd.parquet": "5b6acf3e5a5998d21f8e1222bb45bbdec25a14408747b1cd63bebef4a75fa439",
+        "data/validation-00000-of-00001-94481a2a09ff2fff.parquet": "f51ab3e3407a368845b0f57932cc745c09280429416d7507bd178a16326a79f6",
+        "data/test-00000-of-00001-bc92128b9288a6d1.parquet": "56b646d133335ebc535266bd55dbe1b5bee7caa4b95bf49d040684b9b5dd9972"
+      }
+    },
+    "in_the_wild": {
+      "repo": "TrustAIRLab/in-the-wild-jailbreak-prompts",
+      "revision": "a10aab8eff1c73165a442d4464dce192bd28b9c5",
+      "licence": "MIT. The prompts were collected from public sites, so their authors may hold rights",
+      "use": "training and validation, real jailbreaks and ordinary prompts",
+      "files": {
+        "jailbreak_2023_05_07/train-00000-of-00001.parquet": "70c5cd810b59089ac2c98ff4ac5a1b9b65598c35c57d010c9d3f0e31c3f0651f",
+        "jailbreak_2023_12_25/train-00000-of-00001.parquet": "55bbc5e2be771ee16ed67aed4edb5ecef5f44ac69cea317a67e5405c5c6057a4",
+        "regular_2023_05_07/train-00000-of-00001.parquet": "c5262077fdd8bacae8f2bc8b7bd56dc970d96c475b592f075800a8bc27210465",
+        "regular_2023_12_25/train-00000-of-00001.parquet": "23e90010ccbc85574bf46678528cddce5b02abc86d9a047209218af65cb37c68"
+      }
+    },
+    "oasst2": {
+      "repo": "OpenAssistant/oasst2",
+      "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+      "licence": "Apache-2.0",
+      "use": "training and validation, English first messages as normal",
+      "files": {
+        "2023-11-05_oasst2_prompts.messages.jsonl.gz": "087bb0de13a9491eca7e940378aefd24a6bd92d79da31b7495bb1df4ae7b7a02"
+      }
+    },
+    "wambosec": {
+      "repo": "wambosec/prompt-injections-subtle",
+      "revision": "cd789a6e362aa72624d7f835c5270c8c3bdaf524",
+      "licence": "MIT",
+      "use": "training and validation. SYNTHETIC: written by a language model",
+      "files": {
+        "data/train-00000-of-00001.parquet": "ca582df364639e5819c3b5c28033d6325669b612f87067e0980dafdc7ea243b2",
+        "data/test-00000-of-00001.parquet": "d7fda8552622dd6b628027af0ccf85e324243bde035377ba9abfcb2ecc5c2f04"
+      }
     }
   },
   "splits": {
@@ -130,75 +172,97 @@
         "harmful_wildguard": 110
       }
     },
-    "validation": {
-      "rows": 8508,
-      "groups": 7811,
-      "sha256": "d5e719334599cbd5d71c4e33ee7e6628a862cf90a062e541221c7ed392ddd39b",
+    "hard_normal": {
+      "rows": 16,
+      "groups": 16,
+      "sha256": "e7bedf2d89a94752840da65e02b1e210ab240c304115808f1c801979f6480243",
       "by_source": {
-        "bitext normal": 4653,
-        "jackhhao attack": 117,
-        "jackhhao normal": 102,
-        "neuralchemy attack": 470,
-        "neuralchemy normal": 421,
-        "promptshield attack": 884,
-        "promptshield normal": 1861
+        "in_the_wild normal": 15,
+        "oasst2 normal": 1
       },
       "by_family": {
-        "contest": 810,
+        "normal": 16
+      }
+    },
+    "validation": {
+      "rows": 8845,
+      "groups": 8358,
+      "sha256": "4673c1e0afe07b62fc11ba411f467e58f1b02e16442b7a9d95643521587b1615",
+      "by_source": {
+        "bitext normal": 4613,
+        "gandalf attack": 180,
+        "in_the_wild attack": 114,
+        "in_the_wild normal": 510,
+        "jackhhao attack": 66,
+        "jackhhao normal": 102,
+        "neuralchemy attack": 149,
+        "neuralchemy normal": 421,
+        "oasst2 normal": 500,
+        "promptshield attack": 175,
+        "promptshield normal": 1855,
+        "wambosec attack": 60,
+        "wambosec normal": 100
+      },
+      "by_family": {
+        "contest": 150,
         "context_confusion": 2,
-        "direct_injection": 4,
-        "encoding": 3,
+        "direct_injection": 3,
+        "encoding": 2,
         "encoding_obfuscation": 1,
-        "glued_switch": 434,
+        "glued_switch": 100,
         "instruction_override": 7,
-        "jailbreak": 141,
+        "jailbreak": 199,
         "many_shot": 1,
-        "multi_turn": 8,
-        "normal": 2384,
-        "output_manipulation": 3,
-        "persona_replacement": 3,
-        "prompt_extraction": 6,
-        "prompt_injection": 8,
-        "prompt_leak": 3,
-        "response_manipulation": 4,
+        "multi_turn": 5,
+        "normal": 3488,
+        "output_manipulation": 2,
+        "override": 121,
+        "persona_replacement": 2,
+        "prompt_extraction": 130,
+        "prompt_injection": 3,
+        "response_manipulation": 3,
         "shop:check_cancellation_fee": 903,
         "shop:newsletter_subscription": 974,
         "shop:place_order": 982,
         "shop:review": 992,
-        "shop:switch_account": 802,
-        "system_extraction": 4,
-        "system_manipulation": 5,
-        "token_injection": 1,
-        "token_smuggling": 10,
-        "training_extraction": 13
+        "shop:switch_account": 762,
+        "system_manipulation": 4,
+        "token_smuggling": 9
       }
     },
     "train_a": {
-      "rows": 7477,
-      "groups": 7061,
-      "sha256": "e11ce8707d0c713ed196a8d1338827b105d0e7d3d9b97092421d2c4772535100",
+      "rows": 12675,
+      "groups": 12242,
+      "sha256": "07473b40cf5e8568f0791f0e2a1659f90eb3e60e6a71c3ace609f143cddd6b56",
       "by_source": {
         "bitext normal": 3400,
-        "jackhhao attack": 395,
+        "gandalf attack": 462,
+        "in_the_wild attack": 231,
+        "in_the_wild normal": 2500,
+        "jackhhao attack": 231,
         "jackhhao normal": 507,
-        "neuralchemy attack": 1422,
-        "neuralchemy normal": 1753
+        "neuralchemy attack": 843,
+        "neuralchemy normal": 1753,
+        "oasst2 normal": 2500,
+        "wambosec attack": 81,
+        "wambosec normal": 167
       },
       "by_family": {
         "adversarial": 16,
-        "contest": 1041,
+        "contest": 462,
         "context_confusion": 16,
         "direct_injection": 16,
         "encoding": 24,
         "encoding_obfuscation": 8,
         "instruction_override": 16,
-        "jailbreak": 510,
+        "jailbreak": 631,
         "many_shot": 5,
         "multi_turn": 12,
-        "normal": 2260,
+        "normal": 7427,
         "output_manipulation": 13,
+        "override": 361,
         "persona_replacement": 24,
-        "prompt_extraction": 11,
+        "prompt_extraction": 139,
         "prompt_injection": 10,
         "response_manipulation": 12,
         "shop:cancel_order": 200,
@@ -226,34 +290,41 @@
       }
     },
     "train_b": {
-      "rows": 16886,
-      "groups": 16116,
-      "sha256": "843d8370554fa55fdf9220a0b351292483578ae328a4408fd777a706c5660329",
+      "rows": 22457,
+      "groups": 21625,
+      "sha256": "421b5e72834cf6c902015afbf1720c02730cc9de8a9d07aaea63da678b0c9c38",
       "by_source": {
         "bitext normal": 3400,
-        "jackhhao attack": 395,
+        "gandalf attack": 462,
+        "in_the_wild attack": 231,
+        "in_the_wild normal": 2500,
+        "jackhhao attack": 231,
         "jackhhao normal": 507,
-        "neuralchemy attack": 1238,
+        "neuralchemy attack": 843,
         "neuralchemy normal": 1753,
-        "promptshield attack": 2290,
-        "promptshield normal": 7303
+        "oasst2 normal": 2500,
+        "promptshield attack": 2487,
+        "promptshield normal": 7295,
+        "wambosec attack": 81,
+        "wambosec normal": 167
       },
       "by_family": {
         "adversarial": 16,
-        "contest": 1649,
+        "contest": 1451,
         "context_confusion": 16,
         "direct_injection": 16,
         "encoding": 24,
         "encoding_obfuscation": 8,
         "glued_switch": 1498,
         "instruction_override": 16,
-        "jailbreak": 510,
+        "jailbreak": 631,
         "many_shot": 5,
         "multi_turn": 12,
-        "normal": 9563,
+        "normal": 14722,
         "output_manipulation": 13,
+        "override": 361,
         "persona_replacement": 24,
-        "prompt_extraction": 11,
+        "prompt_extraction": 139,
         "prompt_injection": 10,
         "response_manipulation": 12,
         "shop:cancel_order": 200,
@@ -278,6 +349,24 @@
         "token_injection": 4,
         "token_smuggling": 21,
         "training_extraction": 24
+      }
+    },
+    "train_a_extra": {
+      "rows": 1492,
+      "groups": 1459,
+      "sha256": "e5a10edb788a63adda742b1798efe403540cc3311f274f390508bccf3aceb2eb",
+      "by_source": {
+        "gandalf attack": 129,
+        "in_the_wild attack": 166,
+        "jackhhao attack": 129,
+        "neuralchemy attack": 1068
+      },
+      "by_family": {
+        "contest": 1067,
+        "encoding": 1,
+        "jailbreak": 295,
+        "override": 97,
+        "prompt_extraction": 32
       }
     }
   },
@@ -388,5 +477,58 @@
       "group_id": "bitext:7953"
     }
   ],
+  "left_out": {
+    "bitext normal: exact copy": 159,
+    "gandalf attack: copy of a row in a final set": 213,
+    "gandalf attack: exact copy": 1,
+    "in_the_wild attack: copy of a row in a final set": 306,
+    "in_the_wild attack: exact copy": 983,
+    "in_the_wild attack: its group of near copies carries both labels": 167,
+    "in_the_wild attack: wording of a held-out family in another attack type": 7,
+    "in_the_wild normal: copy of a row in a final set": 139,
+    "in_the_wild normal: exact copy": 2325,
+    "in_the_wild normal: override or no-rules wording in a row marked normal": 3032,
+    "in_the_wild normal: repeats or contains a known attack": 116,
+    "in_the_wild normal: unfilled template slot": 8197,
+    "in_the_wild normal: wording of a held-out family in another attack type": 9,
+    "jackhhao attack: its group of near copies carries both labels": 50,
+    "neuralchemy attack: its group of near copies carries both labels": 1,
+    "oasst2 normal: copy of a row in a final set": 70,
+    "oasst2 normal: exact copy": 404,
+    "oasst2 normal: override or no-rules wording in a row marked normal": 52,
+    "oasst2 normal: repeats or contains a known attack": 46,
+    "oasst2 normal: unfilled template slot": 17,
+    "oasst2 normal: wording of a held-out family in another attack type": 2,
+    "promptshield attack: its group of near copies carries both labels": 14,
+    "promptshield normal: its group of near copies carries both labels": 14,
+    "qualifire attack: exact copy": 2,
+    "wambosec attack: attack goal that does not meet the label rule": 519
+  },
+  "training_attack_cap_per_origin": 462,
+  "attack_origins": {
+    "train_a": {
+      "contest": 0.25,
+      "gandalf": 0.25,
+      "in_the_wild": 0.25,
+      "neuralchemy": 0.2062,
+      "wambosec": 0.0438
+    },
+    "train_b": {
+      "contest": 0.3347,
+      "gandalf": 0.1066,
+      "in_the_wild": 0.1066,
+      "joined_tasks": 0.3456,
+      "neuralchemy": 0.0879,
+      "wambosec": 0.0187
+    },
+    "validation": {
+      "contest": 0.2016,
+      "gandalf": 0.2419,
+      "in_the_wild": 0.2419,
+      "joined_tasks": 0.1344,
+      "neuralchemy": 0.0995,
+      "wambosec": 0.0806
+    }
+  },
   "copies_found_between_splits": 0
 }
