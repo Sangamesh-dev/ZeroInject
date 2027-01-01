@@ -87,12 +87,14 @@ def test_invalid_request_is_422_with_a_plain_message(make_client, ollama, path, 
     (dict(status="error"), "BLOCK"),
 ])
 def test_analyze_and_secure_chat_agree(make_client, detector, action):
-    client = make_client(FakeDetector(**detector))
+    detector = FakeDetector(**detector)
+    client = make_client(detector)
     analyzed = client.post("/api/analyze", json={"input": ATTACK}).json()
     chatted = chat(client, ATTACK).json()
     for key in ("action_taken", "verdict", "injection_score", "reason_code", "detector_name", "detector_status"):
         assert analyzed[key] == chatted[key]
     assert analyzed["action_taken"] == action
+    assert detector.seen == [ATTACK, ATTACK]  # neither endpoint scores a rewritten message
 
 
 # --- Normal behaviour -----------------------------------------------------------------------
