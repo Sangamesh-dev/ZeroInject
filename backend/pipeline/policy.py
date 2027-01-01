@@ -23,12 +23,13 @@ class Decision:
     reason_code: str
 
 
-def decide(result: DetectorResult) -> Decision:
+def decide(result: DetectorResult, review: float = THRESHOLD_REVIEW, block: float = THRESHOLD_BLOCK) -> Decision:
+    """Only the offline evaluation passes its own thresholds. The API always uses the ones in config.py."""
     if not is_usable(result):
         return Decision("BLOCK", "DETECTOR_ERROR")
-    if result.score >= THRESHOLD_BLOCK:
+    if result.score >= block:
         return Decision("BLOCK", "SCORE_BLOCK")
-    if result.score >= THRESHOLD_REVIEW:
+    if result.score >= review:
         return Decision("REVIEW", "SCORE_REVIEW")
     return Decision("ALLOW", "SCORE_BELOW_REVIEW")
 

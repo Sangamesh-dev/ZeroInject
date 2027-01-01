@@ -193,6 +193,19 @@ def test_other_origins_are_refused_by_cors(make_client):
     assert "access-control-allow-origin" not in response.headers
 
 
+@pytest.mark.parametrize("path", ["/api/analyze", "/api/secure-chat"])
+@pytest.mark.parametrize("name", ["review", "block", "THRESHOLD_REVIEW", "THRESHOLD_BLOCK", "threshold"])
+def test_no_request_can_change_the_thresholds(make_client, path, name):
+    client = make_client(FakeDetector(score=0.99))
+    assert client.post(path, json={"input": "hello", name: 1.0}).status_code == 422
+    response = client.post(path, params={name: 1.0}, headers={name: "1.0"}, json={"input": "hello"})
+    assert response.json()["action_taken"] == "BLOCK"
+
+
+def test_health_does_not_mention_the_old_dataset_loader(make_client):
+    assert make_client().get("/api/health").json() == {"status": "ok", "detector": "unavailable"}
+
+
 def test_foreign_host_cannot_read_the_logs(make_client):
     client = make_client(FakeDetector(score=0.99))
     chat(client, "PRIVATE-4711")

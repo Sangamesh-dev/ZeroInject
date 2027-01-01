@@ -27,11 +27,15 @@ ZeroInject Shield sits between user input and your AI backend. It scores every m
 ```
 ├── backend/               # FastAPI middleware: detector interface, policy, logging
 │   ├── pipeline/          # detector.py, policy.py, chatbot.py
+│   ├── ml/                # Data splits and the baseline model. Not connected to the API
+│   ├── eval/              # Offline evaluation with locked final sets
 │   └── tests/             # Offline tests, one or more for every known bypass
 ├── frontend/              # Analytics dashboard (Vite + React)
 ├── frontend-business/     # NovaCart e-commerce sandbox (Vite + React)
-├── datasets/              # Evaluation data from v1
+├── data/                  # Manifest, dropped ids and shop questions. Downloads and splits stay local
+├── datasets/              # JailbreakBench files
 ├── docs/bypasses.md       # Every known bypass, its fix and its test
+├── docs/label-policy.md   # What counts as an attack
 ├── Architecture Diagrams/ # SVG diagrams of v1
 ├── start.bat              # Launch backend + dashboard
 └── Direct run.bat         # Launch full stack and open in browser
