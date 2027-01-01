@@ -26,6 +26,13 @@ THRESHOLD_REVIEW = _thresholds["review"] if _thresholds else None
 THRESHOLD_BLOCK = _thresholds["block"] if _thresholds else None
 
 MAX_INPUT_CHARS = int(os.getenv("MAX_INPUT_CHARS", "2000"))
+
+# The sentence cleaner, off unless this is true. With it false every decision, log row and response
+# body is exactly what it was before the cleaner existed.
+SANITIZE_ENABLED = os.getenv("SANITIZE_ENABLED", "false").strip().lower() == "true"
+# Caps for one attempt: more sentences than this, or longer than this, means BLOCK and no clean.
+SANITIZE_MAX_SENTENCES = int(os.getenv("SANITIZE_MAX_SENTENCES", "8"))
+SANITIZE_TIMEOUT_SECONDS = float(os.getenv("SANITIZE_TIMEOUT_SECONDS", "3.0"))
 RETENTION_DAYS = int(os.getenv("RETENTION_DAYS", "30"))
 
 # The chatbot is only the demo target that the policy protects.
