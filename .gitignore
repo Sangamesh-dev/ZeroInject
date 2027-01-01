@@ -11,3 +11,5 @@ data/splits/
 data/models/
 data/label_check.csv
 data/label_check_v2.csv
+backend/venv-dl/
+data/dl/

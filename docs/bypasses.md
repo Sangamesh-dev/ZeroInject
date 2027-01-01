@@ -4,7 +4,9 @@ Every known security hole in the shield, and the test that keeps it closed. Most
 detector. BYP-010 is different: it exposes stored data. A new hole gets a row here and a permanent test
 before it is fixed.
 
-All tests are in `backend/tests/test_api.py`. "Cause" describes v1, which is at the tag `v1-groq`.
+All tests are in `backend/tests/test_api.py`, except BYP-011, whose tests are in
+`backend/tests/test_dl_data.py` and `backend/tests/test_dl_models.py`. "Cause" describes v1, which is
+at the tag `v1-groq`, except BYP-011, which was introduced by the deep learning code in week 3 part 2.
 
 | ID | Cause | Fix | Test |
 |----|-------|-----|------|
@@ -18,3 +20,4 @@ All tests are in `backend/tests/test_api.py`. "Cause" describes v1, which is at 
 | BYP-008 | `original_input` replaced the checked input and skipped the length limit. | Unknown fields are rejected with 422. | `test_invalid_request_is_422_with_a_plain_message` (original_input, 10001_chars) |
 | BYP-009 | `/api/analyze` scored rewritten text, so it called an attack SAFE that `/api/secure-chat` blocked. | Both endpoints call the same `screen()` function. | `test_analyze_and_secure_chat_agree` |
 | BYP-010 | The API answered any `Host` header. A website could point its own domain at 127.0.0.1 and read the logged messages through the visitor's browser (DNS rebinding). | Only the hosts `localhost` and `127.0.0.1` are accepted. Anything else is a 400. | `test_foreign_host_cannot_read_the_logs` |
+| BYP-011 | The window scorers in `dl/data.py` and `dl/deberta.py` took `max(0.0, float(score))` over `zip(windows, scores)`. A NaN window became a clean 0.0, `-inf` became 0.0, and missing scores left the initial 0.0 in place, so the policy received a valid harmless score for a model that had failed and allowed the message. The policy's own range check never saw anything wrong. | One shared check, `dl.data.checked`: every window must come back with a real number from 0 to 1, and there must be exactly one score per window. Nothing is clamped or filled in. A bad score raises, the detector reports an error, and the policy blocks. | `test_a_broken_window_score_ends_in_block` (every window NaN, one NaN among good ones, infinity, minus infinity, no scores, too many scores, 95), `test_a_broken_window_score_raises_instead_of_becoming_zero`, `test_too_few_scores_raises`, `test_a_detector_whose_windows_score_nan_ends_in_block` |
