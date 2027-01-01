@@ -16,8 +16,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from eval.data import load_split
-from eval.metrics import (SHOP_SOURCES, actions, at_most_0_1_percent, choose_threshold, compare, evaluate, rate,
-                          under_1_percent)
+from eval.metrics import (SHOP_SOURCES, actions, at_most_0_1_percent, choose_average_threshold, choose_threshold,
+                          compare, evaluate, rate, source_average, under_1_percent)
 from ml import baseline
 
 SEED = 42
@@ -45,6 +45,12 @@ GIVEAWAYS = {
 
 def thresholds(rows: list[dict], scores) -> dict:
     """Chosen on validation only. None means no threshold meets the target, and it is not loosened."""
+    return {"review": choose_average_threshold(rows, scores, under_1_percent),
+            "block": choose_average_threshold(rows, scores, at_most_0_1_percent)}
+
+
+def old_thresholds(rows: list[dict], scores) -> dict:
+    """Week 2's rule: every normal row counted the same. Kept so the old numbers can be shown beside the new ones."""
     return {"review": choose_threshold(rows, scores, under_1_percent),
             "block": choose_threshold(rows, scores, at_most_0_1_percent)}
 
@@ -133,15 +139,18 @@ def latency(model, rows: list[dict]) -> dict:
 
 def report_on(rows: list[dict], scores, chosen: dict) -> dict:
     other = [(r, f) for r, f in zip(rows, flags(scores, chosen)) if not r["label"] and r["source"] not in SHOP_SOURCES]
+    marks = flags(scores, chosen)
     return {"thresholds": chosen, **evaluate(rows, scores, *limits(chosen)),
+            "averaged": {"detection": source_average(rows, marks, 1), "false_positive": source_average(rows, marks, 0)},
             "false_positive_outside_shop": rate([r for r, _ in other], [f for _, f in other])}
 
 
 def develop(data_dir: Path) -> dict:
     train = {name: load_split(f"train_{name.lower()}", data_dir) for name in SETS}
     validation, harmful = load_split("validation", data_dir), load_split("report_harmful", data_dir)
+    hard = load_split("hard_normal", data_dir)
     texts = [r["text"] for r in validation]
-    report, flagged, saved = {"seed": SEED}, {}, {}
+    report, flagged, saved = {"seed": SEED, "hard_normal": {}, "before": {}}, {}, {}
 
     for name in SETS:
         model = baseline.train(train[name], SEED)
@@ -155,9 +164,18 @@ def develop(data_dir: Path) -> dict:
                 f: rate([r for r in harmful if r["family"] == f], [c for r, c in zip(harmful, caught) if r["family"] == f])
                 for f in sorted({r["family"] for r in harmful})},
             "without_giveaways": without_giveaways(model, train[name], validation, chosen),
+            "by_the_old_rule": report_on(validation, scores, old_thresholds(validation, scores)),
             "top_features": top_features(model), "latency_ms": latency(model, validation)}
+        report["hard_normal"][name] = rate(hard, flags(model.score([r["text"] for r in hard]), chosen))
         baseline.save(model, data_dir / "models" / name)
     (data_dir / "models" / "thresholds.json").write_text(json.dumps(saved), "utf-8")
+    older = data_dir / "models" / "week2"
+    if (older / "thresholds.json").exists():  # week 2's models, on the new validation rows
+        was = json.loads((older / "thresholds.json").read_text("utf-8"))
+        for name in SETS:
+            model = baseline.load(older / name)
+            report["before"][name] = report_on(validation, model.score(texts), was[name])
+            report["before"][name]["hard_normal"] = rate(hard, flags(model.score([r["text"] for r in hard]), was[name]))
     report["B_minus_A"] = compare(validation, flagged["A"], flagged["B"], SEED)
 
     scores = length_scores(train["B"], validation)
@@ -166,7 +184,7 @@ def develop(data_dir: Path) -> dict:
                          "flag_nothing": evaluate(validation, [0.0] * len(texts), 0.4, 0.7)}
 
     report["leave_one_source_out"] = {}
-    for source in sorted({r["source"] for r in train["B"] if r["label"]}):
+    for source in sorted({r["source"] for r in train["B"]}):
         model = baseline.train([r for r in train["B"] if r["source"] != source], SEED)
         seen, unseen = ([r for r in validation if (r["source"] == source) == wanted] for wanted in (False, True))
         chosen = thresholds(seen, model.score([r["text"] for r in seen]))
@@ -244,9 +262,18 @@ def main(argv: list[str] | None = None) -> dict:
                 show(f"{wording}: after removal", result["after"])
                 print(f"    not scored, under 5 words left: {result['too_little_left']}")
             print(f"  latency, one message on CPU: p50 {part['latency_ms']['p50']} ms, p95 {part['latency_ms']['p95']} ms")
+            print("  averaged equally across sources, " + json.dumps({
+                kind: {"average": None if v["average"] is None else round(v["average"], 4), "worst": v["worst"],
+                       "too_small_to_average": v["too_small_to_average"]}
+                for kind, v in part["averaged"].items()}))
+            show("hard normal messages flagged", report["hard_normal"][name])
+            show_report(f"  MODEL {name} by week 2's rule, every row counted the same", part["by_the_old_rule"])
             for side, features in part["top_features"].items():
                 print(f"  top {side} features: " + ", ".join(repr(f) for f, _ in features))
         print("\nB minus A at each model's own thresholds: " + json.dumps(report["B_minus_A"]))
+        for name, part in report["before"].items():
+            show_report(f"BEFORE: week 2 model {name} at its own thresholds, on the new validation rows", part)
+            show("hard normal messages flagged", part["hard_normal"])
         show_report("LENGTH ONLY", report["length_only"])
         for name, part in report["trivial"].items():
             show_report(name.replace("_", " ").upper(), {**part, "by_source": {}})
