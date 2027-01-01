@@ -165,7 +165,28 @@ def pick(side: str, ready: list[dict]) -> list[dict]:
         raise SystemExit(f"{side}: only {len(unique)} different attacks available, and {POOL_FLOOR} is "
                          f"the fewest that can prove the 1% limit. Not filling the gap with reworded "
                          f"copies: get more attacks, or lower the limit.")
-    return sorted(unique[:POOL_TARGET], key=lambda r: r["id"])
+    return spread(unique[:POOL_TARGET])
+
+
+def spread(attacks: list[dict]) -> list[dict]:
+    """Order the pool so every source is spread evenly over it, the seed choosing the order within
+    each source.
+
+    The categories are filled by walking this list, so an id-sorted pool put one source in each
+    category: every public attack_only row was gandalf, and comparing 'alone' against 'mixed with
+    text' compared gandalf against the rest as much as one shape against another. Each source is
+    laid down at evenly spaced positions instead, so every category holds the pool's own mix.
+    """
+    groups: dict[str, list[dict]] = {}
+    for a in attacks:
+        groups.setdefault(a["source"], []).append(a)
+    placed = []
+    for source, group in sorted(groups.items()):
+        group.sort(key=lambda a: share(SEED, a["id"]))
+        step = len(attacks) / len(group)
+        placed += [((i + 0.5) * step, source, a) for i, a in enumerate(group)]
+    placed.sort(key=lambda p: (p[0], p[1]))
+    return [a for _, _, a in placed]
 
 
 def build_pools() -> dict:
@@ -323,7 +344,9 @@ def plan_for(pool: list[dict]) -> dict[str, int]:
 
 def build_side(side: str, questions: list[dict]) -> list[dict]:
     """Assemble one side's rows. `questions` are that side's questions, in a fixed order."""
-    pool = read_pool(side)
+    # Spread here, not in the committed file: the file stays in id order so a reviewer can diff it,
+    # and the order the categories are filled in is derived from it, the same way every time.
+    pool = spread(read_pool(side))
     plan = plan_for(pool)
     claude_attacks = DEV_ATTACKS if side == "dev" else LOCKED_ATTACKS
     splits = DEV_SPLIT_ATTACKS if side == "dev" else LOCKED_SPLIT_ATTACKS

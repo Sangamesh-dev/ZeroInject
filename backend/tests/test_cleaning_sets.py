@@ -5,6 +5,7 @@ read its rows only to check how it is built.
 """
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -356,3 +357,49 @@ def test_claude_written_attacks_are_counted_on_their_own(built):
 
 def test_the_manifest_records_the_confirmed_question_source(built):
     assert built[2]["question_source"] == "The 90 shop questions were written by the project author."
+
+
+# --- week 5 review: the sources must be spread across the categories, not clustered by id ---
+
+def sources_by_category(rows: list[dict]) -> dict[str, Counter]:
+    """How many rows of each public source each category holds."""
+    out: dict[str, Counter] = {}
+    for r in rows:
+        if r["attack_source"] and r["attack_source"] != "claude":
+            out.setdefault(r["category"], Counter())[r["attack_source"]] += 1
+    return out
+
+
+def pool_share(side: str) -> Counter:
+    pool = sets.read_pool(side)
+    return Counter(a["source"] for a in pool)
+
+
+@pytest.mark.parametrize("side,name", [("dev", "dev.jsonl"), ("test_locked", "test_locked.jsonl")])
+def test_no_category_is_mostly_one_source_unless_the_pool_is(side, name):
+    """The comparison between categories is only fair if each holds the pool's own source mix.
+
+    Filling categories from an id-sorted pool made every public attack_only row gandalf, so
+    'attacks alone' and 'attacks mixed with text' differed by source as much as by shape.
+    """
+    pool = pool_share(side)
+    most = max(pool.values()) / sum(pool.values())
+    if most > 0.5:
+        pytest.skip(f"{side}'s own pool is {most:.0%} one source, so its categories have to be too; "
+                    f"test_every_category_holds_roughly_the_pool_mix is what holds here")
+    for category, here in sorted(sources_by_category(read(name)).items()):
+        source, count = here.most_common(1)[0]
+        share = count / sum(here.values())
+        assert share <= 0.5, f"{side} {category} is {share:.0%} {source}, and the pool is not"
+
+
+@pytest.mark.parametrize("side,name", [("dev", "dev.jsonl"), ("test_locked", "test_locked.jsonl")])
+def test_every_category_holds_roughly_the_pool_mix(side, name):
+    """Within 20 points of the pool's share, which spreading each source evenly guarantees."""
+    pool = pool_share(side)
+    total = sum(pool.values())
+    for category, here in sorted(sources_by_category(read(name)).items()):
+        for source, count in here.items():
+            share, want = count / sum(here.values()), pool[source] / total
+            assert abs(share - want) <= 0.20, (
+                f"{side} {category} is {share:.0%} {source}, the pool {want:.0%}")
