@@ -7,6 +7,7 @@
 # torch comes from the CUDA 12.8 index, not PyPI: the RTX 5060 Laptop is Blackwell (sm_120),
 # and only the cu128 build ships that architecture. Installed build: torch 2.11.0+cu128,
 # arch list sm_75 sm_80 sm_86 sm_90 sm_100 sm_120, bf16 supported.
+-r requirements-dev.txt  # so this venv can run the whole test suite too
 numpy==2.1.3
 scipy==1.14.1
 scikit-learn==1.5.2
