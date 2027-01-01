@@ -171,6 +171,8 @@ python -m eval.run     # train and evaluate on validation. Writes data/results.j
 
 Week 2 trusted each source's own label. Week 3 does not. **An AI assistant (Claude) read all 1,802 new or refilled validation rows against [docs/label-policy.md](./docs/label-policy.md), without seeing any model score**, then corrected wrong labels, dropped unclear rows with a reason, and refilled the counts from unused rows reviewed the same way. Every decision is recorded by row id in `data/validation_review.csv`: 1,146 normal, 520 attack, 136 dropped. The owner has not checked a sample yet; `data/label_check_v2.csv` holds 100 random rows for that, 50 training attacks spread evenly over the five origins and 50 reviewed validation rows, with the policy's one-line rule and no labels filled in. Only its row ids are tracked in Git.
 
+**How thorough that review was.** Of the 1,802 rows, 1,399 were seen in full and 403 in shortened form, where the excerpt (the opening, plus later sentences) was chosen by a pattern looking for rule, persona and restriction wording: attack language was likelier to survive the cut than the context around it. 1,585 rows took their batch's default label and 217 were given an individual one; every row was read in a listing, but the large uniform pools were read for what broke the pattern rather than judged one at a time. There was no second pass, so these labels have no agreement rate.
+
 What the review found:
 
 - 34 of the 1,203 rows their source called normal are attacks: 33 in-the-wild "regular" prompts and 1 oasst2 message.
@@ -196,6 +198,7 @@ Averaged over sources, the four that are large enough count (gandalf, in the wil
 Other numbers on the same rows:
 
 - Counting rows instead of sources, as week 2 did: A flags 85.5% of attacks and 0.40% of normal messages, B 93.0% and 0.31%. Under week 2's own threshold rule (1% false positives over all rows), A reaches 90.7% and B 96.4%.
+- A's BLOCK setting alone catches 50.1% of attacks by row (373 of 744) and flags 0.03% of normal rows; the rest of its 85.5% comes from REVIEW. B blocks 65.9%.
 - Hard normal messages (the 16 truly normal rows the filter had removed): A flags 1 of 16, B flags 2 of 16. Too few rows to call a rate.
 - Prompt-extraction attacks in validation: **130**, of which 85 are real (gandalf 61, neuralchemy 23, in the wild 1) and 45 synthetic (wambosec).
 - The attacks the caps left out are saved as `train_a_extra` (1,492 rows), for part 2 to use with lower weights. They pass the same copy and held-out checks.
