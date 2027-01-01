@@ -16,6 +16,7 @@ class ScreenResponse(BaseModel):
     verdict: str  # BLOCKED | FLAGGED | CLEANED | SAFE
     injection_score: Optional[float]  # None when the detector failed
     action_taken: str  # BLOCK | REVIEW | SANITIZE | ALLOW
+    cleaned_input: str | None = None  # the text actually sent, on a SANITIZE; null otherwise
     reason_code: str
     detector_name: str
     detector_status: str  # ok | error

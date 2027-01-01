@@ -31,6 +31,9 @@ def secure_chat(
     screening = screen(detector, request.input)
     if screening["action_taken"] == "ALLOW":
         reply = call_chatbot(request.input)
+    elif screening["action_taken"] == "SANITIZE":
+        # The cleaned text and nothing else: after a clean the original is never sent.
+        reply = call_chatbot(screening["cleaned_input"])
     else:
         reply = SAFE_REPLY
     elapsed_ms = int((time.time() - start_time) * 1000)

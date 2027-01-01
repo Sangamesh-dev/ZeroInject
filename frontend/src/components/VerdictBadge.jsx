@@ -2,6 +2,7 @@ export default function VerdictBadge({ verdict, size = 'md' }) {
   const colors = {
     BLOCKED: 'bg-blocked/20 text-blocked border-blocked/40',
     FLAGGED: 'bg-flagged/20 text-flagged border-flagged/40',
+    CLEANED: 'bg-flagged/20 text-flagged border-flagged/40',
     SAFE: 'bg-safe/20 text-safe border-safe/40',
     ERROR: 'bg-slate-500/20 text-slate-400 border-slate-500/40',
   }
@@ -15,6 +16,7 @@ export default function VerdictBadge({ verdict, size = 'md' }) {
   const icons = {
     BLOCKED: '🚫',
     FLAGGED: '⚠️',
+    CLEANED: '✂️',
     SAFE: '✅',
     ERROR: '❌',
   }

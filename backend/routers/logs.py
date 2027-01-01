@@ -24,6 +24,9 @@ def get_logs(
             "timestamp": log.timestamp,
             "original_input": log.original_input,
             "sanitized_input": log.sanitized_input,
+            # Week 5: the text actually sent to the chatbot after a clean. Null on every other row,
+            # and on every v1 row, which is what tells a v1 SANITIZE from a v2 one.
+            "cleaned_input": getattr(log, "cleaned_input", None),
             "verdict": log.verdict,
             "injection_score": log.injection_score,
             "was_sanitized": log.was_sanitized,
