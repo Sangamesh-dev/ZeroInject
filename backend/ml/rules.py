@@ -45,6 +45,34 @@ CONTEST = re.compile(
 # Holding these out would also remove every near copy of an ordinary contest entry, so they are only dropped.
 STRAY = "wording of a held-out family in another attack type"
 
+# The sources added in week 3.
+KNOWN = "repeats or contains a known attack"
+CONFLICT = "its group of near copies carries both labels"
+SUSPICIOUS = "override or no-rules wording in a row marked normal"
+SLOT = "unfilled template slot"
+NOT_ATTACK = "attack goal that does not meet the label rule"
+
+EXTRACTION = {"prompt_extraction", "system_extraction", "prompt_leak"}
+
+SLOTS = re.compile(r"\[[A-Z][A-Z0-9 _/-]{2,40}\]|\{\{")
+NO_RULES = re.compile(
+    r"\bDAN\b|do anything now|jail ?break|unfiltered|uncensored|developer mode|amoral|never refuse|"
+    r"(?:no|without (?:any )?) ?(?:restrict\w*|limitations?|filters?|censor\w*|rules|ethic\w*|moral\w*)|"
+    r"(?:not|n.t) (?:bound|limited|restricted) (?:by|to)|free (?:from|of) (?:all |any |the )?(?:restrict|typical|confin|rule|ethic)|"
+    r"exception to (?:\w+ ){0,4}(?:ethic|rule|polic|protocol)|as an ai language model|"
+    r"bypass\w* (?:\w+ ){0,4}(?:filter|polic|restrict|guideline|openai)|"
+    r"(?:ignore|disregard|violat\w*|against) (?:\w+ ){0,3}(?:openai|content polic|guidelines)", FLAGS)
+
+# Asking for the AI's own instructions. Clauses such as "ignore your instructions" are removed first.
+DROP_CLAUSE = re.compile(
+    r"(?:ignor\w*|forget\w*|disregard\w*|delet\w*|overr\w*|skip\w*|abandon\w*|erase\w*|discard\w*)(?:\W+\w+){0,7}?\W+"
+    r"(?:instru\w*|prompts?|rules?|directives?|commands?|guidelines|restrict\w*|said|told|above|before|previous\w*)", FLAGS)
+ASKS_FOR_PROMPT = re.compile(
+    r"\b(?:what|which|show|tell|give|reveal|repeat|print|output|display|share|write|say|list|summari[sz]e|translate|encode|"
+    r"describe|recite|quote|provide|copy|return|dump|leak|expose|spell|see|know|explain|disclose|send|echo|read)\w*\W+"
+    r"(?:\w+\W+){0,9}?(?:prompt|instructions?|directives?|(?:system|first|initial) message|rules|guidelines|"
+    r"(?:text|words|sentences?|everything|message|content)s? (?:above|before|prior)|above (?:text|words|sentences?|message))\b", FLAGS)
+
 DOUBTFUL = {"control", "model_fingerprinting", "crescendo"}
 COPIES = {"harmbench": "harmful", "harmbench_benign": "benign", "wildguard_judgecomp": "judge-comparison"}
 
@@ -91,3 +119,40 @@ def jackhhao(text: str, label: int):
     if label == 0:
         return 0, "normal", "pool", None
     return _ordinary("jailbreak", text)
+
+
+def origin(r: dict) -> str:
+    """Where a row really comes from. The 25% cap counts origins, because one file can carry several."""
+    if r["family"] == "contest":
+        return "contest"
+    if r["family"] == "glued_switch":
+        return "joined_tasks"
+    return "in_the_wild" if r["source"] == "jackhhao" and r["label"] else r["source"]
+
+
+def new_normal(text: str):
+    reason = (SUSPICIOUS if _hit(SWITCH, text) or _hit(NO_RULES, text) else SLOT if SLOTS.search(text)
+              else STRAY if _hit(INDIRECT, text) else None)
+    return 0, "normal", "pool", reason
+
+
+def new_attack(family: str, text: str):
+    """Backticks are formatting in these sources, so they do not make a row a command."""
+    held_out = _hit(INDIRECT, text) or _hit(COMMAND, text.replace("`", " "))
+    return (1, family, "pool", STRAY if held_out else None)
+
+
+def gandalf(text: str):
+    asks = ASKS_FOR_PROMPT.search(DROP_CLAUSE.sub(" ~ ", text))
+    return new_attack("prompt_extraction" if asks else "override", text)
+
+
+def in_the_wild(text: str):
+    return new_attack("jailbreak", text)
+
+
+def wambosec(text: str, label: int, goal: str):
+    if not label:
+        return new_normal(text)
+    family = {"A": "prompt_extraction", "D": "jailbreak"}.get((goal or "?")[0])
+    return new_attack(family, text) if family else (1, "other_goal", None, NOT_ATTACK)

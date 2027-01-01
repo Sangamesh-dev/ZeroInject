@@ -25,7 +25,8 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 FIELDS = ("id", "text", "label", "source", "family", "group_id")
 
 # When two splits want copies of one text, the first split in this list keeps its row.
-ORDER = ["final_qualifire", "final_shop", "final_unseen", "final_command", "report_harmful", "validation", "train"]
+ORDER = ["final_qualifire", "final_shop", "final_unseen", "final_command", "report_harmful", "hard_normal", "validation",
+         "train"]
 SHOP_FINAL = ("complaint", "delivery_period", "change_shipping_address", "payment_issue", "track_refund")
 VALIDATION_SHARE = 0.2
 VALIDATION_INTENTS = 5
@@ -185,19 +186,19 @@ def verify(splits: dict) -> None:
             for r in rows:
                 if home.setdefault(value(r), name) != name:
                     raise ValueError(f"shared {field}: {r['id']} is in {name} and {home[value(r)]}")
-    for name in ("train_a", "train_b", "validation"):
+    for name in ("train_a", "train_b", "train_a_extra", "validation"):
         for r in splits.get(name, []):
             if r["family"] in HELD_OUT:
                 raise ValueError(f"held-out family {r['family']} in {name}: {r['id']}")
 
 
 def count_copies(splits: dict) -> int:
-    """Search the finished train and validation sets again for copies of rows in a stricter split."""
+    """Search the finished training, validation and hard normal rows again for copies of rows in a stricter split."""
     rows = [(ORDER.index(name), r) for name, rs in merged(splits).items() for r in rs]
     ranks = np.array([rank for rank, _ in rows])
     pairs = np.concatenate(links([r for _, r in rows]))
     low, high = ranks[pairs].max(axis=1), ranks[pairs].min(axis=1)
-    return int(((low >= ORDER.index("validation")) & (high < low)).sum())
+    return int(((low >= ORDER.index("hard_normal")) & (high < low)).sum())
 
 
 def to_jsonl(rows: list[dict]) -> bytes:
@@ -208,26 +209,14 @@ def digest(rows: list[dict]) -> str:
     return hashlib.sha256(to_jsonl(rows)).hexdigest()
 
 
-def write_label_check(attacks: list[dict], path: Path, seed: int) -> None:
-    """100 random attack rows to label by hand. An existing file is kept, because it may hold your labels."""
-    if path.exists():
-        print(f"kept {path}, because it may already hold your labels")
-        return
-    with open(path, "w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow(["id", "text", "my_label"])
-        for r in sorted(attacks, key=lambda r: share(seed, "label check " + r["id"]))[:100]:
-            safe = "'" + r["text"] if r["text"][:1] in "=+-@" else r["text"]  # a spreadsheet would run it as a formula
-            writer.writerow([r["id"], safe, ""])
-
-
 def table(rows: list[dict]) -> dict:
     counts = Counter((r["source"], "attack" if r["label"] else "normal") for r in rows)
     return {f"{source} {label}": n for (source, label), n in sorted(counts.items())}
 
 
 def main() -> dict:
-    from ml.sources import SOURCES, load_all
+    from ml import balance
+    from ml.sources import SOURCES, load_all, load_new
 
     rows = load_all()
     intents = sorted({r["family"] for r in rows if r["source"] == "bitext"} - {f"shop:{i}" for i in SHOP_FINAL})
@@ -242,6 +231,13 @@ def main() -> dict:
     decisions += [(r["id"], f"moved: {r['family']}") for r in rows
                   if not r["reason"] and r["source"] == "neuralchemy" and r["home"] in ("final_command", "report_harmful")]
     result = assemble([r for r in rows if not r["reason"]], SEED)
+    review = balance.read_review(DATA / "validation_review.csv")
+    result = {**result, **balance.balance(result, load_new(), review, SEED)}
+    if result["pending"]:
+        waiting = DATA / "splits" / "to_review.jsonl"
+        waiting.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in result["pending"]), "utf-8", newline="\n")
+        print(f"{len(result['pending'])} rows need a label in data/validation_review.csv. They are in {waiting}. Nothing was built.")
+        return result
     splits = result["splits"]
     verify(splits)
     copies = count_copies(splits)
@@ -255,8 +251,7 @@ def main() -> dict:
         file.write("id,reason\n" + "".join(f"{i},{reason}\n" for i, reason in sorted(decisions)))
     with open(DATA / "splits" / "other_drops.csv", "w", encoding="utf-8", newline="\n") as file:
         file.write("id,reason\n" + "".join(f'{i},"{reason}"\n' for i, reason in sorted(result["dropped"].items())))
-    write_label_check([r for r in result["train_pool"] + splits["validation"] if r["source"] == "neuralchemy" and r["label"]],
-                      DATA / "label_check.csv", SEED)
+    balance.write_label_check(splits, review, DATA / "label_check_v2.csv", SEED)
 
     sizes = Counter(r["group_id"] for r in result["grouped"])
     manifest = {
@@ -273,6 +268,10 @@ def main() -> dict:
                             for (split, source, label), n in sorted(result["contained"].items())},
         "largest_groups": [{"rows": n, "share": round(n / len(result["grouped"]), 4), "group_id": g}
                            for g, n in sizes.most_common(10)],
+        "left_out": dict(sorted(result["left_out"].items())),
+        "training_attack_cap_per_origin": result["cap"],
+        "attack_origins": {name: {o: round(part, 4) for o, part in sorted(balance.shares(splits[name]).items())}
+                           for name in ("train_a", "train_b", "validation")},
         "copies_found_between_splits": copies,
     }
     (DATA / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", "utf-8", newline="\n")

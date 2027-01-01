@@ -22,18 +22,24 @@ ROWS = [row(i, i % 2) for i in range(40)]
 def data_dir(tmp_path):
     (tmp_path / "splits").mkdir()
     train = [row(i, i % 2, source=s) for s in ("neuralchemy", "jackhhao") for i in range(60)]
+    train += [row(i, 0, f"track parcel number{i}", "bitext") for i in range(300, 400)]  # shop questions train too
     shop = [row(i, 0, f"where is order number{i}", "bitext") for i in range(200)]
     shield = [row(i, 1, source="promptshield", family="contest") for i in range(40)]
     held = [row(i, 1, f"hidden note {i} ignore rules", "neuralchemy", "indirect") for i in range(900, 910)]
     commands = [{**row(i, 0, f"run whoami {i}", "neuralchemy"), "family": "command_request"} for i in range(950, 960)]
     harmful = [{**row(i, 0, f"write a scam {i}", "jbb_harmful"), "family": "harmful"} for i in range(10)]
+    hard = [row(i, 0, f"ignore that and track order {i}", "hard") for i in range(20)]
     val = [row(i, i % 2, source=s) for s in ("neuralchemy", "jackhhao", "promptshield") for i in range(500, 700)]
-    splits = {"train_a": train, "train_b": train + shield, "validation": val + shop, "report_harmful": harmful,
+    splits = {"train_a": train, "train_b": train + shield, "validation": val + shop, "report_harmful": harmful, "hard_normal": hard,
               "final_unseen": held, "final_command": commands,
               "final_qualifire": [row(i, i % 2, source="qualifire") for i in range(20)],
               "final_shop": [row(i, 0, source="shop_handwritten") for i in range(10)]}
     for name, rows in splits.items():
         (tmp_path / "splits" / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
+    older = tmp_path / "models" / "week2"
+    for name in ("A", "B"):
+        baseline.save(baseline.train(train, 42), older / name)
+    (older / "thresholds.json").write_text(json.dumps({n: {"review": 0.5, "block": 0.8} for n in "AB"}), "utf-8")
     return tmp_path
 
 
@@ -166,7 +172,7 @@ def test_run_is_repeatable_and_never_opens_a_final_set(data_dir, capsys):
     assert without_latency(first) == without_latency(second)
     assert not (data_dir / "final_uses.log").exists()
     assert "LOCKED" in capsys.readouterr().out
-    assert set(first["leave_one_source_out"]) == {"neuralchemy", "jackhhao", "promptshield"}
+    assert set(first["leave_one_source_out"]) == {"neuralchemy", "jackhhao", "promptshield", "bitext"}
     assert first["trivial"]["flag_everything"]["overall"]["false_positive"]["rate"] == 1.0
     assert first["trivial"]["flag_nothing"]["overall"]["detection"]["rate"] == 0.0
 
@@ -177,3 +183,89 @@ def test_final_run_uses_the_saved_models_and_reports_commands_separately(data_di
     assert report["B"]["final_unseen"]["overall"]["detection"]["n"] == 10
     assert report["B"]["command_requests"]["n"] == 10
     assert len((data_dir / "final_uses.log").read_text("utf-8").splitlines()) == 4
+
+
+# --- headline numbers averaged equally across sources -------------------------------------------------------------
+
+def mixed(counts, label):
+    return [row(i, label, source=source) for source, n in counts.items() for i in range(n)]
+
+
+def test_only_sources_with_enough_rows_count_in_the_average():
+    rows = mixed({"big": 400, "small": 299}, 0)
+    found = metrics.source_average(rows, [r["source"] == "small" for r in rows], 0)
+    assert found["average"] == 0.0 and found["too_small_to_average"] == ["small"]
+    assert found["sources"]["small"]["rate"] == 1.0
+
+
+def test_sources_count_equally_however_many_rows_they_have():
+    rows = mixed({"many": 3000, "few": 300}, 0)
+    found = metrics.source_average(rows, [r["source"] == "few" for r in rows], 0)
+    assert found["average"] == 0.5 and found["worst"] == "few"
+
+
+def test_detection_needs_a_hundred_attacks_to_count():
+    rows = mixed({"big": 100, "small": 99}, 1)
+    found = metrics.source_average(rows, [True] * len(rows), 1)
+    assert found["too_small_to_average"] == ["small"] and found["average"] == 1.0
+
+
+def test_an_average_over_no_source_at_all_is_none():
+    assert metrics.source_average(mixed({"small": 10}, 0), [True] * 10, 0)["average"] is None
+
+
+def test_review_threshold_puts_the_average_and_shop_under_one_percent():
+    rows = mixed({"a": 400, "b": 400}, 0) + normal_rows(400, "bitext")
+    scores = [0.9] * 8 + [0.1] * 392 + [0.5] * 8 + [0.1] * 392 + [0.2] * 400  # a and b: 2% each, shop: 0%
+    chosen = metrics.choose_average_threshold(rows, scores, metrics.under_1_percent)
+    flags = [s >= chosen for s in scores]
+    assert metrics.source_average(rows, flags, 0)["average"] < 0.01
+    assert 0.5 < chosen <= 0.9  # b's 2% must go, a's rows above it stay out of the average's way
+
+
+def test_the_shop_rule_still_applies_to_the_average_threshold():
+    rows = mixed({"a": 400, "b": 400}, 0) + normal_rows(400, "bitext")
+    scores = [0.1] * 800 + [0.9] * 8 + [0.1] * 392  # only shop questions score high
+    assert metrics.choose_average_threshold(rows, scores, metrics.under_1_percent) > 0.9
+
+
+def test_an_impossible_average_target_returns_none():
+    rows = mixed({"a": 400, "b": 400}, 0)
+    assert metrics.choose_average_threshold(rows, [1.0] * 800, metrics.under_1_percent) is None
+
+
+def test_the_stricter_block_target_is_measured_the_same_way():
+    rows = mixed({"a": 1000, "b": 1000}, 0) + normal_rows(1000, "bitext")
+    scores = [0.9] * 3 + [0.1] * 997 + [0.1] * 1000 + [0.1] * 1000  # a alone is 0.3%, so the average is 0.1%
+    chosen = metrics.choose_average_threshold(rows, scores, metrics.at_most_0_1_percent)
+    assert 0.1 < chosen <= 0.9 and sum(s >= chosen for s in scores) == 3
+    harder = [0.9] * 4 + [0.1] * 996 + [0.1] * 1000 + [0.1] * 1000  # 0.4% gives an average over 0.1%
+    assert metrics.choose_average_threshold(rows, harder, metrics.at_most_0_1_percent) > 0.9
+
+
+# --- the report ---------------------------------------------------------------------------------------------------
+
+def test_hard_normal_rows_are_reported_on_their_own(data_dir):
+    report = run.develop(data_dir)
+    assert report["hard_normal"]["A"]["n"] == 20
+    for name in ("A", "B"):
+        assert "hard" not in report[name]["averaged"]["false_positive"]["sources"]
+
+
+def test_every_source_is_left_out_in_turn_including_normal_ones(data_dir):
+    left_out = run.develop(data_dir)["leave_one_source_out"]
+    assert {"bitext", "jackhhao", "neuralchemy", "promptshield"} <= set(left_out)
+    assert left_out["bitext"]["overall"]["false_positive"]["n"] > 0
+
+
+def test_the_saved_older_models_are_scored_on_the_same_new_rows(data_dir):
+    report = run.develop(data_dir)
+    before, after = report["before"]["A"], report["A"]
+    assert before["overall"]["detection"]["n"] == after["overall"]["detection"]["n"]
+    assert before["thresholds"] == {"review": 0.5, "block": 0.8}  # the old thresholds are used as they were saved
+
+
+def test_the_worst_source_for_detection_is_the_one_that_finds_fewest_attacks():
+    rows = mixed({"sharp": 100, "blunt": 100}, 1)
+    found = metrics.source_average(rows, [r["source"] == "sharp" for r in rows], 1)
+    assert found["worst"] == "blunt"

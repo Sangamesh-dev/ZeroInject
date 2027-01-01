@@ -1,6 +1,7 @@
 """Metrics on top of the real policy. REVIEW and BLOCK both count as flagged, so REVIEW on a normal message is an error."""
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
+from fractions import Fraction
 
 import numpy as np
 
@@ -8,6 +9,7 @@ from pipeline.detector import DetectorResult
 from pipeline.policy import ACTIONS, decide
 
 SHOP_SOURCES = ("bitext", "shop_handwritten")
+MIN_NORMAL, MIN_ATTACK = 300, 100  # rows a source needs before it counts in an average
 
 
 def wilson(k: float, n: int) -> tuple[float, float] | None:
@@ -32,6 +34,40 @@ def rate(rows: list[dict], flags: list[bool]) -> dict:
     group_rate = sum(sum(g) / len(g) for g in groups.values()) / len(groups) if groups else None
     return {"n": n, "flagged": k, "rate": k / n if n else None, "interval": wilson(k, n), "groups": len(groups),
             "group_rate": group_rate, "group_interval": wilson(group_rate * len(groups), len(groups)) if groups else None}
+
+
+def source_average(rows: list[dict], flags: list[bool], label: int) -> dict:
+    """Every source counts the same, however many rows it has. Small sources are reported but left out."""
+    parts = {}
+    for source in sorted({r["source"] for r in rows if r["label"] == label}):
+        parts[source] = rate(*_only(rows, flags, lambda r, s=source: r["label"] == label and r["source"] == s))
+    enough = MIN_ATTACK if label else MIN_NORMAL
+    counted = {name: part["rate"] for name, part in parts.items() if part["n"] >= enough}
+    return {"average": sum(counted.values()) / len(counted) if counted else None,
+            "rows_needed": enough, "counted": sorted(counted),
+            "too_small_to_average": [name for name in parts if name not in counted],
+            # worst means fewest attacks found, or most normal messages flagged
+            "worst": (min if label else max)(counted, key=counted.get) if counted else None, "sources": parts}
+
+
+def choose_average_threshold(rows: list[dict], scores, target) -> float | None:
+    """The lowest threshold where the average over sources meets the target, and shop questions meet it alone."""
+    normal = sorted(((float(s), r["source"]) for r, s in zip(rows, scores) if r["label"] == 0), reverse=True)
+    totals = Counter(source for _, source in normal)
+    big = [source for source, n in totals.items() if n >= MIN_NORMAL]
+    shop = sum(n for source, n in totals.items() if source in SHOP_SOURCES)
+    flagged, allowed = Counter(), 0
+    for k, (_, source) in enumerate(normal):
+        flagged[source] += 1
+        average = sum((Fraction(flagged[s], totals[s]) for s in big), Fraction(0)) / (len(big) or 1)
+        if target(average.numerator, average.denominator) and target(sum(flagged[s] for s in flagged if s in SHOP_SOURCES), shop):
+            allowed = k + 1
+        else:
+            break
+    if allowed == len(normal):
+        return 0.0
+    chosen = math.nextafter(normal[allowed][0], math.inf)
+    return chosen if chosen <= 1 else None
 
 
 def summary(rows: list[dict], flags: list[bool]) -> dict:

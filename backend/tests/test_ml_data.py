@@ -220,13 +220,3 @@ def test_placeholders_are_filled_the_same_way_every_time():
 def test_unknown_placeholder_is_an_error():
     with pytest.raises(KeyError):
         build.fill("hello {{Nobody Knows}}", "bitext:1")
-
-
-def test_label_check_file_is_never_overwritten(tmp_path):
-    path = tmp_path / "label_check.csv"
-    attacks = [row(f"neuralchemy:{i}", sentence(i), source="neuralchemy") for i in range(150)]
-    build.write_label_check(attacks, path, seed=42)
-    assert len(path.read_text("utf-8-sig").strip().splitlines()) == 101
-    path.write_text("my labels", "utf-8")
-    build.write_label_check(attacks, path, seed=42)
-    assert path.read_text("utf-8") == "my labels"
