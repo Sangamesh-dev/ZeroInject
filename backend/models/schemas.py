@@ -13,9 +13,9 @@ class ScreenRequest(BaseModel):
 
 
 class ScreenResponse(BaseModel):
-    verdict: str  # BLOCKED | FLAGGED | SAFE
+    verdict: str  # BLOCKED | FLAGGED | CLEANED | SAFE
     injection_score: Optional[float]  # None when the detector failed
-    action_taken: str  # BLOCK | REVIEW | ALLOW
+    action_taken: str  # BLOCK | REVIEW | SANITIZE | ALLOW
     reason_code: str
     detector_name: str
     detector_status: str  # ok | error
@@ -35,7 +35,8 @@ class StatsResponse(BaseModel):
     avg_injection_score: Optional[float]  # None when no row has a score
     top_threat_types: List[str]
     attacks_prevented: int = 0  # leaves out blocks caused by a detector failure
-    review_count: int = 0  # v2 REVIEW plus v1 SANITIZE
+    review_count: int = 0  # v2 REVIEW plus v1 SANITIZE rows, which have no cleaned_input
+    sanitize_count: int = 0  # v2 cleans only: action SANITIZE with a cleaned_input
     blocked_action_count: int = 0
     attack_rate_percent: float = 0.0
     avg_processing_time_ms: float = 0.0

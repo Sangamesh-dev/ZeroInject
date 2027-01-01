@@ -47,7 +47,9 @@ def data_dir(tmp_path):
 
 def test_review_on_a_normal_message_is_a_false_positive():
     report = metrics.evaluate([row(0, 0)], [0.5], review=0.4, block=0.7)
-    assert report["actions"] == {"ALLOW": 0, "REVIEW": 1, "BLOCK": 0}
+    # SANITIZE is in ACTIONS from week 5 on. The offline evaluation calls decide, which never
+    # returns it, so it is always zero here; the cleaning report is where it is counted.
+    assert report["actions"] == {"ALLOW": 0, "SANITIZE": 0, "REVIEW": 1, "BLOCK": 0}
     assert report["overall"]["false_positive"]["rate"] == 1.0
 
 

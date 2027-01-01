@@ -1,7 +1,7 @@
 """
 Fail-closed policy. Pure: the same detector result always gives the same decision.
 
-  detector error   -> BLOCK
+  detector error   -> BLOCK   (always, cleaning is never tried)
   score >= block   -> BLOCK   (logged as BLOCKED)
   score >= review  -> REVIEW  (logged as FLAGGED)
   score <  review  -> ALLOW   (logged as SAFE)
@@ -15,8 +15,11 @@ from dataclasses import dataclass
 from config import THRESHOLD_BLOCK, THRESHOLD_REVIEW
 from pipeline.detector import DetectorResult, is_usable
 
-ACTIONS = ("ALLOW", "REVIEW", "BLOCK")  # least to most strict
-VERDICTS = {"ALLOW": "SAFE", "REVIEW": "FLAGGED", "BLOCK": "BLOCKED"}
+# Least to most strict. SANITIZE sends the chatbot a cleaned message, REVIEW sends it nothing at all,
+# so REVIEW is the stricter of the two: a company rule asking for REVIEW can never be weakened into a
+# send by a core SANITIZE. SANITIZE is never counted as ALLOW anywhere.
+ACTIONS = ("ALLOW", "SANITIZE", "REVIEW", "BLOCK")
+VERDICTS = {"ALLOW": "SAFE", "SANITIZE": "CLEANED", "REVIEW": "FLAGGED", "BLOCK": "BLOCKED"}
 
 
 @dataclass(frozen=True)

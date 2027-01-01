@@ -5,6 +5,8 @@ import pytest
 
 from config import THRESHOLD_BLOCK as BLOCK, THRESHOLD_REVIEW as REVIEW
 from conftest import FakeDetector
+from pipeline import policy
+from pipeline.policy import Decision
 
 
 def decide_score(score, status="ok"):
@@ -87,3 +89,12 @@ def test_wrapper_never_clamps_a_bad_score():
 
     result = run_detector(FakeDetector(score=1.1), "hello")
     assert (result.status, result.score) == ("error", None)
+
+
+def test_sanitize_is_its_own_action_and_never_allow():
+    """SANITIZE sends cleaned text, REVIEW sends none, so REVIEW is the stricter of the two."""
+    assert policy.ACTIONS == ("ALLOW", "SANITIZE", "REVIEW", "BLOCK")
+    assert policy.VERDICTS["SANITIZE"] == "CLEANED"
+    assert policy.strictest(Decision("ALLOW", "X"), Decision("SANITIZE", "Y")).action == "SANITIZE"
+    assert policy.strictest(Decision("SANITIZE", "core"), Decision("REVIEW", "company")).action == "REVIEW"
+    assert policy.strictest(Decision("SANITIZE", "core"), Decision("BLOCK", "company")).action == "BLOCK"
