@@ -247,9 +247,15 @@ Training used set A only, with a tenth of `train_a` held out by near-copy group 
 for thresholds and this comparison. The final sets stayed locked. The TF-IDF baseline was
 retrained on the same 11,407 rows, so it is not the week 3 part 1 number.
 
-Long messages are never cut off: every model scores overlapping windows across the whole text and
-keeps the highest window, and a test proves an attack at the start, middle or end of a
-9,000-character message always sits whole inside a window.
+Long messages are covered by overlapping windows: every model scores windows across the whole text
+and keeps the highest window, and a test proves an attack at the start, middle or end of a
+9,000-character message always sits whole inside a window. **The BiLSTM can still cut text off
+inside a window**: it keeps only the first 400 tokens of each 1,200-character window, which is the
+whole window for ordinary English but not for text that runs over about one token per three
+characters. The baseline reads the whole window, and DeBERTa's windows are token windows, so
+neither drops anything. A window score that is NaN, infinite or outside 0 to 1, and a missing
+score, now raise instead of becoming a harmless 0.0 (BYP-011 in
+[docs/bypasses.md](docs/bypasses.md)).
 
 | Validation, averaged equally over sources | TF-IDF (retrained) | BiLSTM | DeBERTa-v3-small |
 |---|---|---|---|
@@ -311,15 +317,40 @@ the two apart would need three seeds of the extra run.
   characters, 3.0% of those from 1,000 to 4,000, and 6.3% of those over 4,000.
 - **DeBERTa costs about 1.1 seconds of CPU per 10,000-character message**, 110 times the baseline,
   and 541 MiB on disk against 3.8 MiB. On this hardware that is the real price of the 5.7 points.
-- **Trained without a source and tested on it** (one seed): DeBERTa finds 47% of neuralchemy's
-  attacks, 22% of wambosec's, 91% of jackhhao's, 96% of gandalf's, 97% of in-the-wild's; the
-  baseline finds 39%, 17%, 85%, 92%, 81%. Worse, trained without the in-the-wild rows DeBERTa
-  flags **44%** of them as attacks, against 20% for the baseline, and trained without bitext it
-  flags 5.2% of the shop's own questions against 0.02%. DeBERTa detects better on sources it has
-  seen and generalises worse on normal text it has not.
+- **Trained without an origin and tested on it** — see the table below. DeBERTa detects better on
+  every held-out origin and is far worse on held-out normal text: without the in-the-wild rows it
+  flags 24% of them as attacks against the baseline's 9%.
 - The seed spread (6 points) is larger than the gain from the extra attacks.
 - PromptShield stays the worst source for every model, at 65 to 69%. Set A never trains on it.
 - These are validation results, not a measure of real protection. `--final` stays locked.
+
+### Leave one origin out
+
+One seed each, trained without a whole origin and tested only on that origin's validation rows. The
+threshold is chosen from **that model's own scores on the origins it kept**, the same rule part 1
+uses, so each row is a model judged at its own threshold.
+
+| Held out | Threshold | Detection, TF-IDF | Detection, DeBERTa | False positives, TF-IDF | False positives, DeBERTa |
+|---|---|---|---|---|---|
+| gandalf | 0.68 / 0.65 | 165/180 = 91.7% | 171/180 = **95.0%** | no normal rows | no normal rows |
+| in the wild and jackhhao | 0.60 / 0.63 | 126/180 = 70.0% | 164/180 = **91.1%** | 56/612 = 9.2% | 147/612 = **24.0%** |
+| neuralchemy | 0.59 / 0.38 | 62/149 = 41.6% | 74/149 = **49.7%** | 2/421 = 0.5% | 2/421 = 0.5% |
+| wambosec | 0.69 / 0.38 | 10/60 = 16.7% | 13/60 = **21.7%** | 0/100 = 0.0% | 0/100 = 0.0% |
+| bitext | 0.99 / 1.00 | no attacks | no attacks | 0/4,613 = 0.00% | 8/4,613 = 0.17% |
+| oasst2 | 0.72 / 0.69 | no attacks | no attacks | 4/500 = 0.8% | 8/500 = 1.6% |
+
+Thresholds are TF-IDF / DeBERTa. They move a long way between runs — 0.38 to 1.00 — because the
+threshold rule reacts to whichever normal sources are left: with the shop's 4,613 easy questions
+held out, only hard normal text remains and the threshold has to climb to keep false positives
+under 1%.
+
+**These numbers replace an earlier set, which was wrong in two ways.** The first run scored each
+held-out model at the *full* model's threshold, a number chosen on a different model's scores, so
+the flags did not correspond to any threshold that model would have used. It also held out
+jackhhao on its own, although jackhhao's attacks are exact copies of in-the-wild rows, so the same
+attacks stayed in training under another name and the held-out score was flattered: jackhhao alone
+looked like 91% for DeBERTa and 85% for the baseline, while the two held out together give 91% and
+70%. Neither mistake touched the main comparison, which always used each model's own threshold.
 
 ### Running the experiments
 
@@ -333,7 +364,7 @@ venv-dl\Scripts\python -m pip install -r requirements-dl.txt
 venv-dl\Scripts\python -m dl.run baseline        # then bilstm-sweep, bilstm-seeds,
                                                    # deberta-sweep, deberta-seeds, extra
 venv-dl\Scripts\python -m dl.compare             # thresholds and the comparison
-venv-dl\Scripts\python -m dl.compare loso        # leave one source out
+venv-dl\Scripts\python -m dl.compare loso        # leave one origin out
 venv-dl\Scripts\python -m dl.compare record      # data/dl_results.json, with the weight hashes
 ```
 

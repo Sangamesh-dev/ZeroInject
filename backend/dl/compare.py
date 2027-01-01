@@ -134,27 +134,40 @@ def size_on_disk(entry: dict) -> float:
 
 
 def leave_one_source_out(kind: str, settings: dict, train: list[dict], dev: list[dict],
-                         rows: list[dict], scores_all) -> dict:
-    """Train without one source, then score only that source's validation rows. One seed."""
+                         rows: list[dict]) -> dict:
+    """
+    Hold out a whole origin, then score only its validation rows. One seed.
+
+    Two things this gets right that the first version did not. The threshold comes from this
+    model's own scores on the sources it kept, as part 1 does, not from the full model's threshold:
+    a threshold belongs to the scores it was chosen on. And sources that share an origin go out
+    together, so jackhhao's attacks cannot stay in training as in-the-wild copies.
+    """
     found = {}
-    for source in sorted({r["source"] for r in train}):
-        kept = [r for r in train if r["source"] != source]
+    for group in data.origin_groups(train):
+        name = " and ".join(group)
+        kept = [r for r in train if r["source"] not in group]
         if kind == "tfidf":
-            model, _ = run_baseline(kept, dev, settings, 0)
+            model, _ = run_baseline(kept, [r for r in dev if r["source"] not in group], settings, 0)
         else:
             from dl import deberta
-            model, _ = deberta.fit(kept, [r for r in dev if r["source"] != source], settings, seed=0)
-        here = [r for r in rows if r["source"] == source]
+            model, _ = deberta.fit(kept, [r for r in dev if r["source"] not in group], settings, seed=0)
+        others = [r for r in rows if r["source"] not in group]
+        review = choose_average_threshold(others, model.score([r["text"] for r in others]), under_1_percent)
+        here = [r for r in rows if r["source"] in group]
         scores = model.score([r["text"] for r in here])
-        review = choose_average_threshold(rows, scores_all, under_1_percent)
         flags = [s >= (review if review is not None else np.inf) for s in scores]
-        found[source] = {
+        found[name] = {
+            "left_out": list(group),
+            "threshold": review,
             "detection": rate([r for r in here if r["label"]], [f for r, f in zip(here, flags) if r["label"]]),
             "false_positive": rate([r for r in here if not r["label"]],
                                    [f for r, f in zip(here, flags) if not r["label"]]),
         }
-        print(f"  without {source}: detection {found[source]['detection']['rate']}"
-              f" false positives {found[source]['false_positive']['rate']}", flush=True)
+        print(f"  without {name}: threshold {review}"
+              f" detection {found[name]['detection']['rate']} ({found[name]['detection']['n']} rows)"
+              f" false positives {found[name]['false_positive']['rate']}"
+              f" ({found[name]['false_positive']['n']} rows)", flush=True)
         del model
     return found
 
@@ -220,8 +233,7 @@ def run_loso() -> None:
     for kind in ("tfidf", "deberta"):
         run = saved["median_seed"][kind]
         print(f"leave-one-source-out for {kind} ({run})", flush=True)
-        scores_all = load_detector(entries[run]).score([r["text"] for r in rows])
-        found[kind] = leave_one_source_out(kind, entries[run]["settings"], train, dev, rows, scores_all)
+        found[kind] = leave_one_source_out(kind, entries[run]["settings"], train, dev, rows)
     saved["leave_one_source_out"] = found
     (OUT / "results.json").write_text(json.dumps(saved, indent=1), "utf-8")
 

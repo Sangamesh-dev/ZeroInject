@@ -6,6 +6,7 @@ pretrained weights are read with weights-only loading. Everything saved here is 
 plus JSON. Scoring sweeps overlapping token windows over the whole message and keeps the
 highest, so nothing is cut off. bf16 or fp32, never fp16.
 """
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -73,8 +74,8 @@ class Detector:
                 pieces.append(piece)
                 belongs.append(i)
         found = [0.0] * len(texts)
-        for i, score in zip(belongs, self.batch(pieces)):
-            found[i] = max(found[i], float(score))
+        for i, score in zip(belongs, data.checked(self.batch(pieces), len(pieces))):  # BYP-011
+            found[i] = max(found[i], score)
         return found
 
     def save(self, path: Path) -> None:
@@ -82,9 +83,14 @@ class Detector:
         path.parent.mkdir(parents=True, exist_ok=True)
         save_file({k: v.cpu().contiguous() for k, v in self.net.state_dict().items()},
                   str(path.with_suffix(".safetensors")))
+        # The tokenizer travels with the weights, so scoring needs neither the cache nor the network.
+        folder = tokenizer_folder(path)
+        self.tokenizer.save_pretrained(str(folder))
+        hashes = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(folder.iterdir()) if f.is_file()}
         path.with_suffix(".json").write_text(json.dumps(
             {"kind": self.kind, "settings": self.settings, "repo": REPO, "revision": REVISION,
-             "licence": LICENCE, "config": self.net.config.to_dict()}, ensure_ascii=False, default=str), "utf-8")
+             "licence": LICENCE, "tokenizer": hashes, "config": self.net.config.to_dict()},
+            ensure_ascii=False, default=str), "utf-8")
 
 
 def pretrained(settings: dict, seed: int, device=None) -> Detector:
@@ -102,6 +108,28 @@ def pretrained(settings: dict, seed: int, device=None) -> Detector:
     return Detector(tokenizer, net, settings, device)
 
 
+def tokenizer_folder(path: Path) -> Path:
+    """The tokenizer files sit beside the weights, under <name>-tokenizer."""
+    path = Path(path)
+    return path.with_name(path.stem + "-tokenizer")
+
+
+def local_tokenizer(path: Path, hashes: dict):
+    """Read the saved tokenizer, checking every file against the hash written with it."""
+    from transformers import DebertaV2Tokenizer
+
+    folder = tokenizer_folder(path)
+    if not hashes or not folder.is_dir():
+        raise FileNotFoundError(f"no tokenizer was saved beside {Path(path).name}; re-save the model")
+    for name, want in sorted(hashes.items()):
+        here = folder / name
+        if not here.is_file():
+            raise ValueError(f"the saved tokenizer is missing {name}")
+        if hashlib.sha256(here.read_bytes()).hexdigest() != want:
+            raise ValueError(f"the saved tokenizer file {name} does not match the hash saved with it")
+    return DebertaV2Tokenizer.from_pretrained(str(folder), local_files_only=True)
+
+
 def load(path: Path, tokenizer=None, device=None) -> Detector:
     from transformers import DebertaV2Config, DebertaV2ForSequenceClassification
 
@@ -110,9 +138,7 @@ def load(path: Path, tokenizer=None, device=None) -> Detector:
     net = DebertaV2ForSequenceClassification(DebertaV2Config(**{**saved["config"], "dtype": "float32"}))
     net.load_state_dict(load_file(str(path.with_suffix(".safetensors"))))
     if tokenizer is None:
-        from transformers import AutoTokenizer
-
-        tokenizer = AutoTokenizer.from_pretrained(saved["repo"], revision=saved["revision"])
+        tokenizer = local_tokenizer(path, saved.get("tokenizer", {}))
     return Detector(tokenizer, net, saved["settings"], device)
 
 

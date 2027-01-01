@@ -3,6 +3,8 @@ Data for the deep learning runs: the dev split, window scoring and the weights f
 
 No torch here, so the checks in tests/test_dl_data.py run in either virtual environment.
 """
+import math
+
 from ml.build import share
 from ml.rules import origin  # noqa: F401  re-exported: the origin decides the 25% cap
 
@@ -41,6 +43,48 @@ def windows(text: str, size: int = WINDOW, stride: int = STRIDE) -> list[str]:
     return [text[start:end] for start, end in spans(len(text), size, stride)]
 
 
+def origin_groups(rows: list[dict]) -> list[tuple[str, ...]]:
+    """
+    Sources that are really one origin, so leaving one out leaves out all of it.
+
+    jackhhao's attacks are exact copies of in-the-wild rows, so holding out jackhhao alone leaves
+    the same attacks in training under another name and flatters the result.
+    """
+    shared: dict[str, set] = {}
+    for r in rows:
+        shared.setdefault(origin(r) if r["label"] else r["source"], set()).add(r["source"])
+    groups: list[set] = []
+    for sources in shared.values():
+        merged = [g for g in groups if g & sources]
+        for g in merged:
+            groups.remove(g)
+            sources = sources | g
+        groups.append(sources)
+    return sorted(tuple(sorted(g)) for g in groups)
+
+
+def checked(scores, wanted: int) -> list[float]:
+    """
+    BYP-011. Every window must come back with a real number from 0 to 1, and there must be exactly
+    one score per window.
+
+    This used to be `max(0.0, float(score))` over `zip(windows, scores)`, which turned NaN into a
+    clean 0.0 and silently dropped missing scores, so the policy saw a harmless score for a model
+    that had in fact failed. Nothing here is clamped or filled in: a bad score raises, the detector
+    reports an error, and the policy blocks.
+    """
+    values = list(scores)
+    if len(values) != wanted:
+        raise ValueError(f"{wanted} windows were scored but {len(values)} scores came back")
+    found = []
+    for i, score in enumerate(values):
+        value = float(score)
+        if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+            raise ValueError(f"window {i} of {wanted} scored {score!r}, which is not a number from 0 to 1")
+        found.append(value)
+    return found
+
+
 def highest(score_batch, texts: list[str], size: int = WINDOW, stride: int = STRIDE) -> list[float]:
     """Score every window of every message and keep the highest. Nothing is cut off, nothing is averaged away."""
     pieces, belongs = [], []
@@ -49,8 +93,8 @@ def highest(score_batch, texts: list[str], size: int = WINDOW, stride: int = STR
             pieces.append(piece)
             belongs.append(i)
     found = [0.0] * len(texts)
-    for i, score in zip(belongs, score_batch(pieces)):
-        found[i] = max(found[i], float(score))
+    for i, score in zip(belongs, checked(score_batch(pieces), len(pieces))):
+        found[i] = max(found[i], score)
     return found
 
 
