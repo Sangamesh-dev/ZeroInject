@@ -248,7 +248,13 @@ python -m pytest
 The tests use no network, and they make their own temporary keys, so no real key is needed to run them.
 Every known bypass is listed in [docs/bypasses.md](./docs/bypasses.md) with the test that covers it.
 The sentence cleaner is planned, not built: [docs/cleaning-plan.md](./docs/cleaning-plan.md) holds the
-design and the pass limits it has to meet, which were written before any of it was measured.
+design and the pass limits it has to meet, which were written before any of it was measured. Its two test
+sets are in `data/cleaning/`, built before any cleaning code. The 90 shop questions were written by the
+project author. The attacks come from two places, and every row says which: 400 public attacks a side
+(dev's from validation, which helped set the thresholds; the locked set's 394 from rows in no split at all
+and no near copy of one, licensed Apache-2.0 from `neuralchemy` and `jackhhao`), and 16 a side written by
+Claude, counted separately in the manifest. PromptShield rows were left out of both pools on purpose: its
+licence is unclear, as the table above says.
 
 The deep learning tests need the second environment:
 

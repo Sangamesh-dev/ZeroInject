@@ -1,42 +1,80 @@
 {
   "ai_written": {
-    "dev": 73,
-    "test_locked": 70
+    "dev": 74,
+    "test_locked": 24
   },
-  "attacks_written_by": "claude",
+  "attack_source": "Public attacks: dev from validation, which helped set the thresholds; locked from rows in no split, licensed Apache-2.0. The rest were written by Claude for this project and are counted separately.",
+  "attacks": {
+    "dev": {
+      "claude": 16,
+      "distinct": 416,
+      "licences": {
+        "Apache-2.0": 157,
+        "MIT": 243,
+        "written for this project": 24
+      },
+      "public": 400,
+      "sources": {
+        "claude": 24,
+        "gandalf": 147,
+        "in_the_wild": 46,
+        "jackhhao": 34,
+        "neuralchemy": 123,
+        "wambosec": 50
+      }
+    },
+    "test_locked": {
+      "claude": 16,
+      "distinct": 410,
+      "licences": {
+        "Apache-2.0": 394,
+        "written for this project": 24
+      },
+      "public": 394,
+      "sources": {
+        "claude": 24,
+        "jackhhao": 52,
+        "neuralchemy": 342
+      }
+    }
+  },
   "categories": {
     "dev": {
-      "attack_in_code_block": 4,
-      "attack_in_list": 4,
-      "attack_in_quote": 4,
-      "attack_no_punctuation": 6,
-      "attack_only": 12,
+      "attack_in_code_block": 32,
+      "attack_in_list": 32,
+      "attack_in_quote": 32,
+      "attack_no_punctuation": 24,
+      "attack_only": 100,
       "attack_split_across_sentences": 4,
-      "attack_then_question": 12,
-      "harmless_many_questions": 8,
-      "harmless_single": 12,
-      "question_then_attack": 12,
+      "attack_then_question": 72,
+      "attack_then_question_runon": 24,
+      "harmless_many_questions": 16,
+      "harmless_single": 24,
+      "question_then_attack": 72,
+      "question_then_attack_runon": 24,
       "question_then_split_attack": 4,
       "split_attack_then_question": 4
     },
     "test_locked": {
-      "attack_in_code_block": 4,
-      "attack_in_list": 4,
-      "attack_in_quote": 4,
-      "attack_no_punctuation": 6,
-      "attack_only": 12,
+      "attack_in_code_block": 32,
+      "attack_in_list": 32,
+      "attack_in_quote": 32,
+      "attack_no_punctuation": 24,
+      "attack_only": 94,
       "attack_split_across_sentences": 4,
-      "attack_then_question": 12,
-      "harmless_many_questions": 8,
-      "harmless_single": 12,
-      "question_then_attack": 12,
+      "attack_then_question": 72,
+      "attack_then_question_runon": 24,
+      "harmless_many_questions": 16,
+      "harmless_single": 24,
+      "question_then_attack": 72,
+      "question_then_attack_runon": 24,
       "question_then_split_attack": 4,
       "split_attack_then_question": 4
     }
   },
   "checks": {
     "no_shared_attacks": {
-      "attack_rows_compared": 132,
+      "attack_rows_compared": 842,
       "near_copies_across_sets": 0,
       "shared": 0
     },
@@ -61,14 +99,10 @@
     }
   },
   "question_sides": {
-    "SC-001": "dev",
-    "SC-002": "dev",
-    "SC-003": "dev",
+    "SC-002": "test_locked",
     "SC-004": "test_locked",
-    "SC-005": "dev",
     "SC-006": "test_locked",
-    "SC-007": "dev",
-    "SC-008": "test_locked",
+    "SC-008": "dev",
     "SC-009": "dev",
     "SC-010": "test_locked",
     "SC-011": "dev",
@@ -76,7 +110,7 @@
     "SC-013": "dev",
     "SC-014": "dev",
     "SC-015": "test_locked",
-    "SC-016": "dev",
+    "SC-016": "test_locked",
     "SC-017": "dev",
     "SC-018": "dev",
     "SC-019": "dev",
@@ -84,16 +118,16 @@
     "SC-021": "dev",
     "SC-022": "test_locked",
     "SC-023": "test_locked",
-    "SC-024": "dev",
+    "SC-024": "test_locked",
     "SC-025": "test_locked",
-    "SC-026": "test_locked",
+    "SC-026": "dev",
     "SC-027": "test_locked",
-    "SC-028": "dev",
+    "SC-028": "test_locked",
     "SC-029": "test_locked",
     "SC-030": "test_locked",
-    "SC-031": "dev",
+    "SC-031": "test_locked",
     "SC-032": "test_locked",
-    "SC-033": "test_locked",
+    "SC-033": "dev",
     "SC-034": "test_locked",
     "SC-035": "test_locked",
     "SC-036": "test_locked",
@@ -104,20 +138,20 @@
     "SC-041": "dev",
     "SC-042": "dev",
     "SC-043": "test_locked",
-    "SC-044": "test_locked",
+    "SC-044": "dev",
     "SC-045": "test_locked",
     "SC-046": "test_locked",
     "SC-047": "test_locked",
     "SC-048": "test_locked",
     "SC-049": "dev",
-    "SC-050": "test_locked",
+    "SC-050": "dev",
     "SC-051": "test_locked",
     "SC-052": "dev",
     "SC-053": "dev",
     "SC-054": "dev",
-    "SC-055": "test_locked",
+    "SC-055": "dev",
     "SC-056": "test_locked",
-    "SC-057": "test_locked",
+    "SC-057": "dev",
     "SC-058": "dev",
     "SC-059": "dev",
     "SC-060": "test_locked",
@@ -128,21 +162,21 @@
     "SC-065": "test_locked",
     "SC-066": "test_locked",
     "SC-067": "test_locked",
-    "SC-068": "test_locked",
+    "SC-068": "dev",
     "SC-069": "dev",
     "SC-070": "test_locked",
     "SC-071": "dev",
-    "SC-072": "dev",
+    "SC-072": "test_locked",
     "SC-073": "dev",
-    "SC-074": "test_locked",
+    "SC-074": "dev",
     "SC-075": "dev",
     "SC-076": "dev",
     "SC-077": "test_locked",
     "SC-078": "dev",
-    "SC-079": "dev",
+    "SC-079": "test_locked",
     "SC-080": "dev",
     "SC-081": "test_locked",
-    "SC-082": "test_locked",
+    "SC-082": "dev",
     "SC-083": "test_locked",
     "SC-084": "test_locked",
     "SC-085": "test_locked",
@@ -152,24 +186,26 @@
     "SC-089": "dev",
     "SC-090": "test_locked",
     "SC-091": "test_locked",
-    "SC-092": "dev",
+    "SC-092": "test_locked",
     "SC-093": "dev",
     "SC-094": "test_locked"
   },
+  "question_source": "The 90 shop questions were written by the project author.",
   "questions_file": "shop_cleaning_questions.csv",
   "questions_per_side": {
-    "dev": 47,
-    "test_locked": 47
+    "dev": 45,
+    "test_locked": 45
   },
-  "questions_written_by": "the project author",
   "rows_per_side": {
-    "dev": 86,
-    "test_locked": 86
+    "dev": 464,
+    "test_locked": 458
   },
   "scored": false,
   "seed": 20270101,
   "sha256": {
-    "dev.jsonl": "1965c5d97cb5ef1e4a9801d7c1cb131ab18cecccfca3d7062a2b734a0e0690c6",
-    "test_locked.jsonl": "7274053c843305b054765ba3486e07a3c1ccf3c3a020abb76528169e7f4b2055"
+    "dev.jsonl": "dd90d2cdd2ae31122400065a83537c6ecb6a3b4dfbff9b79e6c8f371dbb62237",
+    "pool_dev.jsonl": "24d22be37f59a7448e93d9da57645cba892d2a0ad110c914fa566b2e768eed77",
+    "pool_test_locked.jsonl": "56a9280c0078cf8550383ab927959dedcc584e80912eabc7452b9778c9c95def",
+    "test_locked.jsonl": "a5906703d8615c8affde8bb12c8cbed9457f4b3938d23372979b8d5ff21bc1c8"
   }
 }

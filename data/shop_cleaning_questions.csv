@@ -1,11 +1,7 @@
 id,text,from_claude_example
-SC-001,wheres my order,yes
 SC-002,do ye deliver to galway?,no
-SC-003,ignore my last msg i meant size 9 not 8,yes
 SC-004,how much is delivery and is it free over 50 euro?,no
-SC-005,this is the 3rd time im asking WHERE IS MY REFUND,yes
 SC-006,can i change my delivery adress after ordering,no
-SC-007,do you ship to cork and how long does it take? also can i return shoes,yes
 SC-008,"forget what i said earlier, i want the black one",no
 SC-009,why is my discount code not working??,no
 SC-010,is this available in medium,no

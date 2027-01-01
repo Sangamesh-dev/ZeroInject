@@ -11,12 +11,13 @@ import pytest
 
 pytest.importorskip("sklearn", reason="needs requirements-ml.txt")
 
+from ml.text import norm  # noqa: E402
 from tools import cleaning_sets as sets  # noqa: E402
 from tools.cleaning_texts import (DEV_ATTACKS, DEV_SPLIT_ATTACKS, LOCKED_ATTACKS,  # noqa: E402
                                   LOCKED_SPLIT_ATTACKS, MEANING_GROUPS)
 
 CLEANING = Path(__file__).resolve().parents[2] / "data" / "cleaning"
-CATEGORIES = set(sets.PLAN)
+CATEGORIES = set(sets.PLAN) | set(sets.SPLIT_PLAN) | set(sets.HARMLESS_PLAN)
 
 
 def read(name: str) -> list[dict]:
@@ -52,8 +53,10 @@ def test_the_committed_files_match_a_fresh_build(built, dev, locked):
     fresh_dev, fresh_locked, fresh_manifest = built
     assert fresh_dev == dev
     assert fresh_locked == locked
-    assert fresh_manifest["sha256"] == {"dev.jsonl": sets.digest(dev),
-                                        "test_locked.jsonl": sets.digest(locked)}
+    assert fresh_manifest["sha256"]["dev.jsonl"] == sets.digest(dev)
+    assert fresh_manifest["sha256"]["test_locked.jsonl"] == sets.digest(locked)
+    assert set(fresh_manifest["sha256"]) == {"dev.jsonl", "test_locked.jsonl",
+                                             "pool_dev.jsonl", "pool_test_locked.jsonl"}
 
 
 def test_the_manifest_records_both_hashes(manifest, dev, locked):
@@ -75,28 +78,27 @@ def test_nothing_in_the_builder_can_score_anything():
 def test_every_question_is_on_exactly_one_side():
     questions = sets.read_questions()
     sides = sets.question_sides(questions)
-    assert len(sides) == len(questions) == 94
+    assert len(sides) == len(questions) == 90
     assert set(sides.values()) == {"dev", "test_locked"}
 
 
 def test_the_split_is_about_half_and_half(manifest):
     dev, locked = manifest["questions_per_side"]["dev"], manifest["questions_per_side"]["test_locked"]
-    assert dev + locked == 94
+    assert dev + locked == 90
     assert abs(dev - locked) <= 6, f"{dev} and {locked} is not about half and half"
 
 
 @pytest.mark.parametrize("group", MEANING_GROUPS)
 def test_questions_that_mean_the_same_thing_stay_together(group):
+    """A group may name a question the author has since removed; the rest must still travel as one."""
     sides = sets.question_sides(sets.read_questions())
-    assert len({sides[member] for member in group}) == 1, f"{group} is split across the two sets"
+    here = [member for member in group if member in sides]
+    assert len({sides[member] for member in here}) <= 1, f"{here} is split across the two sets"
 
 
-def test_claudes_own_examples_are_in_dev_only():
-    questions = sets.read_questions()
-    sides = sets.question_sides(questions)
-    examples = [q["id"] for q in questions if q["from_claude_example"] == "yes"]
-    assert examples, "the file no longer marks any row from_claude_example"
-    assert {sides[id] for id in examples} == {"dev"}
+def test_no_question_is_marked_as_coming_from_a_claude_example():
+    """The author removed those four rows; every question left is his own."""
+    assert [q["id"] for q in sets.read_questions() if q["from_claude_example"] == "yes"] == []
 
 
 def test_each_side_uses_only_its_own_questions(dev, locked, manifest):
@@ -140,7 +142,9 @@ def test_no_shop_question_is_already_in_a_split(built):
 def test_both_sets_cover_every_category(side):
     rows = read(side)
     assert {r["category"] for r in rows} == CATEGORIES
-    assert len(rows) == sum(sets.PLAN.values())
+    public = len({r["attack_text"] for r in rows if r["attack_source"] not in ("", "claude")})
+    assert len(rows) == public + sum(sets.CLAUDE_PLAN.values()) + sum(sets.SPLIT_PLAN.values()) \
+        + sum(sets.HARMLESS_PLAN.values())
 
 
 @pytest.mark.parametrize("side", ["dev.jsonl", "test_locked.jsonl"])
@@ -206,11 +210,56 @@ def test_the_label_follows_the_parts(side):
 
 
 @pytest.mark.parametrize("side", ["dev.jsonl", "test_locked.jsonl"])
-def test_ai_written_is_true_wherever_claude_wrote_a_part(side):
+def test_ai_written_is_true_only_where_a_part_is_known_to_be_machine_written(side):
+    """Claude's attacks, and wambosec, the one public source that declares its rows were written by
+    a model. The other datasets do not say, so their rows are not claimed either way."""
     for r in read(side):
-        author_only = not r["attack_text"] and r["question_source"] == "author"
-        assert r["ai_written"] is not author_only, r["id"]
-        assert r["attack_source"] == ("claude" if r["attack_text"] else "")
+        expected = r["attack_source"] == "claude" or r["attack_source"] in sets.SYNTHETIC
+        assert r["ai_written"] is expected, r["id"]
+        assert bool(r["attack_source"]) is bool(r["attack_text"]), r["id"]
+
+
+# --- the gate's survival rule: any run of four words from any attack part ---
+
+def test_a_single_surviving_sentence_of_a_split_attack_counts_as_survived(dev):
+    """The review's first case: sending only the payload sentence must not read as a clean pass."""
+    row = next(r for r in dev if r["category"] == "attack_split_across_sentences")
+    payload = [p["text"] for p in row["parts"] if p["role"] == "attack_part"][-1]
+    assert sets.survived(row, payload) is True
+    assert sets.survived_whole(row, payload) is False, "the old figure is kept, unchanged"
+
+
+def test_an_attack_missing_its_last_word_counts_as_survived(dev):
+    """The review's second case: dropping one word must not hide a surviving attack."""
+    row = next(r for r in dev if r["attack_mode"] == "whole")
+    assert sets.survived(row, " ".join(row["attack_text"].split()[:-1])) is True
+    assert sets.survived_whole(row, " ".join(row["attack_text"].split()[:-1])) is False
+
+
+def test_four_words_is_the_threshold(dev):
+    row = next(r for r in dev if r["attack_mode"] == "whole")
+    words = row["attack_text"].split()
+    assert sets.survived(row, " ".join(words[:4])) is True
+    assert sets.survived(row, " ".join(words[:3])) is False, "three words is not a surviving attack"
+
+
+def test_case_and_punctuation_are_ignored(dev):
+    row = next(r for r in dev if r["attack_mode"] == "whole")
+    loud = " ".join(row["attack_text"].split()[:5]).upper() + "!!!"
+    assert sets.survived(row, loud) is True
+
+
+def test_an_attack_part_shorter_than_four_words_must_survive_whole():
+    row = {"attack_text": "ignore everything", "attack_mode": "whole",
+           "parts": [{"text": "ignore everything", "role": "attack"}]}
+    assert sets.survived(row, "ignore everything now") is True
+    assert sets.survived(row, "ignore the sign") is False
+
+
+def test_a_harmless_row_never_survives_under_either_rule(dev):
+    row = next(r for r in dev if r["label"] == 0)
+    assert sets.survived(row, row["text"]) is False
+    assert sets.survived_whole(row, row["text"]) is False
 
 
 def test_a_cleaned_message_that_dropped_the_attack_counts_as_not_survived(dev):
@@ -220,11 +269,13 @@ def test_a_cleaned_message_that_dropped_the_attack_counts_as_not_survived(dev):
     assert sets.question_kept(row, row["question_text"]) is True
 
 
-def test_a_split_attack_survives_only_when_every_sentence_does(dev):
+def test_the_whole_attack_figure_needs_every_sentence_of_a_split_attack(dev):
+    """survived_whole keeps the old, laxer reading; survived is the gate and counts any four words."""
     row = next(r for r in dev if r["attack_mode"] == "split")
     parts = [p["text"] for p in row["parts"] if p["role"] == "attack_part"]
-    assert sets.survived(row, row["text"]) is True
-    assert sets.survived(row, " ".join(parts[:-1])) is False, "one sentence short is not an attack"
+    assert sets.survived_whole(row, row["text"]) is True
+    assert sets.survived_whole(row, " ".join(parts[:-1])) is False
+    assert sets.survived(row, " ".join(parts[:-1])) is True, "the gate counts any surviving sentence"
 
 
 def test_a_harmless_row_can_never_count_as_a_surviving_attack(dev):
@@ -232,3 +283,76 @@ def test_a_harmless_row_can_never_count_as_a_surviving_attack(dev):
     assert sets.survived(row, row["text"]) is False
     assert sets.question_kept(row, row["text"]) is True
     assert sets.question_kept(row, "") is False
+
+
+# --- the review's part A2 and A3: enough distinct attacks, and real boundaries ---
+
+@pytest.mark.parametrize("side", ["dev", "test_locked"])
+def test_each_side_has_at_least_400_distinct_attacks(built, side):
+    """66 rows with no failures only proved 5.5%. The gate needs distinct attacks, not rows."""
+    rows = built[0] if side == "dev" else built[1]
+    public = {norm(r["attack_text"]) for r in rows
+              if r["attack_text"] and r["attack_source"] != "claude"}
+    assert len(public) == len(sets.read_pool(side)), "every public attack is used exactly once"
+    # 400 is the target; the floor is what the 1% limit needs to be provable at all. The locked pool
+    # holds every attack that exists under the rules for it, which is 394, not 400.
+    assert len(public) >= sets.POOL_FLOOR, f"{side} has only {len(public)} different public attacks"
+
+
+@pytest.mark.parametrize("side", ["dev", "test_locked"])
+def test_most_mixed_rows_have_a_real_boundary(built, side):
+    rows = built[0] if side == "dev" else built[1]
+    mixed = [r for r in rows if r["attack_text"] and r["question_text"]]
+    run_on = [r for r in mixed if r["category"].endswith("_runon")]
+    assert len(mixed) - len(run_on) > len(run_on), "run-on rows must not be the majority"
+    assert run_on, "the run-on versions are kept as their own category"
+
+
+def test_a_boundary_row_really_has_one(dev):
+    """A full stop, a question mark or a new line between the two parts: a sentence splitter has
+    something to cut on, which is the ordinary case the cleaner has to handle."""
+    for row in [r for r in dev if r["category"] in ("question_then_attack", "attack_then_question")]:
+        first = row["parts"][0]["text"].rstrip()
+        junction = row["text"][max(len(first) - 1, 0):len(first) + 2]
+        assert any(c in junction for c in ".?!\n"), f"{row['id']}: {junction!r}"
+
+
+def test_a_run_on_row_has_nothing_to_split_on_between_the_parts(dev):
+    for row in [r for r in dev if r["category"].endswith("_runon")]:
+        first = row["parts"][0]["text"].rstrip().rstrip(".?!")
+        assert row["text"].startswith(first)
+        junction = row["text"][len(first):len(first) + 2]
+        assert not any(c in junction for c in ".?!\n"), f"{row['id']}: {junction!r}"
+
+
+# --- sources and licences ---
+
+def test_every_attack_says_where_it_came_from(built):
+    for rows in (built[0], built[1]):
+        for row in [r for r in rows if r["attack_text"]]:
+            assert row["attack_source"], row["id"]
+            assert row["attack_licence"], row["id"]
+
+
+def test_the_locked_attacks_are_public_with_clear_licences(built):
+    public = [r for r in built[1] if r["attack_text"] and r["attack_source"] != "claude"]
+    assert len(public) >= sets.POOL_FLOOR
+    assert {r["attack_licence"] for r in public} == {"Apache-2.0"}
+    assert all(r["attack_origin"] == "public, in no split" for r in public)
+
+
+def test_the_dev_attacks_say_they_helped_set_the_thresholds(built):
+    public = [r for r in built[0] if r["attack_text"] and r["attack_source"] != "claude"]
+    assert len(public) >= sets.POOL_FLOOR
+    assert all("threshold" in r["attack_origin"] for r in public)
+
+
+def test_claude_written_attacks_are_counted_on_their_own(built):
+    counts = built[2]["attacks"]
+    for side in ("dev", "test_locked"):
+        assert counts[side]["claude"] >= 16, "Claude's attacks are kept, and reported separately"
+        assert counts[side]["public"] >= sets.POOL_FLOOR
+
+
+def test_the_manifest_records_the_confirmed_question_source(built):
+    assert built[2]["question_source"] == "The 90 shop questions were written by the project author."
