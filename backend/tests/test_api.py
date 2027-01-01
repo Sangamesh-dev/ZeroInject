@@ -193,6 +193,23 @@ def test_other_origins_are_refused_by_cors(make_client):
     assert "access-control-allow-origin" not in response.headers
 
 
+def test_foreign_host_cannot_read_the_logs(make_client):
+    client = make_client(FakeDetector(score=0.99))
+    chat(client, "PRIVATE-4711")
+    response = client.get("/api/logs", headers={"Host": "evil.example"})
+    assert response.status_code == 400
+    assert "PRIVATE-4711" not in response.text
+
+
+@pytest.mark.parametrize("host", ["localhost:8000", "127.0.0.1:8000"])
+def test_local_hosts_can_read_the_logs(make_client, host):
+    client = make_client(FakeDetector(score=0.99))
+    chat(client, "PRIVATE-4711")
+    response = client.get("/api/logs", headers={"Host": host})
+    assert response.status_code == 200
+    assert response.json()[0]["original_input"] == "PRIVATE-4711"
+
+
 def test_endpoints_do_blocking_work_in_threads(make_client):
     async_routes = [r.path for r in make_client().app.routes
                     if r.path.startswith("/api") and inspect.iscoroutinefunction(r.endpoint)]

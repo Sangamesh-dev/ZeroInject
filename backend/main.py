@@ -10,6 +10,7 @@ from db.database import create_tables
 from routers import analyze, logs, stats, secure_chat
 from dataset.loader import is_dataset_loaded
 from pipeline.detector import get_detector
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from contextlib import asynccontextmanager
 
 load_dotenv()
@@ -41,7 +42,7 @@ async def hide_errors(request: Request, call_next):
         return JSONResponse({"detail": "Internal server error."}, status_code=500)
 
 
-# CORS. Added last so that it also covers the error replies above.
+# CORS. Added after hide_errors so that it also covers the error replies above.
 frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
 app.add_middleware(
     CORSMiddleware,
@@ -60,6 +61,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Added last, so it runs first. Stops a website that points its own domain at 127.0.0.1 from reading the API.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 # Lifespan handles DB tables on startup
 

@@ -1,7 +1,8 @@
 # Bypass register
 
-Every known way past the shield, and the test that keeps it closed. A new bypass gets a row here and a
-permanent test before it is fixed.
+Every known security hole in the shield, and the test that keeps it closed. Most let an attack past the
+detector. BYP-010 is different: it exposes stored data. A new hole gets a row here and a permanent test
+before it is fixed.
 
 All tests are in `backend/tests/test_api.py`. "Cause" describes v1, which is at the tag `v1-groq`.
 
@@ -16,3 +17,4 @@ All tests are in `backend/tests/test_api.py`. "Cause" describes v1, which is at 
 | BYP-007 | A NaN score fails every `>=` comparison, so it fell through to ALLOW. | NaN is an error, because it fails the 0-1 range check. | `test_nan_score_blocks` |
 | BYP-008 | `original_input` replaced the checked input and skipped the length limit. | Unknown fields are rejected with 422. | `test_invalid_request_is_422_with_a_plain_message` (original_input, 10001_chars) |
 | BYP-009 | `/api/analyze` scored rewritten text, so it called an attack SAFE that `/api/secure-chat` blocked. | Both endpoints call the same `screen()` function. | `test_analyze_and_secure_chat_agree` |
+| BYP-010 | The API answered any `Host` header. A website could point its own domain at 127.0.0.1 and read the logged messages through the visitor's browser (DNS rebinding). | Only the hosts `localhost` and `127.0.0.1` are accepted. Anything else is a 400. | `test_foreign_host_cannot_read_the_logs` |

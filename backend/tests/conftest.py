@@ -82,7 +82,7 @@ def make_client(db_path, monkeypatch):
             from pipeline.detector import get_detector
 
             app.dependency_overrides[get_detector] = lambda: detector
-        client = TestClient(app)
+        client = TestClient(app, base_url="http://localhost:8000")  # the app refuses "testserver"
         client.__enter__()  # runs startup, which creates and migrates the tables
         clients.append(client)
         return client
