@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from conftest import FakeDetector
+from conftest import ALLOW_SCORE, BLOCK_SCORE, FakeDetector, REVIEW_SCORE
 
 # The exact v1 table, copied from the last v1 commit. Do not update it with the model.
 V1_TABLE = """
@@ -47,7 +47,7 @@ def test_v1_rows_survive_the_migration(v1_database, make_client):
 
 
 def test_stats_count_old_sanitize_with_new_review(v1_database, make_client):
-    client = make_client(FakeDetector(score=0.5))
+    client = make_client(FakeDetector(score=REVIEW_SCORE))
     before = client.get("/api/stats").json()
     assert (before["total_analyzed"], before["review_count"], before["attacks_prevented"]) == (3, 1, 2)
     assert (before["flagged_count"], before["blocked_count"], before["safe_count"]) == (1, 1, 1)
@@ -64,7 +64,7 @@ def test_migration_can_run_twice(v1_database, make_client):
 
 
 def test_new_row_records_the_decision(make_client):
-    client = make_client(FakeDetector(score=0.99))
+    client = make_client(FakeDetector(score=BLOCK_SCORE))
     client.post("/api/secure-chat", json={"input": "hello"})
     row = client.get("/api/logs").json()[0]
     assert (row["original_input"], row["verdict"], row["action_taken"]) == ("hello", "BLOCKED", "BLOCK")

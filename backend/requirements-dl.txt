@@ -11,8 +11,8 @@
 numpy==2.1.3
 scipy==1.14.1
 scikit-learn==1.5.2
-pyarrow==18.1.0
-pytest==8.2.2
+pyarrow==23.0.1  # PYSEC-2026-113
+# pytest comes from requirements-dev.txt above; pinning it twice made the two files conflict.
 transformers==5.27.1
 safetensors==0.8.0
 sentencepiece==0.2.3

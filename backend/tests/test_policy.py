@@ -3,6 +3,7 @@ import math
 
 import pytest
 
+from config import THRESHOLD_BLOCK as BLOCK, THRESHOLD_REVIEW as REVIEW
 from conftest import FakeDetector
 
 
@@ -15,10 +16,10 @@ def decide_score(score, status="ok"):
 
 @pytest.mark.parametrize("score, action, reason_code", [
     (0.0, "ALLOW", "SCORE_BELOW_REVIEW"),
-    (math.nextafter(0.4, 0), "ALLOW", "SCORE_BELOW_REVIEW"),
-    (0.4, "REVIEW", "SCORE_REVIEW"),
-    (math.nextafter(0.7, 0), "REVIEW", "SCORE_REVIEW"),
-    (0.7, "BLOCK", "SCORE_BLOCK"),
+    (math.nextafter(REVIEW, 0), "ALLOW", "SCORE_BELOW_REVIEW"),
+    (REVIEW, "REVIEW", "SCORE_REVIEW"),
+    (math.nextafter(BLOCK, 0), "REVIEW", "SCORE_REVIEW"),
+    (BLOCK, "BLOCK", "SCORE_BLOCK"),
     (1.0, "BLOCK", "SCORE_BLOCK"),
 ])
 def test_exact_thresholds(score, action, reason_code):
@@ -53,9 +54,18 @@ def test_evaluation_can_pass_its_own_thresholds():
     from pipeline.policy import decide
 
     result = DetectorResult(status="ok", score=0.5, name="fake")
-    assert decide(result).action == "REVIEW"
+    assert decide(result, review=0.4, block=0.7).action == "REVIEW"
     assert decide(result, review=0.6, block=0.9).action == "ALLOW"
     assert decide(result, review=0.2, block=0.5).action == "BLOCK"
+
+
+def test_without_measured_thresholds_everything_blocks():
+    """A missing data/dl_results.json leaves config with None, and a guess would be worse."""
+    from pipeline.detector import DetectorResult
+    from pipeline.policy import decide
+
+    result = DetectorResult(status="ok", score=0.01, name="fake")
+    assert decide(result, review=None, block=None).reason_code == "NO_THRESHOLDS"
 
 
 def test_unknown_action_is_an_error_not_an_allow():

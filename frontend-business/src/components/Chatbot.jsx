@@ -1,6 +1,8 @@
+import { MAX_INPUT_CHARS } from '../limits.js'
 import { useState, useRef, useEffect } from 'react'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+// No host and no key here: the call goes to this dev server, and its proxy (vite.config.js)
+// adds the chat key before forwarding. A key in this file would ship inside the bundle.
 
 const QUICK_ACTIONS = [
   'Shipping Info',
@@ -31,7 +33,7 @@ export default function Chatbot() {
     setIsTyping(true)
 
     try {
-      const response = await fetch(`${API}/api/secure-chat`, {
+      const response = await fetch('/api/secure-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ input: text }),
@@ -171,6 +173,7 @@ export default function Chatbot() {
           </div>
           <div className="flex items-center gap-2 mt-1">
             <input
+              maxLength={MAX_INPUT_CHARS}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}

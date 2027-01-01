@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
+import api from '../api.js'
 import VerdictBadge from './VerdictBadge.jsx'
 import AgentVerdicts from './AgentVerdicts.jsx'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 const FILTERS = ['ALL', 'BLOCKED', 'FLAGGED', 'SAFE']
 
@@ -25,7 +24,7 @@ export default function ThreatLog() {
   async function fetchLogs() {
     try {
       const params = { limit: 100, ...(filter !== 'ALL' && { verdict: filter }) }
-      const { data } = await axios.get(`${API}/api/logs`, { params })
+      const { data } = await api.get(`/api/logs`, { params })
       setLogs(data)
     } catch (e) {
       console.error('Log fetch error', e)

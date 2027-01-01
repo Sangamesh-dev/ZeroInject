@@ -30,9 +30,18 @@ class UnavailableDetector:
         return DetectorResult(status="error", score=None, name=self.name)
 
 
+_detector: "Detector" = UnavailableDetector()
+
+
+def set_detector(detector: "Detector") -> None:
+    """Called once, by startup. Loading a model per request would cost half a second each time."""
+    global _detector
+    _detector = detector
+
+
 def get_detector() -> Detector:
-    """FastAPI dependency. Week 3 swaps the trained detector in here."""
-    return UnavailableDetector()
+    """FastAPI dependency: the one detector built at startup. It never loads anything."""
+    return _detector
 
 
 def is_usable(result: DetectorResult) -> bool:

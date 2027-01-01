@@ -1,11 +1,20 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func
+from datetime import datetime, timedelta, timezone
 from db.database import AnalysisLog
+from db.redact import redact
 from typing import Optional
 import json
 
+from config import RETENTION_DAYS
+
+REDACTED_FIELDS = ("original_input", "sanitized_input", "chatbot_response")
+
 
 def create_log(db: Session, data: dict) -> AnalysisLog:
+    """The one place a row is written: personal details go out here, and an expiry goes in."""
+    data = {**data, **{name: redact(data[name]) for name in REDACTED_FIELDS if data.get(name)}}
+    data.setdefault("expires_at", (datetime.now(timezone.utc) + timedelta(days=RETENTION_DAYS)).isoformat())
     log = AnalysisLog(**data)
     db.add(log)
     db.commit()
@@ -64,3 +73,19 @@ def get_stats(db: Session) -> dict:
         "attack_rate_percent": round(attack_rate, 2),
         "avg_processing_time_ms": round(float(avg_processing), 0),
     }
+
+
+def _expired(db: Session, now: Optional[str] = None):
+    """Rows that were given an expiry and have passed it. A null expiry is never touched."""
+    moment = now or datetime.now(timezone.utc).isoformat()
+    return db.query(AnalysisLog).filter(AnalysisLog.expires_at.isnot(None), AnalysisLog.expires_at <= moment)
+
+
+def count_expired(db: Session, now: Optional[str] = None) -> int:
+    return _expired(db, now).count()
+
+
+def delete_expired(db: Session, now: Optional[str] = None) -> int:
+    gone = _expired(db, now).delete(synchronize_session=False)
+    db.commit()
+    return gone

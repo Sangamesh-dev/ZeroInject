@@ -1,7 +1,9 @@
-fastapi==0.111.0
+# Updated in week 4 for known vulnerabilities (pip-audit): fastapi carries starlette, so the
+# starlette advisories are fixed by moving fastapi from 0.111.0 to 0.170.9.
+fastapi==0.170.9
 uvicorn[standard]==0.29.0
 sqlalchemy==2.0.30
-python-dotenv==1.0.1
+python-dotenv==1.2.2
 httpx==0.27.0
-pydantic==2.7.1
+pydantic==2.14.4
 aiofiles==23.2.1

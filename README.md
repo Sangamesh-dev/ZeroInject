@@ -2,8 +2,11 @@
 
 Prompt injection defense middleware for LLM-powered applications.
 
-> **v2 is in progress, and no detector is connected yet.** Until there is one, the shield blocks every message on purpose.
-> v2 replaces the hosted models of v1 with a detector trained and run locally. The last v1 code is at the git tag `v1-groq`.
+> **v2 runs a detector of its own: DeBERTa-v3-small, trained here in week 3 and connected to the API in week 4.**
+> It is loaded once at startup, on the CPU, from weights that are checked against a hash before they are read.
+> **Without those weights the API still runs and blocks every message**, because a silent fallback to another
+> model would make every number below untrue. v2 replaces the hosted models of v1 with a detector trained and
+> run locally. The last v1 code is at the git tag `v1-groq`.
 
 ZeroInject Shield sits between user input and your AI backend. It scores every message and decides whether the message may reach the model. If it cannot get a valid score, it blocks.
 
@@ -15,6 +18,7 @@ ZeroInject Shield sits between user input and your AI backend. It scores every m
 - [Request Flow](#request-flow)
 - [Security Design](#security-design)
 - [Setup](#setup)
+- [Limits](#limits)
 - [Running the System](#running-the-system)
 - [Tests](#tests)
 - [Data and Baseline Model](#data-and-baseline-model)
@@ -28,7 +32,9 @@ ZeroInject Shield sits between user input and your AI backend. It scores every m
 
 ```
 ├── backend/               # FastAPI middleware: detector interface, policy, logging
-│   ├── pipeline/          # detector.py, policy.py, chatbot.py
+│   ├── pipeline/          # detector.py, trained.py, policy.py, chatbot.py
+│   ├── security.py        # keys, roles, rate limits, body cap and content type
+│   ├── tools/             # commands you run yourself: keys, cleanup, replay, live
 │   ├── ml/                # Data splits and the baseline model. Not connected to the API
 │   ├── eval/              # Offline evaluation with locked final sets
 │   └── tests/             # Offline tests, one or more for every known bypass
@@ -36,6 +42,7 @@ ZeroInject Shield sits between user input and your AI backend. It scores every m
 ├── frontend-business/     # NovaCart e-commerce sandbox (Vite + React)
 ├── data/                  # Manifest, dropped ids and shop questions. Downloads and splits stay local
 ├── datasets/              # JailbreakBench files
+├── .github/workflows/     # CI: both test suites, both frontends, pip-audit and npm audit
 ├── docs/bypasses.md       # Every known bypass, its fix and its test
 ├── docs/label-policy.md   # What counts as an attack
 ├── Architecture Diagrams/ # SVG diagrams of v1
@@ -70,7 +77,20 @@ The thresholds are provisional. They come from v1 and have not been measured aga
 - **No keyword rules**: the policy never sees the message, so no word in it can change the outcome.
 - **One path**: `/api/analyze` and `/api/secure-chat` share the same detector and policy.
 - **Strictest wins**: when company rules are added, they can only make a decision stricter.
-- **Local only**: there is no login yet, so the servers listen on 127.0.0.1. Do not expose them to a network.
+- **A key for every endpoint but health**: `X-API-Key`, compared in constant time against a stored SHA-256
+  hash. The chat key opens `/api/analyze` and `/api/secure-chat`; the admin key opens those and `/api/logs`
+  and `/api/stats`. `/api/health` is open and answers `{"status": "ok"}` and nothing else.
+- **The server will not start without both key hashes.** An open shield is worse than no shield.
+- **No key in a browser bundle**: NovaCart calls its own dev server, which adds the chat key as it proxies;
+  the dashboard asks the person for the admin key and keeps it in memory only, so a reload asks again.
+- **Rate limits**: 30 requests a minute for the chat key, 60 for the admin key, and a separate limit on
+  wrong keys per address. Over the limit is a 429 with `Retry-After`. All four numbers are configurable.
+- **Bounded input**: at most 2,000 characters, a body capped at 32 KB as it is read (413), and
+  `application/json` required (415).
+- **Stored messages are redacted**: emails, card numbers and phone numbers are replaced before a row is
+  written, and new rows are deleted after 30 days. The detector still scores the original text.
+- **Local only**: the servers listen on 127.0.0.1, and CORS allows only the two frontend ports. Do not
+  expose them to a network: the keys are the only thing between a caller and the logs.
 
 ---
 
@@ -92,6 +112,34 @@ venv\Scripts\activate        # Mac/Linux: source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+### 1a. The two API keys
+
+```bash
+python -m tools.keys
+```
+
+It prints each key once, for you to copy, and the two `API_KEY_..._SHA256=` lines to paste into
+`backend/.env`. Only the hashes are ever stored; the keys are not written to any file. Run it again to
+replace them. **Never commit a key, and never paste one into frontend source.** The server refuses to start
+until both hashes are set.
+
+### 1b. The detector (optional, but without it everything is blocked)
+
+```bash
+pip install -r requirements-detector.txt
+```
+
+The weights are not in Git: they are about 540 MiB and live in `data/dl/models/`. Train them with
+`python -m dl.run deberta-seeds` (see [Running the experiments](#running-the-experiments)), which also
+writes the tokenizer beside them. On startup the API hashes `deberta-seed0.safetensors` and compares it with
+the hash recorded in `data/dl_results.json`, then loads the model on the CPU and scores one warm-up message.
+
+**What someone without the weights sees**: the API starts and answers normally, `/api/health` says `ok`, and
+every message comes back `BLOCKED` with `reason_code: DETECTOR_ERROR` and `detector_name: unavailable`. The
+server log says `Detector deberta-2-seed0 is unavailable: weights missing`. The same happens if the weights
+do not match their hash, if the tokenizer folder is missing, if `data/dl_results.json` has no thresholds for
+the run, or if torch is not installed. There is no fallback to the TF-IDF baseline, on purpose.
+
 ### 2. Frontends
 
 ```bash
@@ -99,7 +147,13 @@ cd frontend
 npm ci
 ```
 
-Repeat in `frontend-business/` for the e-commerce sandbox. Both frontends read the backend address from `VITE_API_URL` and use `http://localhost:8000` if it is not set.
+Repeat in `frontend-business/` for the e-commerce sandbox.
+
+- **Dashboard** (`frontend`, port 5173): reads the backend address from `VITE_API_URL`, default
+  `http://localhost:8000`. It asks for the **admin key** when it loads and keeps it in memory only.
+- **NovaCart** (`frontend-business`, port 5174): calls `/api/...` on its own dev server. Copy
+  `frontend-business/.env.example` to `.env.local` and put the **chat key** in `CHAT_API_KEY`; the Vite proxy
+  adds it as it forwards. The name has no `VITE_` prefix on purpose, so it cannot reach the bundle.
 
 ### 3. Chatbot (optional)
 
@@ -108,6 +162,28 @@ ollama pull llama3.2
 ```
 
 Set `OLLAMA_URL`, `OLLAMA_MODEL` and `OLLAMA_TIMEOUT_SECONDS` in `backend/.env` to change the defaults. If Ollama is not running, allowed messages get a fixed fallback reply.
+
+---
+
+## Limits
+
+Every one of these is an environment variable in `backend/.env`; the defaults are in `.env.example`.
+
+| Limit | Default | Where |
+|-------|---------|-------|
+| Message length | 2,000 characters | `MAX_INPUT_CHARS`, and `src/limits.js` in both frontends |
+| Request body | 32 KB, checked as it is read | `MAX_BODY_BYTES` |
+| Content type | `application/json` required | `security.BodyLimit` |
+| Chat key | 30 requests a minute | `RATE_LIMIT_CHAT` |
+| Admin key | 60 requests a minute | `RATE_LIMIT_ADMIN` |
+| Wrong keys from one address | 10 a minute | `RATE_LIMIT_FAILED` |
+| Scorings at once | 2, the rest queue | `DETECTOR_AT_ONCE` |
+| Waiting plus scoring | 5 seconds, then BLOCK | `DETECTOR_TIMEOUT_SECONDS` |
+| Stored messages | deleted after 30 days | `RETENTION_DAYS` |
+
+A message over the length limit is a 422, an oversized body a 413, a wrong or missing content type a 415,
+and too many requests a 429 with `Retry-After`. A scoring that waits or runs too long is a detector error,
+which the policy turns into BLOCK like any other.
 
 ---
 
@@ -126,19 +202,32 @@ uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 API docs: http://localhost:8000/docs
 
-**Terminal 2: dashboard**
+**Terminal 2: dashboard (port 5173)**
 ```bash
 cd frontend
-npm run dev -- --host 127.0.0.1 --port 5174
+npm run dev
 ```
 
-**Terminal 3: e-commerce sandbox (optional)**
+**Terminal 3: e-commerce sandbox (port 5174)**
 ```bash
 cd frontend-business
-npm run dev -- --host 127.0.0.1 --port 5173
+npm run dev
 ```
 
+The ports are fixed in each `vite.config.js`, and CORS allows only those two.
+
 A v1 database keeps working. The backend adds the new columns on startup and leaves the old rows as they are.
+Rows written before week 4 have no expiry and are never deleted automatically.
+
+### Clearing old messages
+
+```bash
+python -m tools.cleanup              # counts only, deletes nothing
+python -m tools.cleanup --confirm    # deletes what is past its retention
+```
+
+Startup also clears expired rows, and again once a day while the server runs. `RETENTION_DAYS` sets the
+period; the default is 30 days.
 
 ---
 
@@ -151,7 +240,48 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests use no network. Every known bypass is listed in [docs/bypasses.md](./docs/bypasses.md) with the test that covers it.
+The tests use no network, and they make their own temporary keys, so no real key is needed to run them.
+Every known bypass is listed in [docs/bypasses.md](./docs/bypasses.md) with the test that covers it.
+
+The deep learning tests need the second environment:
+
+```bash
+venv-dl\Scripts\python -m pytest
+```
+
+GitHub Actions runs both suites, both frontend builds and lints, and `pip-audit` and `npm audit`, on every
+push and pull request: [.github/workflows/ci.yml](./.github/workflows/ci.yml). It has read-only permissions,
+pins each action to a commit, uses no secrets and downloads no datasets.
+
+### Checking the connected detector
+
+```bash
+venv-dl\Scripts\python -m tools.replay --rows 300   # validation messages through a running API
+venv-dl\Scripts\python -m tools.live                # three live checks against Ollama
+```
+
+`tools.replay` starts its own API with a test database, temporary keys and raised limits, sends 300 random
+validation messages of at most 2,000 characters to `/api/analyze`, and compares each decision with the one
+the model gives offline. Last run: **0 of 300 decisions differed**, largest score difference 8.2e-08,
+p50 34.2 ms and p95 60.5 ms per message (CPU, 21 attacks in the sample: 17 BLOCK, 3 REVIEW, 280 ALLOW).
+
+`tools.live` reaches the real llama3.2 through a counting proxy. Last run: a normal question was ALLOWed and
+answered by the model (1 chatbot call, 7.6 s), an attack was BLOCKed at score 0.9977 in 192 ms with
+**0 chatbot calls**, and an Ollama address with nothing listening gave the fixed fallback reply in 2.5 s.
+
+### Packages with known vulnerabilities
+
+Week 4 updated what could be updated while the tests still passed: fastapi 0.111.0 to 0.170.9 (which carries
+starlette past eight advisories), python-dotenv 1.2.2, pytest 9.0.3, pyarrow 23.0.1, setuptools 84.2.1, both
+frontends through `npm audit fix`, and the dashboard's Vite from 4 to 8. `pip-audit` on
+`requirements.txt`/`requirements-dev.txt` and `npm audit` in both frontends now report nothing.
+
+Not fixed:
+
+| Package | Advisory | Why not |
+|---------|----------|---------|
+| torch 2.11.0 (`requirements-dl.txt`, `requirements-detector.txt`) | PYSEC-2025-194, fixed in 2.13.0 | Every measurement in this README was made on 2.11.0+cu128, the build that supports this machine's GPU. Changing the runtime under the model would mean re-running the week 3 comparison, which is out of scope this week. The advisory is local-vector (CVSS `AV:L`), and the API only ever loads local safetensors weights whose hash it has checked. |
+| setuptools 84.2.1 in `venv-dl` | torch 2.11.0 declares `setuptools<82` | The advisories in setuptools 81 are worse than the declared pin, so the newer setuptools is installed and torch is left to complain. torch imports, trains and scores normally with it; both test suites pass. |
 
 ---
 

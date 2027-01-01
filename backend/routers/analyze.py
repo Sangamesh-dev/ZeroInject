@@ -7,7 +7,9 @@ from pipeline.policy import VERDICTS, decide
 from db.database import get_db
 from db import crud
 
-router = APIRouter()
+from security import require  # noqa: E402
+
+router = APIRouter(dependencies=[Depends(require("chat", "admin"))])
 
 
 def screen(detector: Detector, text: str) -> dict:

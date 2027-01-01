@@ -8,7 +8,9 @@ from pipeline.chatbot import call_chatbot
 from pipeline.detector import Detector, get_detector
 from routers.analyze import screen
 
-router = APIRouter()
+from security import require  # noqa: E402
+
+router = APIRouter(dependencies=[Depends(require("chat", "admin"))])
 
 # One fixed reply for REVIEW and BLOCK. It never depends on the message.
 SAFE_REPLY = (

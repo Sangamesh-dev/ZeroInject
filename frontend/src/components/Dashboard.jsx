@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
+import api from '../api.js'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend,
 } from 'recharts'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 const VERDICT_COLORS = { BLOCKED: '#ff4444', FLAGGED: '#ff9900', SAFE: '#00cc66' }
 
@@ -40,8 +39,8 @@ export default function Dashboard() {
   async function fetchData() {
     try {
       const [statsRes, logsRes] = await Promise.all([
-        axios.get(`${API}/api/stats`),
-        axios.get(`${API}/api/logs?limit=20`),
+        api.get(`/api/stats`),
+        api.get(`/api/logs?limit=20`),
       ])
       setStats(statsRes.data)
       setLogs(logsRes.data)
@@ -71,7 +70,7 @@ export default function Dashboard() {
   }
 
   // Bar chart data — last 20 logs reversed
-  const barData = [...logs].reverse().map((log, i) => ({
+  const barData = [...logs].reverse().map((log) => ({
     name: `#${log.id}`,
     BLOCKED: log.verdict === 'BLOCKED' ? 1 : 0,
     FLAGGED: log.verdict === 'FLAGGED' ? 1 : 0,
