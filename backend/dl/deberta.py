@@ -93,7 +93,12 @@ def pretrained(settings: dict, seed: int, device=None) -> Detector:
 
     seed_everything(seed)
     tokenizer = AutoTokenizer.from_pretrained(REPO, revision=REVISION)
-    net = AutoModelForSequenceClassification.from_pretrained(REPO, revision=REVISION, num_labels=1)
+    # dtype=float32 is not optional: this repository's config.json asks for float16 and transformers
+    # honours it, which the plan forbids. In fp16 Adam turns the weights to NaN within a few steps.
+    net = AutoModelForSequenceClassification.from_pretrained(REPO, revision=REVISION, num_labels=1,
+                                                             dtype=torch.float32)
+    if any(p.dtype is not torch.float32 for p in net.parameters()):
+        raise ValueError("the pretrained weights did not load as float32")
     return Detector(tokenizer, net, settings, device)
 
 
@@ -102,7 +107,7 @@ def load(path: Path, tokenizer=None, device=None) -> Detector:
 
     path = Path(path)
     saved = json.loads(path.with_suffix(".json").read_text("utf-8"))
-    net = DebertaV2ForSequenceClassification(DebertaV2Config(**saved["config"]))
+    net = DebertaV2ForSequenceClassification(DebertaV2Config(**{**saved["config"], "dtype": "float32"}))
     net.load_state_dict(load_file(str(path.with_suffix(".safetensors"))))
     if tokenizer is None:
         from transformers import AutoTokenizer

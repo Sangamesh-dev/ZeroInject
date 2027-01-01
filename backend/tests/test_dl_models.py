@@ -177,3 +177,27 @@ def test_a_reloaded_deberta_gives_exactly_the_same_scores(tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["deberta.json", "deberta.safetensors"]
     again = deberta.load(tmp_path / "deberta", tokenizer=FakeTokenizer(), device="cpu")
     assert again.score(texts) == before
+
+
+def test_deberta_never_loads_in_fp16(monkeypatch):
+    """The plan says bf16 or fp32, never fp16. deberta-v3-small's own config asks for fp16, and
+    transformers honours it unless we say otherwise, so the dtype is checked, not assumed."""
+    import torch
+    from transformers import DebertaV2Config, DebertaV2ForSequenceClassification
+
+    from dl import deberta
+
+    seen = {}
+
+    def fake_from_pretrained(repo, **kw):
+        seen.update(kw)
+        config = DebertaV2Config(vocab_size=50, hidden_size=32, num_hidden_layers=1, num_attention_heads=2,
+                                intermediate_size=64, max_position_embeddings=64, num_labels=1,
+                                dtype=kw.get("dtype", torch.float16))
+        return DebertaV2ForSequenceClassification(config).to(kw.get("dtype", torch.float16))
+
+    monkeypatch.setattr("transformers.AutoModelForSequenceClassification.from_pretrained", fake_from_pretrained)
+    monkeypatch.setattr("transformers.AutoTokenizer.from_pretrained", lambda repo, **kw: FakeTokenizer())
+    model = deberta.pretrained({"window": 16}, seed=0, device="cpu")
+    assert seen["dtype"] is torch.float32
+    assert all(p.dtype is torch.float32 for p in model.net.parameters())
