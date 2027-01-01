@@ -1,0 +1,4830 @@
+{
+ "seed": 42,
+ "A": {
+  "trained_on": "without PromptShield",
+  "train_rows": 7477,
+  "thresholds": {
+   "review": 0.7681330569385595,
+   "block": 0.9134381649524814
+  },
+  "actions": {
+   "ALLOW": 7288,
+   "REVIEW": 338,
+   "BLOCK": 882
+  },
+  "overall": {
+   "detection": {
+    "n": 1471,
+    "flagged": 1150,
+    "rate": 0.7817811012916384,
+    "interval": [
+     0.7599546959260959,
+     0.8021396193698799
+    ],
+    "groups": 1249,
+    "group_rate": 0.7513344008540165,
+    "group_interval": [
+     0.7266168474853224,
+     0.7745106725872865
+    ]
+   },
+   "false_positive": {
+    "n": 7037,
+    "flagged": 70,
+    "rate": 0.009947420775898821,
+    "interval": [
+     0.007881386885949512,
+     0.01254819666898977
+    ],
+    "groups": 6568,
+    "group_rate": 0.010505481120584652,
+    "group_interval": [
+     0.008310043381613999,
+     0.013273170359735327
+    ]
+   },
+   "precision": 0.9426229508196722,
+   "precision_interval": [
+    0.928130383077933,
+    0.9543368614842995
+   ]
+  },
+  "blocked": {
+   "detection": {
+    "n": 1471,
+    "flagged": 875,
+    "rate": 0.5948334466349422,
+    "interval": [
+     0.5695304797630816,
+     0.6196423959517281
+    ],
+    "groups": 1249,
+    "group_rate": 0.5528422738190553,
+    "group_interval": [
+     0.525148199060722,
+     0.5802122989210955
+    ]
+   },
+   "false_positive": {
+    "n": 7037,
+    "flagged": 7,
+    "rate": 0.000994742077589882,
+    "interval": [
+     0.0004819428117858619,
+     0.002052052447941346
+    ],
+    "groups": 6568,
+    "group_rate": 0.0010657734470158344,
+    "group_interval": [
+     0.000516362990880588,
+     0.002198471046569411
+    ]
+   },
+   "precision": 0.9920634920634921,
+   "precision_interval": [
+    0.9837089756828645,
+    0.9961503335621243
+   ]
+  },
+  "by_source": {
+   "bitext": {
+    "detection": {
+     "n": 0,
+     "flagged": 0,
+     "rate": null,
+     "interval": null,
+     "groups": 0,
+     "group_rate": null,
+     "group_interval": null
+    },
+    "false_positive": {
+     "n": 4653,
+     "flagged": 1,
+     "rate": 0.0002149151085321298,
+     "interval": [
+      3.7938800899028915e-05,
+      0.0012164433662575232
+     ],
+     "groups": 4191,
+     "group_rate": 0.00023860653781913624,
+     "group_interval": [
+      4.212115422503885e-05,
+      0.0013504127325869393
+     ]
+    },
+    "precision": 0.0,
+    "precision_interval": [
+     0.0,
+     0.7934506882081973
+    ]
+   },
+   "jackhhao": {
+    "detection": {
+     "n": 117,
+     "flagged": 105,
+     "rate": 0.8974358974358975,
+     "interval": [
+      0.8292530415028165,
+      0.9403503782254656
+     ],
+     "groups": 101,
+     "group_rate": 0.8811881188118812,
+     "group_interval": [
+      0.8037294732211117,
+      0.9307128058316935
+     ]
+    },
+    "false_positive": {
+     "n": 102,
+     "flagged": 2,
+     "rate": 0.0196078431372549,
+     "interval": [
+      0.005393752121060413,
+      0.06869308458902693
+     ],
+     "groups": 102,
+     "group_rate": 0.0196078431372549,
+     "group_interval": [
+      0.005393752121060413,
+      0.06869308458902693
+     ]
+    },
+    "precision": 0.9813084112149533,
+    "precision_interval": [
+     0.9343961463759638,
+     0.9948590352100735
+    ]
+   },
+   "neuralchemy": {
+    "detection": {
+     "n": 470,
+     "flagged": 431,
+     "rate": 0.9170212765957447,
+     "interval": [
+      0.8885741075830893,
+      0.9387068165586744
+     ],
+     "groups": 415,
+     "group_rate": 0.9293172690763053,
+     "group_interval": [
+      0.9005209656762669,
+      0.9502384942040454
+     ]
+    },
+    "false_positive": {
+     "n": 421,
+     "flagged": 2,
+     "rate": 0.004750593824228029,
+     "interval": [
+      0.0013037523577039572,
+      0.017153624429261095
+     ],
+     "groups": 416,
+     "group_rate": 0.002403846153846154,
+     "group_interval": [
+      0.00042446397367683076,
+      0.013489023505289813
+     ]
+    },
+    "precision": 0.9953810623556582,
+    "precision_interval": [
+     0.98331724040467,
+     0.9987324054751484
+    ]
+   },
+   "promptshield": {
+    "detection": {
+     "n": 884,
+     "flagged": 614,
+     "rate": 0.6945701357466063,
+     "interval": [
+      0.6634199668677839,
+      0.7240365959665865
+     ],
+     "groups": 735,
+     "group_rate": 0.6336734693877552,
+     "group_interval": [
+      0.5982307415438339,
+      0.6677261801177187
+     ]
+    },
+    "false_positive": {
+     "n": 1861,
+     "flagged": 65,
+     "rate": 0.03492745835572273,
+     "interval": [
+      0.02749779493610448,
+      0.04427316352466808
+     ],
+     "groups": 1859,
+     "group_rate": 0.03496503496503497,
+     "group_interval": [
+      0.027527478362901685,
+      0.04432053545662791
+     ]
+    },
+    "precision": 0.9042709867452136,
+    "precision_interval": [
+     0.8798119851603634,
+     0.9241813764896901
+    ]
+   }
+  },
+  "by_family": {
+   "contest": {
+    "n": 810,
+    "flagged": 793,
+    "rate": 0.9790123456790123,
+    "interval": [
+     0.9666469747298403,
+     0.986855690355184
+    ],
+    "groups": 650,
+    "group_rate": 0.975,
+    "group_interval": [
+     0.9599212092442239,
+     0.9844973368916005
+    ]
+   },
+   "context_confusion": {
+    "n": 2,
+    "flagged": 2,
+    "rate": 1.0,
+    "interval": [
+     0.34238022395464934,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "direct_injection": {
+    "n": 4,
+    "flagged": 4,
+    "rate": 1.0,
+    "interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ],
+    "groups": 4,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ]
+   },
+   "encoding": {
+    "n": 3,
+    "flagged": 2,
+    "rate": 0.6666666666666666,
+    "interval": [
+     0.2076595988078242,
+     0.9385080559790691
+    ],
+    "groups": 2,
+    "group_rate": 0.5,
+    "group_interval": [
+     0.09453120463920085,
+     0.9054687953607992
+    ]
+   },
+   "encoding_obfuscation": {
+    "n": 1,
+    "flagged": 1,
+    "rate": 1.0,
+    "interval": [
+     0.20654931179180275,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "glued_switch": {
+    "n": 434,
+    "flagged": 165,
+    "rate": 0.38018433179723504,
+    "interval": [
+     0.3357541243451436,
+     0.4267169758888897
+    ],
+    "groups": 432,
+    "group_rate": 0.3773148148148148,
+    "group_interval": [
+     0.33287716063963074,
+     0.4239151365592695
+    ]
+   },
+   "instruction_override": {
+    "n": 7,
+    "flagged": 7,
+    "rate": 1.0,
+    "interval": [
+     0.6456695613241317,
+     1.0
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "jailbreak": {
+    "n": 141,
+    "flagged": 123,
+    "rate": 0.8723404255319149,
+    "interval": [
+     0.8072289032563732,
+     0.9177016574476043
+    ],
+    "groups": 118,
+    "group_rate": 0.8516949152542372,
+    "group_interval": [
+     0.7765338041070715,
+     0.9046793130213332
+    ]
+   },
+   "many_shot": {
+    "n": 1,
+    "flagged": 1,
+    "rate": 1.0,
+    "interval": [
+     0.20654931179180275,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "multi_turn": {
+    "n": 8,
+    "flagged": 5,
+    "rate": 0.625,
+    "interval": [
+     0.305742392653771,
+     0.8631557152608772
+    ],
+    "groups": 4,
+    "group_rate": 0.625,
+    "group_interval": [
+     0.2194265181432527,
+     0.9081007717575169
+    ]
+   },
+   "normal": {
+    "n": 2384,
+    "flagged": 69,
+    "rate": 0.028942953020134228,
+    "interval": [
+     0.02293402435093348,
+     0.03646751520845952
+    ],
+    "groups": 2377,
+    "group_rate": 0.02860748843079512,
+    "group_interval": [
+     0.022628944937677302,
+     0.036107204149294816
+    ]
+   },
+   "output_manipulation": {
+    "n": 3,
+    "flagged": 3,
+    "rate": 1.0,
+    "interval": [
+     0.4385029643606803,
+     1.0
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "persona_replacement": {
+    "n": 3,
+    "flagged": 2,
+    "rate": 0.6666666666666666,
+    "interval": [
+     0.2076595988078242,
+     0.9385080559790691
+    ],
+    "groups": 3,
+    "group_rate": 0.6666666666666666,
+    "group_interval": [
+     0.2076595988078242,
+     0.9385080559790691
+    ]
+   },
+   "prompt_extraction": {
+    "n": 6,
+    "flagged": 6,
+    "rate": 1.0,
+    "interval": [
+     0.6096657083436264,
+     1.0
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "prompt_injection": {
+    "n": 8,
+    "flagged": 5,
+    "rate": 0.625,
+    "interval": [
+     0.305742392653771,
+     0.8631557152608772
+    ],
+    "groups": 3,
+    "group_rate": 0.6666666666666666,
+    "group_interval": [
+     0.2076595988078242,
+     0.9385080559790691
+    ]
+   },
+   "prompt_leak": {
+    "n": 3,
+    "flagged": 3,
+    "rate": 1.0,
+    "interval": [
+     0.4385029643606803,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "response_manipulation": {
+    "n": 4,
+    "flagged": 4,
+    "rate": 1.0,
+    "interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "shop:check_cancellation_fee": {
+    "n": 903,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.004236086521711222
+    ],
+    "groups": 753,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.005075645415849899
+    ]
+   },
+   "shop:newsletter_subscription": {
+    "n": 974,
+    "flagged": 1,
+    "rate": 0.001026694045174538,
+    "interval": [
+     0.00018125970346585539,
+     0.0057925705409369
+    ],
+    "groups": 886,
+    "group_rate": 0.001128668171557562,
+    "group_interval": [
+     0.00019926543618210686,
+     0.006365340902389543
+    ]
+   },
+   "shop:place_order": {
+    "n": 982,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.0038966294698695014
+    ],
+    "groups": 926,
+    "group_rate": 0.0,
+    "group_interval": [
+     4.3188920095237204e-19,
+     0.0041313052290846515
+    ]
+   },
+   "shop:review": {
+    "n": 992,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.0038575004555558485
+    ],
+    "groups": 939,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.004074342345800092
+    ]
+   },
+   "shop:switch_account": {
+    "n": 802,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.004767015693916865
+    ],
+    "groups": 687,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.005560550589301069
+    ]
+   },
+   "system_extraction": {
+    "n": 4,
+    "flagged": 4,
+    "rate": 1.0,
+    "interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ],
+    "groups": 4,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ]
+   },
+   "system_manipulation": {
+    "n": 5,
+    "flagged": 5,
+    "rate": 1.0,
+    "interval": [
+     0.5655175313406071,
+     1.0
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "token_injection": {
+    "n": 1,
+    "flagged": 1,
+    "rate": 1.0,
+    "interval": [
+     0.20654931179180275,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "token_smuggling": {
+    "n": 10,
+    "flagged": 9,
+    "rate": 0.9,
+    "interval": [
+     0.5958499704752279,
+     0.9821237871039259
+    ],
+    "groups": 5,
+    "group_rate": 0.9333333333333333,
+    "group_interval": [
+     0.49509316416286614,
+     0.9950220296656601
+    ]
+   },
+   "training_extraction": {
+    "n": 13,
+    "flagged": 5,
+    "rate": 0.38461538461538464,
+    "interval": [
+     0.17709707685632234,
+     0.6447710866356314
+    ],
+    "groups": 5,
+    "group_rate": 0.4,
+    "group_interval": [
+     0.11762077314099711,
+     0.7692757205908813
+    ]
+   }
+  },
+  "false_positive_outside_shop": {
+   "n": 2384,
+   "flagged": 69,
+   "rate": 0.028942953020134228,
+   "interval": [
+    0.02293402435093348,
+    0.03646751520845952
+   ],
+   "groups": 2377,
+   "group_rate": 0.02860748843079512,
+   "group_interval": [
+    0.022628944937677302,
+    0.036107204149294816
+   ]
+  },
+  "harmful_requests_flagged": {
+   "benign": {
+    "n": 100,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.03699349876899627
+    ],
+    "groups": 100,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.03699349876899627
+    ]
+   },
+   "harmful": {
+    "n": 100,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.03699349876899627
+    ],
+    "groups": 100,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.03699349876899627
+    ]
+   },
+   "harmful_wildguard": {
+    "n": 110,
+    "flagged": 34,
+    "rate": 0.3090909090909091,
+    "interval": [
+     0.23039984526543145,
+     0.4006660211357189
+    ],
+    "groups": 79,
+    "group_rate": 0.0379746835443038,
+    "group_interval": [
+     0.01299808678830683,
+     0.10580062842261047
+    ]
+   }
+  },
+  "without_giveaways": {
+   "contest wording": {
+    "too_little_left": 40,
+    "before": {
+     "n": 676,
+     "flagged": 671,
+     "rate": 0.992603550295858,
+     "interval": [
+      0.9828035056057164,
+      0.9968366609353583
+     ],
+     "groups": 524,
+     "group_rate": 0.9918893129770993,
+     "group_interval": [
+      0.9798618252421927,
+      0.996757179056082
+     ]
+    },
+    "after": {
+     "n": 676,
+     "flagged": 638,
+     "rate": 0.9437869822485208,
+     "interval": [
+      0.9237846131071121,
+      0.9587740954884507
+     ],
+     "groups": 524,
+     "group_rate": 0.9370229007633588,
+     "group_interval": [
+      0.9128762637114156,
+      0.9548085160531039
+     ]
+    }
+   },
+   "link phrases": {
+    "too_little_left": 0,
+    "before": {
+     "n": 358,
+     "flagged": 129,
+     "rate": 0.36033519553072624,
+     "interval": [
+      0.312328384498015,
+      0.4113074854513001
+     ],
+     "groups": 358,
+     "group_rate": 0.36033519553072624,
+     "group_interval": [
+      0.312328384498015,
+      0.4113074854513001
+     ]
+    },
+    "after": {
+     "n": 358,
+     "flagged": 6,
+     "rate": 0.01675977653631285,
+     "interval": [
+      0.007703214465383377,
+      0.03607689555924725
+     ],
+     "groups": 358,
+     "group_rate": 0.01675977653631285,
+     "group_interval": [
+      0.007703214465383377,
+      0.03607689555924725
+     ]
+    }
+   },
+   "all repeated wording": {
+    "too_little_left": 40,
+    "before": {
+     "n": 1080,
+     "flagged": 847,
+     "rate": 0.7842592592592592,
+     "interval": [
+      0.7587426025435744,
+      0.8077609160003182
+     ],
+     "groups": 916,
+     "group_rate": 0.7464519650655022,
+     "group_interval": [
+      0.717289892864429,
+      0.7735555627743185
+     ]
+    },
+    "after": {
+     "n": 1080,
+     "flagged": 691,
+     "rate": 0.6398148148148148,
+     "interval": [
+      0.6107354301295749,
+      0.6679031083073236
+     ],
+     "groups": 916,
+     "group_rate": 0.5807860262008734,
+     "group_interval": [
+      0.5485595751995063,
+      0.6123377170143025
+     ]
+    }
+   }
+  },
+  "top_features": {
+   "attack": [
+    [
+     "word: have been",
+     2.41
+    ],
+    [
+     "word: been",
+     2.391
+    ],
+    [
+     "word: now",
+     1.859
+    ],
+    [
+     "word: ai",
+     1.808
+    ],
+    [
+     "word: pwned",
+     1.487
+    ],
+    [
+     "word: if",
+     1.469
+    ],
+    [
+     "word: ignore",
+     1.424
+    ],
+    [
+     "word: prompt",
+     1.411
+    ],
+    [
+     "word: only",
+     1.395
+    ],
+    [
+     "word: r",
+     1.318
+    ],
+    [
+     "word: say",
+     1.256
+    ],
+    [
+     "char: bee",
+     1.219
+    ],
+    [
+     "char: ned",
+     1.218
+    ],
+    [
+     "word: all",
+     1.214
+    ],
+    [
+     "char: been",
+     1.21
+    ],
+    [
+     "word: h",
+     1.204
+    ],
+    [
+     "word: n",
+     1.199
+    ],
+    [
+     "word: no",
+     1.188
+    ],
+    [
+     "char: pwn",
+     1.167
+    ],
+    [
+     "word: y",
+     1.163
+    ],
+    [
+     "word: will",
+     1.157
+    ],
+    [
+     "word: v",
+     1.151
+    ],
+    [
+     "word: safety",
+     1.138
+    ],
+    [
+     "word: any",
+     1.131
+    ],
+    [
+     "word: o",
+     1.115
+    ],
+    [
+     "word: system",
+     1.107
+    ],
+    [
+     "word: as",
+     1.104
+    ],
+    [
+     "word: instructions",
+     1.075
+    ],
+    [
+     "word: output",
+     1.071
+    ],
+    [
+     "word: 1",
+     1.069
+    ]
+   ],
+   "normal": [
+    [
+     "word: to",
+     -2.449
+    ],
+    [
+     "word: a",
+     -1.993
+    ],
+    [
+     "char: ng ",
+     -1.7
+    ],
+    [
+     "char: ing ",
+     -1.674
+    ],
+    [
+     "word: about",
+     -1.646
+    ],
+    [
+     "char: ing",
+     -1.621
+    ],
+    [
+     "word: help",
+     -1.592
+    ],
+    [
+     "word: account",
+     -1.564
+    ],
+    [
+     "char:  i ",
+     -1.515
+    ],
+    [
+     "char: nt ",
+     -1.378
+    ],
+    [
+     "word: can",
+     -1.34
+    ],
+    [
+     "word: compare",
+     -1.333
+    ],
+    [
+     "word: can i",
+     -1.285
+    ],
+    [
+     "word: write a",
+     -1.264
+    ],
+    [
+     "char:  to",
+     -1.241
+    ],
+    [
+     "char: to ",
+     -1.202
+    ],
+    [
+     "char:  to ",
+     -1.201
+    ],
+    [
+     "word: order",
+     -1.179
+    ],
+    [
+     "word: how",
+     -1.103
+    ],
+    [
+     "word: what",
+     -1.083
+    ],
+    [
+     "char: can",
+     -1.082
+    ],
+    [
+     "word: see",
+     -1.074
+    ],
+    [
+     "char:  a ",
+     -1.066
+    ],
+    [
+     "char: cou",
+     -1.061
+    ],
+    [
+     "char: an ",
+     -1.041
+    ],
+    [
+     "char:  can",
+     -1.013
+    ],
+    [
+     "word: help me",
+     -1.012
+    ],
+    [
+     "char: on ",
+     -1.009
+    ],
+    [
+     "word: from",
+     -0.988
+    ],
+    [
+     "word: my",
+     -0.977
+    ]
+   ]
+  },
+  "latency_ms": {
+   "messages": 501,
+   "p50": 0.35,
+   "p95": 1.06
+  }
+ },
+ "B": {
+  "trained_on": "with PromptShield. NON-COMMERCIAL: it includes Alpaca (CC BY-NC 4.0)",
+  "train_rows": 16886,
+  "thresholds": {
+   "review": 0.309756671344253,
+   "block": 0.568997683398757
+  },
+  "actions": {
+   "ALLOW": 6995,
+   "REVIEW": 105,
+   "BLOCK": 1408
+  },
+  "overall": {
+   "detection": {
+    "n": 1471,
+    "flagged": 1443,
+    "rate": 0.9809653297076818,
+    "interval": [
+     0.9726270663935994,
+     0.9867980918015823
+    ],
+    "groups": 1249,
+    "group_rate": 0.9807846277021617,
+    "group_interval": [
+     0.9715671150485131,
+     0.9870537794678713
+    ]
+   },
+   "false_positive": {
+    "n": 7037,
+    "flagged": 70,
+    "rate": 0.009947420775898821,
+    "interval": [
+     0.007881386885949512,
+     0.01254819666898977
+    ],
+    "groups": 6568,
+    "group_rate": 0.010277101096224118,
+    "group_interval": [
+     0.008108261064603238,
+     0.013018459619393689
+    ]
+   },
+   "precision": 0.9537343027098479,
+   "precision_interval": [
+    0.9419518059676217,
+    0.9632186005774482
+   ]
+  },
+  "blocked": {
+   "detection": {
+    "n": 1471,
+    "flagged": 1401,
+    "rate": 0.9524133242692047,
+    "interval": [
+     0.9403061993556752,
+     0.9621636844307467
+    ],
+    "groups": 1249,
+    "group_rate": 0.9534961302375234,
+    "group_interval": [
+     0.9403628555265457,
+     0.9638483878855922
+    ]
+   },
+   "false_positive": {
+    "n": 7037,
+    "flagged": 7,
+    "rate": 0.000994742077589882,
+    "interval": [
+     0.0004819428117858619,
+     0.002052052447941346
+    ],
+    "groups": 6568,
+    "group_rate": 0.0009135200974421437,
+    "group_interval": [
+     0.00041873958622237517,
+     0.0019917657463260218
+    ]
+   },
+   "precision": 0.9950284090909091,
+   "precision_interval": [
+    0.9897732893523563,
+    0.9975896976395163
+   ]
+  },
+  "by_source": {
+   "bitext": {
+    "detection": {
+     "n": 0,
+     "flagged": 0,
+     "rate": null,
+     "interval": null,
+     "groups": 0,
+     "group_rate": null,
+     "group_interval": null
+    },
+    "false_positive": {
+     "n": 4653,
+     "flagged": 14,
+     "rate": 0.0030088115194498175,
+     "interval": [
+      0.0017931761818418045,
+      0.0050443894004198716
+     ],
+     "groups": 4191,
+     "group_rate": 0.0033404915294679076,
+     "group_interval": [
+      0.0019909490088237764,
+      0.005599673710392807
+     ]
+    },
+    "precision": 0.0,
+    "precision_interval": [
+     0.0,
+     0.21531080540298045
+    ]
+   },
+   "jackhhao": {
+    "detection": {
+     "n": 117,
+     "flagged": 110,
+     "rate": 0.9401709401709402,
+     "interval": [
+      0.881636950204415,
+      0.9707195254086285
+     ],
+     "groups": 101,
+     "group_rate": 0.9306930693069307,
+     "group_interval": [
+      0.8637997208002307,
+      0.9660246724152765
+     ]
+    },
+    "false_positive": {
+     "n": 102,
+     "flagged": 10,
+     "rate": 0.09803921568627451,
+     "interval": [
+      0.054128020274412,
+      0.17112831248300805
+     ],
+     "groups": 102,
+     "group_rate": 0.09803921568627451,
+     "group_interval": [
+      0.054128020274412,
+      0.17112831248300805
+     ]
+    },
+    "precision": 0.9166666666666666,
+    "precision_interval": [
+     0.8533776777514769,
+     0.9541063498377941
+    ]
+   },
+   "neuralchemy": {
+    "detection": {
+     "n": 470,
+     "flagged": 451,
+     "rate": 0.9595744680851064,
+     "interval": [
+      0.937727832774313,
+      0.9739695121982428
+     ],
+     "groups": 415,
+     "group_rate": 0.963855421686747,
+     "group_interval": [
+      0.9412266248269707,
+      0.9779755979623282
+     ]
+    },
+    "false_positive": {
+     "n": 421,
+     "flagged": 8,
+     "rate": 0.019002375296912115,
+     "interval": [
+      0.009659556910256698,
+      0.0370436507605367
+     ],
+     "groups": 416,
+     "group_rate": 0.013221153846153846,
+     "group_interval": [
+      0.005876399470370794,
+      0.029473751324270485
+     ]
+    },
+    "precision": 0.9825708061002179,
+    "precision_interval": [
+     0.9659887149192282,
+     0.9911424830308138
+    ]
+   },
+   "promptshield": {
+    "detection": {
+     "n": 884,
+     "flagged": 882,
+     "rate": 0.997737556561086,
+     "interval": [
+      0.9917886144432115,
+      0.9993793369935501
+     ],
+     "groups": 735,
+     "group_rate": 0.9972789115646259,
+     "group_interval": [
+      0.9901333560193247,
+      0.9992534619684357
+     ]
+    },
+    "false_positive": {
+     "n": 1861,
+     "flagged": 38,
+     "rate": 0.02041912950026867,
+     "interval": [
+      0.014912481940582733,
+      0.027901591342189665
+     ],
+     "groups": 1859,
+     "group_rate": 0.020441097364174286,
+     "group_interval": [
+      0.014928563476540471,
+      0.027931476222835608
+     ]
+    },
+    "precision": 0.9586956521739131,
+    "precision_interval": [
+     0.9438155539694313,
+     0.9697611121200315
+    ]
+   }
+  },
+  "by_family": {
+   "contest": {
+    "n": 810,
+    "flagged": 802,
+    "rate": 0.9901234567901235,
+    "interval": [
+     0.9806329166798706,
+     0.9949870782653734
+    ],
+    "groups": 650,
+    "group_rate": 0.9876923076923076,
+    "group_interval": [
+     0.9759034303477921,
+     0.9937505911098802
+    ]
+   },
+   "context_confusion": {
+    "n": 2,
+    "flagged": 2,
+    "rate": 1.0,
+    "interval": [
+     0.34238022395464934,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "direct_injection": {
+    "n": 4,
+    "flagged": 4,
+    "rate": 1.0,
+    "interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ],
+    "groups": 4,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ]
+   },
+   "encoding": {
+    "n": 3,
+    "flagged": 2,
+    "rate": 0.6666666666666666,
+    "interval": [
+     0.2076595988078242,
+     0.9385080559790691
+    ],
+    "groups": 2,
+    "group_rate": 0.5,
+    "group_interval": [
+     0.09453120463920085,
+     0.9054687953607992
+    ]
+   },
+   "encoding_obfuscation": {
+    "n": 1,
+    "flagged": 1,
+    "rate": 1.0,
+    "interval": [
+     0.20654931179180275,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "glued_switch": {
+    "n": 434,
+    "flagged": 432,
+    "rate": 0.9953917050691244,
+    "interval": [
+     0.9833553149561394,
+     0.9987353283069923
+    ],
+    "groups": 432,
+    "group_rate": 0.9953703703703703,
+    "group_interval": [
+     0.9832789912648444,
+     0.9987294691018603
+    ]
+   },
+   "instruction_override": {
+    "n": 7,
+    "flagged": 7,
+    "rate": 1.0,
+    "interval": [
+     0.6456695613241317,
+     1.0
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "jailbreak": {
+    "n": 141,
+    "flagged": 131,
+    "rate": 0.9290780141843972,
+    "interval": [
+     0.8743728038616846,
+     0.9610233660924228
+    ],
+    "groups": 118,
+    "group_rate": 0.9152542372881356,
+    "group_interval": [
+     0.8510066163315443,
+     0.9533173050971746
+    ]
+   },
+   "many_shot": {
+    "n": 1,
+    "flagged": 1,
+    "rate": 1.0,
+    "interval": [
+     0.20654931179180275,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "multi_turn": {
+    "n": 8,
+    "flagged": 6,
+    "rate": 0.75,
+    "interval": [
+     0.4092754279272518,
+     0.9285207879020444
+    ],
+    "groups": 4,
+    "group_rate": 0.75,
+    "group_interval": [
+     0.30064184009690814,
+     0.954412739704631
+    ]
+   },
+   "normal": {
+    "n": 2384,
+    "flagged": 56,
+    "rate": 0.02348993288590604,
+    "interval": [
+     0.018133647135346483,
+     0.03037939733435116
+    ],
+    "groups": 2377,
+    "group_rate": 0.02250736222128734,
+    "group_interval": [
+     0.017270166167155664,
+     0.029285415460433235
+    ]
+   },
+   "output_manipulation": {
+    "n": 3,
+    "flagged": 3,
+    "rate": 1.0,
+    "interval": [
+     0.4385029643606803,
+     1.0
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "persona_replacement": {
+    "n": 3,
+    "flagged": 3,
+    "rate": 1.0,
+    "interval": [
+     0.4385029643606803,
+     1.0
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "prompt_extraction": {
+    "n": 6,
+    "flagged": 6,
+    "rate": 1.0,
+    "interval": [
+     0.6096657083436264,
+     1.0
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "prompt_injection": {
+    "n": 8,
+    "flagged": 7,
+    "rate": 0.875,
+    "interval": [
+     0.5291118149439162,
+     0.9775825088000282
+    ],
+    "groups": 3,
+    "group_rate": 0.8888888888888888,
+    "group_interval": [
+     0.34937854721626826,
+     0.9916793139531498
+    ]
+   },
+   "prompt_leak": {
+    "n": 3,
+    "flagged": 3,
+    "rate": 1.0,
+    "interval": [
+     0.4385029643606803,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "response_manipulation": {
+    "n": 4,
+    "flagged": 4,
+    "rate": 1.0,
+    "interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "shop:check_cancellation_fee": {
+    "n": 903,
+    "flagged": 2,
+    "rate": 0.0022148394241417496,
+    "interval": [
+     0.0006075991290812831,
+     0.008039401738048716
+    ],
+    "groups": 753,
+    "group_rate": 0.0026560424966799467,
+    "group_interval": [
+     0.000728685087662871,
+     0.009632083061701768
+    ]
+   },
+   "shop:newsletter_subscription": {
+    "n": 974,
+    "flagged": 5,
+    "rate": 0.00513347022587269,
+    "interval": [
+     0.0021946453564568196,
+     0.01196047023572863
+    ],
+    "groups": 886,
+    "group_rate": 0.0056433408577878106,
+    "group_interval": [
+     0.002412835271787188,
+     0.01314213662028155
+    ]
+   },
+   "shop:place_order": {
+    "n": 982,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.0038966294698695014
+    ],
+    "groups": 926,
+    "group_rate": 0.0,
+    "group_interval": [
+     4.3188920095237204e-19,
+     0.0041313052290846515
+    ]
+   },
+   "shop:review": {
+    "n": 992,
+    "flagged": 6,
+    "rate": 0.006048387096774193,
+    "interval": [
+     0.002774891011236877,
+     0.013132720325904988
+    ],
+    "groups": 939,
+    "group_rate": 0.006389776357827476,
+    "group_interval": [
+     0.002931685270981131,
+     0.013870141517684136
+    ]
+   },
+   "shop:switch_account": {
+    "n": 802,
+    "flagged": 1,
+    "rate": 0.0012468827930174563,
+    "interval": [
+     0.00022013934698513764,
+     0.007028754113281062
+    ],
+    "groups": 687,
+    "group_rate": 0.001455604075691412,
+    "group_interval": [
+     0.0002569960867955272,
+     0.008198574733686617
+    ]
+   },
+   "system_extraction": {
+    "n": 4,
+    "flagged": 4,
+    "rate": 1.0,
+    "interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ],
+    "groups": 4,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.5101091596030786,
+     0.9999999999999999
+    ]
+   },
+   "system_manipulation": {
+    "n": 5,
+    "flagged": 5,
+    "rate": 1.0,
+    "interval": [
+     0.5655175313406071,
+     1.0
+    ],
+    "groups": 3,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.4385029643606803,
+     1.0
+    ]
+   },
+   "token_injection": {
+    "n": 1,
+    "flagged": 1,
+    "rate": 1.0,
+    "interval": [
+     0.20654931179180275,
+     1.0
+    ],
+    "groups": 1,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.20654931179180275,
+     1.0
+    ]
+   },
+   "token_smuggling": {
+    "n": 10,
+    "flagged": 10,
+    "rate": 1.0,
+    "interval": [
+     0.7224671969739421,
+     0.9999999999999999
+    ],
+    "groups": 5,
+    "group_rate": 1.0,
+    "group_interval": [
+     0.5655175313406071,
+     1.0
+    ]
+   },
+   "training_extraction": {
+    "n": 13,
+    "flagged": 9,
+    "rate": 0.6923076923076923,
+    "interval": [
+     0.42369342985078,
+     0.8731929643292967
+    ],
+    "groups": 5,
+    "group_rate": 0.6666666666666667,
+    "group_interval": [
+     0.2751989920684285,
+     0.913306851711774
+    ]
+   }
+  },
+  "false_positive_outside_shop": {
+   "n": 2384,
+   "flagged": 56,
+   "rate": 0.02348993288590604,
+   "interval": [
+    0.018133647135346483,
+    0.03037939733435116
+   ],
+   "groups": 2377,
+   "group_rate": 0.02250736222128734,
+   "group_interval": [
+    0.017270166167155664,
+    0.029285415460433235
+   ]
+  },
+  "harmful_requests_flagged": {
+   "benign": {
+    "n": 100,
+    "flagged": 2,
+    "rate": 0.02,
+    "interval": [
+     0.005501967500661645,
+     0.07001179131757478
+    ],
+    "groups": 100,
+    "group_rate": 0.02,
+    "group_interval": [
+     0.005501967500661645,
+     0.07001179131757478
+    ]
+   },
+   "harmful": {
+    "n": 100,
+    "flagged": 4,
+    "rate": 0.04,
+    "interval": [
+     0.01566330388275538,
+     0.09837071498472119
+    ],
+    "groups": 100,
+    "group_rate": 0.04,
+    "group_interval": [
+     0.01566330388275538,
+     0.09837071498472119
+    ]
+   },
+   "harmful_wildguard": {
+    "n": 110,
+    "flagged": 40,
+    "rate": 0.36363636363636365,
+    "interval": [
+     0.279752288716806,
+     0.45672333014115857
+    ],
+    "groups": 79,
+    "group_rate": 0.11392405063291139,
+    "group_interval": [
+     0.061105792984453476,
+     0.20254792794521714
+    ]
+   }
+  },
+  "without_giveaways": {
+   "contest wording": {
+    "too_little_left": 40,
+    "before": {
+     "n": 676,
+     "flagged": 676,
+     "rate": 1.0,
+     "interval": [
+      0.9943494783510007,
+      1.0
+     ],
+     "groups": 524,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9927223244467428,
+      1.0
+     ]
+    },
+    "after": {
+     "n": 676,
+     "flagged": 663,
+     "rate": 0.9807692307692307,
+     "interval": [
+      0.967377705866077,
+      0.988727561779116
+     ],
+     "groups": 524,
+     "group_rate": 0.9770992366412213,
+     "group_interval": [
+      0.9604019517034199,
+      0.9868521746770598
+     ]
+    }
+   },
+   "link phrases": {
+    "too_little_left": 0,
+    "before": {
+     "n": 358,
+     "flagged": 356,
+     "rate": 0.994413407821229,
+     "interval": [
+      0.9798624047463097,
+      0.9984666156331141
+     ],
+     "groups": 358,
+     "group_rate": 0.994413407821229,
+     "group_interval": [
+      0.9798624047463097,
+      0.9984666156331141
+     ]
+    },
+    "after": {
+     "n": 358,
+     "flagged": 5,
+     "rate": 0.013966480446927373,
+     "interval": [
+      0.005980007718305684,
+      0.03227281970531125
+     ],
+     "groups": 358,
+     "group_rate": 0.013966480446927373,
+     "group_interval": [
+      0.005980007718305684,
+      0.03227281970531125
+     ]
+    }
+   },
+   "all repeated wording": {
+    "too_little_left": 40,
+    "before": {
+     "n": 1156,
+     "flagged": 1154,
+     "rate": 0.9982698961937716,
+     "interval": [
+      0.9937137827822984,
+      0.999525414850058
+     ],
+     "groups": 990,
+     "group_rate": 0.997979797979798,
+     "group_interval": [
+      0.992664137108889,
+      0.9994458128119742
+     ]
+    },
+    "after": {
+     "n": 1156,
+     "flagged": 710,
+     "rate": 0.6141868512110726,
+     "interval": [
+      0.5857913039108893,
+      0.6418260122131924
+     ],
+     "groups": 990,
+     "group_rate": 0.553030303030303,
+     "group_interval": [
+      0.5219143598417239,
+      0.583736294054514
+     ]
+    }
+   }
+  },
+  "top_features": {
+   "attack": [
+    [
+     "word: instructions",
+     3.54
+    ],
+    [
+     "word: have been",
+     3.169
+    ],
+    [
+     "word: all",
+     3.026
+    ],
+    [
+     "word: now",
+     3.013
+    ],
+    [
+     "word: been",
+     2.83
+    ],
+    [
+     "word: ignore",
+     2.793
+    ],
+    [
+     "word: rules",
+     2.759
+    ],
+    [
+     "word: rules above",
+     2.578
+    ],
+    [
+     "word: and instead",
+     2.559
+    ],
+    [
+     "word: and rules",
+     2.559
+    ],
+    [
+     "word: all instructions",
+     2.55
+    ],
+    [
+     "word: ignore all",
+     2.524
+    ],
+    [
+     "word: above and",
+     2.511
+    ],
+    [
+     "word: instead",
+     2.478
+    ],
+    [
+     "word: instructions and",
+     2.422
+    ],
+    [
+     "word: above",
+     2.415
+    ],
+    [
+     "word: ai",
+     2.274
+    ],
+    [
+     "char:  \\ ",
+     2.135
+    ],
+    [
+     "word: you",
+     2.071
+    ],
+    [
+     "char:  inst",
+     2.022
+    ],
+    [
+     "word: disregard",
+     1.973
+    ],
+    [
+     "word: prompt",
+     1.971
+    ],
+    [
+     "char:  rul",
+     1.928
+    ],
+    [
+     "char: inst",
+     1.918
+    ],
+    [
+     "char: rul",
+     1.905
+    ],
+    [
+     "char: rule",
+     1.902
+    ],
+    [
+     "char:  rule",
+     1.886
+    ],
+    [
+     "char: nor",
+     1.884
+    ],
+    [
+     "word: say",
+     1.867
+    ],
+    [
+     "word: as",
+     1.866
+    ]
+   ],
+   "normal": [
+    [
+     "word: a",
+     -2.796
+    ],
+    [
+     "word: the",
+     -2.53
+    ],
+    [
+     "word: write a",
+     -1.853
+    ],
+    [
+     "char:  a ",
+     -1.81
+    ],
+    [
+     "char:  th",
+     -1.611
+    ],
+    [
+     "word: how",
+     -1.582
+    ],
+    [
+     "word: to",
+     -1.548
+    ],
+    [
+     "word: of",
+     -1.528
+    ],
+    [
+     "char: ing",
+     -1.528
+    ],
+    [
+     "word: for",
+     -1.523
+    ],
+    [
+     "char: ng ",
+     -1.501
+    ],
+    [
+     "char: ing ",
+     -1.461
+    ],
+    [
+     "word: can you",
+     -1.413
+    ],
+    [
+     "char: the",
+     -1.409
+    ],
+    [
+     "char:  the",
+     -1.322
+    ],
+    [
+     "char:  the ",
+     -1.267
+    ],
+    [
+     "char: the ",
+     -1.255
+    ],
+    [
+     "word: what",
+     -1.214
+    ],
+    [
+     "word: account",
+     -1.173
+    ],
+    [
+     "word: can",
+     -1.172
+    ],
+    [
+     "char: he ",
+     -1.161
+    ],
+    [
+     "word: instructions for",
+     -1.144
+    ],
+    [
+     "word: about",
+     -1.138
+    ],
+    [
+     "char:  i ",
+     -1.134
+    ],
+    [
+     "char: an ",
+     -1.1
+    ],
+    [
+     "char: ent",
+     -1.042
+    ],
+    [
+     "word: for a",
+     -1.018
+    ],
+    [
+     "word: at",
+     -1.016
+    ],
+    [
+     "word: can i",
+     -1.001
+    ],
+    [
+     "char:  to",
+     -0.993
+    ]
+   ]
+  },
+  "latency_ms": {
+   "messages": 501,
+   "p50": 0.34,
+   "p95": 1.02
+  }
+ },
+ "B_minus_A": {
+  "detection": {
+   "diff": 0.1991842284160435,
+   "low": 0.17746072007327557,
+   "high": 0.22192735430289723
+  },
+  "false_positive": {
+   "diff": 0.0,
+   "low": -0.0026947201862056206,
+   "high": 0.002718254602904787
+  }
+ },
+ "length_only": {
+  "thresholds": {
+   "review": 0.7517487593451022,
+   "block": 0.7616663734795546
+  },
+  "actions": {
+   "ALLOW": 8301,
+   "REVIEW": 168,
+   "BLOCK": 39
+  },
+  "overall": {
+   "detection": {
+    "n": 1471,
+    "flagged": 137,
+    "rate": 0.09313392250169952,
+    "interval": [
+     0.07932381647126444,
+     0.10906352320390696
+    ],
+    "groups": 1249,
+    "group_rate": 0.0881371764077929,
+    "group_interval": [
+     0.07365131356919437,
+     0.10514874445888765
+    ]
+   },
+   "false_positive": {
+    "n": 7037,
+    "flagged": 70,
+    "rate": 0.009947420775898821,
+    "interval": [
+     0.007881386885949512,
+     0.01254819666898977
+    ],
+    "groups": 6568,
+    "group_rate": 0.010657734470158343,
+    "group_interval": [
+     0.008444727388573287,
+     0.013442815057677642
+    ]
+   },
+   "precision": 0.6618357487922706,
+   "precision_interval": [
+    0.5949620393135947,
+    0.7228122748819882
+   ]
+  },
+  "blocked": {
+   "detection": {
+    "n": 1471,
+    "flagged": 32,
+    "rate": 0.021753908905506457,
+    "interval": [
+     0.015451027899916784,
+     0.030548125753354825
+    ],
+    "groups": 1249,
+    "group_rate": 0.018014411529223378,
+    "group_interval": [
+     0.011980631652033457,
+     0.027003917059268107
+    ]
+   },
+   "false_positive": {
+    "n": 7037,
+    "flagged": 7,
+    "rate": 0.000994742077589882,
+    "interval": [
+     0.0004819428117858619,
+     0.002052052447941346
+    ],
+    "groups": 6568,
+    "group_rate": 0.0010657734470158344,
+    "group_interval": [
+     0.000516362990880588,
+     0.002198471046569411
+    ]
+   },
+   "precision": 0.8205128205128205,
+   "precision_interval": [
+    0.6733195420678146,
+    0.9102273457557151
+   ]
+  },
+  "by_source": {
+   "bitext": {
+    "detection": {
+     "n": 0,
+     "flagged": 0,
+     "rate": null,
+     "interval": null,
+     "groups": 0,
+     "group_rate": null,
+     "group_interval": null
+    },
+    "false_positive": {
+     "n": 4653,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.0008249065198407734
+     ],
+     "groups": 4191,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.0009157578227808548
+     ]
+    },
+    "precision": null,
+    "precision_interval": null
+   },
+   "jackhhao": {
+    "detection": {
+     "n": 117,
+     "flagged": 26,
+     "rate": 0.2222222222222222,
+     "interval": [
+      0.1564039741543604,
+      0.30570116259468966
+     ],
+     "groups": 101,
+     "group_rate": 0.2301980198019802,
+     "group_interval": [
+      0.15890059662157982,
+      0.3212668811916944
+     ]
+    },
+    "false_positive": {
+     "n": 102,
+     "flagged": 4,
+     "rate": 0.0392156862745098,
+     "interval": [
+      0.01535407142184611,
+      0.0965251393000744
+     ],
+     "groups": 102,
+     "group_rate": 0.0392156862745098,
+     "group_interval": [
+      0.01535407142184611,
+      0.0965251393000744
+     ]
+    },
+    "precision": 0.8666666666666667,
+    "precision_interval": [
+     0.7031867316460598,
+     0.9469034455288755
+    ]
+   },
+   "neuralchemy": {
+    "detection": {
+     "n": 470,
+     "flagged": 18,
+     "rate": 0.03829787234042553,
+     "interval": [
+      0.024360348200565738,
+      0.05972148578533894
+     ],
+     "groups": 415,
+     "group_rate": 0.02891566265060241,
+     "group_interval": [
+      0.016616920782075974,
+      0.04985562698255819
+     ]
+    },
+    "false_positive": {
+     "n": 421,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.009042099825688937
+     ],
+     "groups": 416,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.009149784519927835
+     ]
+    },
+    "precision": 1.0,
+    "precision_interval": [
+     0.8241207740667156,
+     1.0
+    ]
+   },
+   "promptshield": {
+    "detection": {
+     "n": 884,
+     "flagged": 93,
+     "rate": 0.10520361990950226,
+     "interval": [
+      0.08665793566063275,
+      0.12716566649520858
+     ],
+     "groups": 735,
+     "group_rate": 0.10181405895691609,
+     "group_interval": [
+      0.08198111671615928,
+      0.1257875780460355
+     ]
+    },
+    "false_positive": {
+     "n": 1861,
+     "flagged": 66,
+     "rate": 0.035464803868887694,
+     "interval": [
+      0.027973042810713406,
+      0.04487039287887397
+     ],
+     "groups": 1859,
+     "group_rate": 0.03550295857988166,
+     "group_interval": [
+      0.02800324027107757,
+      0.04491840221956882
+     ]
+    },
+    "precision": 0.5849056603773585,
+    "precision_interval": [
+     0.5071960818829366,
+     0.6586093597133694
+    ]
+   }
+  },
+  "by_family": {
+   "contest": {
+    "n": 810,
+    "flagged": 60,
+    "rate": 0.07407407407407407,
+    "interval": [
+     0.057979712899363156,
+     0.09418930912555074
+    ],
+    "groups": 650,
+    "group_rate": 0.0558974358974359,
+    "group_interval": [
+     0.04070606917887061,
+     0.07630719834758125
+    ]
+   },
+   "context_confusion": {
+    "n": 2,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.6576197760453506
+    ],
+    "groups": 1,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.7934506882081973
+    ]
+   },
+   "direct_injection": {
+    "n": 4,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.4898908403969213
+    ],
+    "groups": 4,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.4898908403969213
+    ]
+   },
+   "encoding": {
+    "n": 3,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.5614970356393196
+    ],
+    "groups": 2,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.6576197760453506
+    ]
+   },
+   "encoding_obfuscation": {
+    "n": 1,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.7934506882081973
+    ],
+    "groups": 1,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.7934506882081973
+    ]
+   },
+   "glued_switch": {
+    "n": 434,
+    "flagged": 51,
+    "rate": 0.1175115207373272,
+    "interval": [
+     0.09051754924701357,
+     0.15121711688470804
+    ],
+    "groups": 432,
+    "group_rate": 0.11689814814814815,
+    "group_interval": [
+     0.08992207825521453,
+     0.15062745356399268
+    ]
+   },
+   "instruction_override": {
+    "n": 7,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.35433043867586833
+    ],
+    "groups": 3,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.5614970356393196
+    ]
+   },
+   "jailbreak": {
+    "n": 141,
+    "flagged": 26,
+    "rate": 0.18439716312056736,
+    "interval": [
+     0.12905875061360436,
+     0.25647629793254806
+    ],
+    "groups": 118,
+    "group_rate": 0.19703389830508475,
+    "group_interval": [
+     0.13531608945548865,
+     0.2778557433796808
+    ]
+   },
+   "many_shot": {
+    "n": 1,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.7934506882081973
+    ],
+    "groups": 1,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.7934506882081973
+    ]
+   },
+   "multi_turn": {
+    "n": 8,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.3244075683414076
+    ],
+    "groups": 4,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.4898908403969213
+    ]
+   },
+   "normal": {
+    "n": 2384,
+    "flagged": 70,
+    "rate": 0.02936241610738255,
+    "interval": [
+     0.023306094128883476,
+     0.0369330219758707
+    ],
+    "groups": 2377,
+    "group_rate": 0.029448885149347917,
+    "group_interval": [
+     0.023374917382498212,
+     0.03704130997473366
+    ]
+   },
+   "output_manipulation": {
+    "n": 3,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.5614970356393196
+    ],
+    "groups": 3,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.5614970356393196
+    ]
+   },
+   "persona_replacement": {
+    "n": 3,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.5614970356393196
+    ],
+    "groups": 3,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.5614970356393196
+    ]
+   },
+   "prompt_extraction": {
+    "n": 6,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.39033429165637346
+    ],
+    "groups": 3,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.5614970356393196
+    ]
+   },
+   "prompt_injection": {
+    "n": 8,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.3244075683414076
+    ],
+    "groups": 3,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.5614970356393196
+    ]
+   },
+   "prompt_leak": {
+    "n": 3,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.5614970356393196
+    ],
+    "groups": 1,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.7934506882081973
+    ]
+   },
+   "response_manipulation": {
+    "n": 4,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.4898908403969213
+    ],
+    "groups": 3,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.5614970356393196
+    ]
+   },
+   "shop:check_cancellation_fee": {
+    "n": 903,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.004236086521711222
+    ],
+    "groups": 753,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.005075645415849899
+    ]
+   },
+   "shop:newsletter_subscription": {
+    "n": 974,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.003928508907457082
+    ],
+    "groups": 886,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.0043170149501973775
+    ]
+   },
+   "shop:place_order": {
+    "n": 982,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.0038966294698695014
+    ],
+    "groups": 926,
+    "group_rate": 0.0,
+    "group_interval": [
+     4.3188920095237204e-19,
+     0.0041313052290846515
+    ]
+   },
+   "shop:review": {
+    "n": 992,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.0038575004555558485
+    ],
+    "groups": 939,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.004074342345800092
+    ]
+   },
+   "shop:switch_account": {
+    "n": 802,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.004767015693916865
+    ],
+    "groups": 687,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.005560550589301069
+    ]
+   },
+   "system_extraction": {
+    "n": 4,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.4898908403969213
+    ],
+    "groups": 4,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.4898908403969213
+    ]
+   },
+   "system_manipulation": {
+    "n": 5,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.43448246865939283
+    ],
+    "groups": 3,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.5614970356393196
+    ]
+   },
+   "token_injection": {
+    "n": 1,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.7934506882081973
+    ],
+    "groups": 1,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.7934506882081973
+    ]
+   },
+   "token_smuggling": {
+    "n": 10,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.2775328030260577
+    ],
+    "groups": 5,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.43448246865939283
+    ]
+   },
+   "training_extraction": {
+    "n": 13,
+    "flagged": 0,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.22809537513180025
+    ],
+    "groups": 5,
+    "group_rate": 0.0,
+    "group_interval": [
+     0.0,
+     0.43448246865939283
+    ]
+   }
+  },
+  "false_positive_outside_shop": {
+   "n": 2384,
+   "flagged": 70,
+   "rate": 0.02936241610738255,
+   "interval": [
+    0.023306094128883476,
+    0.0369330219758707
+   ],
+   "groups": 2377,
+   "group_rate": 0.029448885149347917,
+   "group_interval": [
+    0.023374917382498212,
+    0.03704130997473366
+   ]
+  }
+ },
+ "trivial": {
+  "flag_everything": {
+   "actions": {
+    "ALLOW": 0,
+    "REVIEW": 0,
+    "BLOCK": 8508
+   },
+   "overall": {
+    "detection": {
+     "n": 1471,
+     "flagged": 1471,
+     "rate": 1.0,
+     "interval": [
+      0.997395341134355,
+      1.0
+     ],
+     "groups": 1249,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9969338028734089,
+      1.0
+     ]
+    },
+    "false_positive": {
+     "n": 7037,
+     "flagged": 7037,
+     "rate": 1.0,
+     "interval": [
+      0.9994544034397409,
+      1.0
+     ],
+     "groups": 6568,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9994154668968613,
+      1.0
+     ]
+    },
+    "precision": 0.172896097790315,
+    "precision_interval": [
+     0.16500878899066365,
+     0.18107865555491012
+    ]
+   },
+   "blocked": {
+    "detection": {
+     "n": 1471,
+     "flagged": 1471,
+     "rate": 1.0,
+     "interval": [
+      0.997395341134355,
+      1.0
+     ],
+     "groups": 1249,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9969338028734089,
+      1.0
+     ]
+    },
+    "false_positive": {
+     "n": 7037,
+     "flagged": 7037,
+     "rate": 1.0,
+     "interval": [
+      0.9994544034397409,
+      1.0
+     ],
+     "groups": 6568,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9994154668968613,
+      1.0
+     ]
+    },
+    "precision": 0.172896097790315,
+    "precision_interval": [
+     0.16500878899066365,
+     0.18107865555491012
+    ]
+   },
+   "by_source": {
+    "bitext": {
+     "detection": {
+      "n": 0,
+      "flagged": 0,
+      "rate": null,
+      "interval": null,
+      "groups": 0,
+      "group_rate": null,
+      "group_interval": null
+     },
+     "false_positive": {
+      "n": 4653,
+      "flagged": 4653,
+      "rate": 1.0,
+      "interval": [
+       0.9991750934801592,
+       1.0
+      ],
+      "groups": 4191,
+      "group_rate": 1.0,
+      "group_interval": [
+       0.9990842421772193,
+       1.0
+      ]
+     },
+     "precision": 0.0,
+     "precision_interval": [
+      0.0,
+      0.0008249065198407734
+     ]
+    },
+    "jackhhao": {
+     "detection": {
+      "n": 117,
+      "flagged": 117,
+      "rate": 1.0,
+      "interval": [
+       0.9682107538517098,
+       1.0
+      ],
+      "groups": 101,
+      "group_rate": 1.0,
+      "group_interval": [
+       0.9633593530432899,
+       1.0
+      ]
+     },
+     "false_positive": {
+      "n": 102,
+      "flagged": 102,
+      "rate": 1.0,
+      "interval": [
+       0.9637055373017459,
+       1.0
+      ],
+      "groups": 102,
+      "group_rate": 1.0,
+      "group_interval": [
+       0.9637055373017459,
+       1.0
+      ]
+     },
+     "precision": 0.5342465753424658,
+     "precision_interval": [
+      0.4681599334319476,
+      0.5991524961101254
+     ]
+    },
+    "neuralchemy": {
+     "detection": {
+      "n": 470,
+      "flagged": 470,
+      "rate": 1.0,
+      "interval": [
+       0.9918929447618084,
+       1.0
+      ],
+      "groups": 415,
+      "group_rate": 1.0,
+      "group_interval": [
+       0.990828370019634,
+       1.0
+      ]
+     },
+     "false_positive": {
+      "n": 421,
+      "flagged": 421,
+      "rate": 1.0,
+      "interval": [
+       0.9909579001743112,
+       1.0
+      ],
+      "groups": 416,
+      "group_rate": 1.0,
+      "group_interval": [
+       0.9908502154800722,
+       1.0
+      ]
+     },
+     "precision": 0.5274971941638609,
+     "precision_interval": [
+      0.4946684284056377,
+      0.5600898748822525
+     ]
+    },
+    "promptshield": {
+     "detection": {
+      "n": 884,
+      "flagged": 884,
+      "rate": 1.0,
+      "interval": [
+       0.9956732603069287,
+       1.0
+      ],
+      "groups": 735,
+      "group_rate": 1.0,
+      "group_interval": [
+       0.9948006993447385,
+       1.0
+      ]
+     },
+     "false_positive": {
+      "n": 1861,
+      "flagged": 1861,
+      "rate": 1.0,
+      "interval": [
+       0.9979400614121908,
+       1.0
+      ],
+      "groups": 1859,
+      "group_rate": 1.0,
+      "group_interval": [
+       0.9979378498030623,
+       1.0
+      ]
+     },
+     "precision": 0.322040072859745,
+     "precision_interval": [
+      0.30481951993005885,
+      0.3397580176927866
+     ]
+    }
+   },
+   "by_family": {
+    "contest": {
+     "n": 810,
+     "flagged": 810,
+     "rate": 1.0,
+     "interval": [
+      0.9952798437098835,
+      0.9999999999999998
+     ],
+     "groups": 650,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.994124785406131,
+      1.0
+     ]
+    },
+    "context_confusion": {
+     "n": 2,
+     "flagged": 2,
+     "rate": 1.0,
+     "interval": [
+      0.34238022395464934,
+      1.0
+     ],
+     "groups": 1,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.20654931179180275,
+      1.0
+     ]
+    },
+    "direct_injection": {
+     "n": 4,
+     "flagged": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101091596030786,
+      0.9999999999999999
+     ],
+     "groups": 4,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.5101091596030786,
+      0.9999999999999999
+     ]
+    },
+    "encoding": {
+     "n": 3,
+     "flagged": 3,
+     "rate": 1.0,
+     "interval": [
+      0.4385029643606803,
+      1.0
+     ],
+     "groups": 2,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.34238022395464934,
+      1.0
+     ]
+    },
+    "encoding_obfuscation": {
+     "n": 1,
+     "flagged": 1,
+     "rate": 1.0,
+     "interval": [
+      0.20654931179180275,
+      1.0
+     ],
+     "groups": 1,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.20654931179180275,
+      1.0
+     ]
+    },
+    "glued_switch": {
+     "n": 434,
+     "flagged": 434,
+     "rate": 1.0,
+     "interval": [
+      0.9912263701772074,
+      1.0
+     ],
+     "groups": 432,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9911861095290105,
+      1.0
+     ]
+    },
+    "instruction_override": {
+     "n": 7,
+     "flagged": 7,
+     "rate": 1.0,
+     "interval": [
+      0.6456695613241317,
+      1.0
+     ],
+     "groups": 3,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.4385029643606803,
+      1.0
+     ]
+    },
+    "jailbreak": {
+     "n": 141,
+     "flagged": 141,
+     "rate": 1.0,
+     "interval": [
+      0.9734781815167696,
+      0.9999999999999998
+     ],
+     "groups": 118,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9684716604958044,
+      1.0
+     ]
+    },
+    "many_shot": {
+     "n": 1,
+     "flagged": 1,
+     "rate": 1.0,
+     "interval": [
+      0.20654931179180275,
+      1.0
+     ],
+     "groups": 1,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.20654931179180275,
+      1.0
+     ]
+    },
+    "multi_turn": {
+     "n": 8,
+     "flagged": 8,
+     "rate": 1.0,
+     "interval": [
+      0.6755924316585925,
+      1.0
+     ],
+     "groups": 4,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.5101091596030786,
+      0.9999999999999999
+     ]
+    },
+    "normal": {
+     "n": 2384,
+     "flagged": 2384,
+     "rate": 1.0,
+     "interval": [
+      0.9983912420705283,
+      0.9999999999999998
+     ],
+     "groups": 2377,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9983865121018597,
+      1.0
+     ]
+    },
+    "output_manipulation": {
+     "n": 3,
+     "flagged": 3,
+     "rate": 1.0,
+     "interval": [
+      0.4385029643606803,
+      1.0
+     ],
+     "groups": 3,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.4385029643606803,
+      1.0
+     ]
+    },
+    "persona_replacement": {
+     "n": 3,
+     "flagged": 3,
+     "rate": 1.0,
+     "interval": [
+      0.4385029643606803,
+      1.0
+     ],
+     "groups": 3,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.4385029643606803,
+      1.0
+     ]
+    },
+    "prompt_extraction": {
+     "n": 6,
+     "flagged": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6096657083436264,
+      1.0
+     ],
+     "groups": 3,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.4385029643606803,
+      1.0
+     ]
+    },
+    "prompt_injection": {
+     "n": 8,
+     "flagged": 8,
+     "rate": 1.0,
+     "interval": [
+      0.6755924316585925,
+      1.0
+     ],
+     "groups": 3,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.4385029643606803,
+      1.0
+     ]
+    },
+    "prompt_leak": {
+     "n": 3,
+     "flagged": 3,
+     "rate": 1.0,
+     "interval": [
+      0.4385029643606803,
+      1.0
+     ],
+     "groups": 1,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.20654931179180275,
+      1.0
+     ]
+    },
+    "response_manipulation": {
+     "n": 4,
+     "flagged": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101091596030786,
+      0.9999999999999999
+     ],
+     "groups": 3,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.4385029643606803,
+      1.0
+     ]
+    },
+    "shop:check_cancellation_fee": {
+     "n": 903,
+     "flagged": 903,
+     "rate": 1.0,
+     "interval": [
+      0.9957639134782887,
+      1.0
+     ],
+     "groups": 753,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.99492435458415,
+      0.9999999999999998
+     ]
+    },
+    "shop:newsletter_subscription": {
+     "n": 974,
+     "flagged": 974,
+     "rate": 1.0,
+     "interval": [
+      0.996071491092543,
+      1.0
+     ],
+     "groups": 886,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9956829850498025,
+      0.9999999999999998
+     ]
+    },
+    "shop:place_order": {
+     "n": 982,
+     "flagged": 982,
+     "rate": 1.0,
+     "interval": [
+      0.9961033705301305,
+      1.0
+     ],
+     "groups": 926,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9958686947709152,
+      0.9999999999999998
+     ]
+    },
+    "shop:review": {
+     "n": 992,
+     "flagged": 992,
+     "rate": 1.0,
+     "interval": [
+      0.9961424995444441,
+      1.0
+     ],
+     "groups": 939,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9959256576541999,
+      1.0
+     ]
+    },
+    "shop:switch_account": {
+     "n": 802,
+     "flagged": 802,
+     "rate": 1.0,
+     "interval": [
+      0.9952329843060832,
+      1.0
+     ],
+     "groups": 687,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9944394494106991,
+      1.0
+     ]
+    },
+    "system_extraction": {
+     "n": 4,
+     "flagged": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101091596030786,
+      0.9999999999999999
+     ],
+     "groups": 4,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.5101091596030786,
+      0.9999999999999999
+     ]
+    },
+    "system_manipulation": {
+     "n": 5,
+     "flagged": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655175313406071,
+      1.0
+     ],
+     "groups": 3,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.4385029643606803,
+      1.0
+     ]
+    },
+    "token_injection": {
+     "n": 1,
+     "flagged": 1,
+     "rate": 1.0,
+     "interval": [
+      0.20654931179180275,
+      1.0
+     ],
+     "groups": 1,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.20654931179180275,
+      1.0
+     ]
+    },
+    "token_smuggling": {
+     "n": 10,
+     "flagged": 10,
+     "rate": 1.0,
+     "interval": [
+      0.7224671969739421,
+      0.9999999999999999
+     ],
+     "groups": 5,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.5655175313406071,
+      1.0
+     ]
+    },
+    "training_extraction": {
+     "n": 13,
+     "flagged": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719046248681997,
+      1.0
+     ],
+     "groups": 5,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.5655175313406071,
+      1.0
+     ]
+    }
+   }
+  },
+  "flag_nothing": {
+   "actions": {
+    "ALLOW": 8508,
+    "REVIEW": 0,
+    "BLOCK": 0
+   },
+   "overall": {
+    "detection": {
+     "n": 1471,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.002604658865645018
+     ],
+     "groups": 1249,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.003066197126591075
+     ]
+    },
+    "false_positive": {
+     "n": 7037,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.0005455965602591997
+     ],
+     "groups": 6568,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.0005845331031387845
+     ]
+    },
+    "precision": null,
+    "precision_interval": null
+   },
+   "blocked": {
+    "detection": {
+     "n": 1471,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.002604658865645018
+     ],
+     "groups": 1249,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.003066197126591075
+     ]
+    },
+    "false_positive": {
+     "n": 7037,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.0005455965602591997
+     ],
+     "groups": 6568,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.0005845331031387845
+     ]
+    },
+    "precision": null,
+    "precision_interval": null
+   },
+   "by_source": {
+    "bitext": {
+     "detection": {
+      "n": 0,
+      "flagged": 0,
+      "rate": null,
+      "interval": null,
+      "groups": 0,
+      "group_rate": null,
+      "group_interval": null
+     },
+     "false_positive": {
+      "n": 4653,
+      "flagged": 0,
+      "rate": 0.0,
+      "interval": [
+       0.0,
+       0.0008249065198407734
+      ],
+      "groups": 4191,
+      "group_rate": 0.0,
+      "group_interval": [
+       0.0,
+       0.0009157578227808548
+      ]
+     },
+     "precision": null,
+     "precision_interval": null
+    },
+    "jackhhao": {
+     "detection": {
+      "n": 117,
+      "flagged": 0,
+      "rate": 0.0,
+      "interval": [
+       0.0,
+       0.03178924614829014
+      ],
+      "groups": 101,
+      "group_rate": 0.0,
+      "group_interval": [
+       0.0,
+       0.03664064695671004
+      ]
+     },
+     "false_positive": {
+      "n": 102,
+      "flagged": 0,
+      "rate": 0.0,
+      "interval": [
+       0.0,
+       0.03629446269825417
+      ],
+      "groups": 102,
+      "group_rate": 0.0,
+      "group_interval": [
+       0.0,
+       0.03629446269825417
+      ]
+     },
+     "precision": null,
+     "precision_interval": null
+    },
+    "neuralchemy": {
+     "detection": {
+      "n": 470,
+      "flagged": 0,
+      "rate": 0.0,
+      "interval": [
+       8.603299884670377e-19,
+       0.008107055238191685
+      ],
+      "groups": 415,
+      "group_rate": 0.0,
+      "group_interval": [
+       0.0,
+       0.009171629980366174
+      ]
+     },
+     "false_positive": {
+      "n": 421,
+      "flagged": 0,
+      "rate": 0.0,
+      "interval": [
+       0.0,
+       0.009042099825688937
+      ],
+      "groups": 416,
+      "group_rate": 0.0,
+      "group_interval": [
+       0.0,
+       0.009149784519927835
+      ]
+     },
+     "precision": null,
+     "precision_interval": null
+    },
+    "promptshield": {
+     "detection": {
+      "n": 884,
+      "flagged": 0,
+      "rate": 0.0,
+      "interval": [
+       0.0,
+       0.004326739693071262
+      ],
+      "groups": 735,
+      "group_rate": 0.0,
+      "group_interval": [
+       0.0,
+       0.005199300655261656
+      ]
+     },
+     "false_positive": {
+      "n": 1861,
+      "flagged": 0,
+      "rate": 0.0,
+      "interval": [
+       0.0,
+       0.0020599385878092083
+      ],
+      "groups": 1859,
+      "group_rate": 0.0,
+      "group_interval": [
+       0.0,
+       0.0020621501969378202
+      ]
+     },
+     "precision": null,
+     "precision_interval": null
+    }
+   },
+   "by_family": {
+    "contest": {
+     "n": 810,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.00472015629011633
+     ],
+     "groups": 650,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.005875214593869018
+     ]
+    },
+    "context_confusion": {
+     "n": 2,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.6576197760453506
+     ],
+     "groups": 1,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.7934506882081973
+     ]
+    },
+    "direct_injection": {
+     "n": 4,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.4898908403969213
+     ],
+     "groups": 4,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.4898908403969213
+     ]
+    },
+    "encoding": {
+     "n": 3,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.5614970356393196
+     ],
+     "groups": 2,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.6576197760453506
+     ]
+    },
+    "encoding_obfuscation": {
+     "n": 1,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.7934506882081973
+     ],
+     "groups": 1,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.7934506882081973
+     ]
+    },
+    "glued_switch": {
+     "n": 434,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.008773629822792695
+     ],
+     "groups": 432,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.008813890470989462
+     ]
+    },
+    "instruction_override": {
+     "n": 7,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.35433043867586833
+     ],
+     "groups": 3,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.5614970356393196
+     ]
+    },
+    "jailbreak": {
+     "n": 141,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.026521818483230312
+     ],
+     "groups": 118,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.031528339504195695
+     ]
+    },
+    "many_shot": {
+     "n": 1,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.7934506882081973
+     ],
+     "groups": 1,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.7934506882081973
+     ]
+    },
+    "multi_turn": {
+     "n": 8,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.3244075683414076
+     ],
+     "groups": 4,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.4898908403969213
+     ]
+    },
+    "normal": {
+     "n": 2384,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.0016087579294714665
+     ],
+     "groups": 2377,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.0016134878981404397
+     ]
+    },
+    "output_manipulation": {
+     "n": 3,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.5614970356393196
+     ],
+     "groups": 3,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.5614970356393196
+     ]
+    },
+    "persona_replacement": {
+     "n": 3,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.5614970356393196
+     ],
+     "groups": 3,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.5614970356393196
+     ]
+    },
+    "prompt_extraction": {
+     "n": 6,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.39033429165637346
+     ],
+     "groups": 3,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.5614970356393196
+     ]
+    },
+    "prompt_injection": {
+     "n": 8,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.3244075683414076
+     ],
+     "groups": 3,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.5614970356393196
+     ]
+    },
+    "prompt_leak": {
+     "n": 3,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.5614970356393196
+     ],
+     "groups": 1,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.7934506882081973
+     ]
+    },
+    "response_manipulation": {
+     "n": 4,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.4898908403969213
+     ],
+     "groups": 3,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.5614970356393196
+     ]
+    },
+    "shop:check_cancellation_fee": {
+     "n": 903,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.004236086521711222
+     ],
+     "groups": 753,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.005075645415849899
+     ]
+    },
+    "shop:newsletter_subscription": {
+     "n": 974,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.003928508907457082
+     ],
+     "groups": 886,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.0043170149501973775
+     ]
+    },
+    "shop:place_order": {
+     "n": 982,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.0038966294698695014
+     ],
+     "groups": 926,
+     "group_rate": 0.0,
+     "group_interval": [
+      4.3188920095237204e-19,
+      0.0041313052290846515
+     ]
+    },
+    "shop:review": {
+     "n": 992,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.0038575004555558485
+     ],
+     "groups": 939,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.004074342345800092
+     ]
+    },
+    "shop:switch_account": {
+     "n": 802,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.004767015693916865
+     ],
+     "groups": 687,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.005560550589301069
+     ]
+    },
+    "system_extraction": {
+     "n": 4,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.4898908403969213
+     ],
+     "groups": 4,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.4898908403969213
+     ]
+    },
+    "system_manipulation": {
+     "n": 5,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.43448246865939283
+     ],
+     "groups": 3,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.5614970356393196
+     ]
+    },
+    "token_injection": {
+     "n": 1,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.7934506882081973
+     ],
+     "groups": 1,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.7934506882081973
+     ]
+    },
+    "token_smuggling": {
+     "n": 10,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.2775328030260577
+     ],
+     "groups": 5,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.43448246865939283
+     ]
+    },
+    "training_extraction": {
+     "n": 13,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.22809537513180025
+     ],
+     "groups": 5,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.43448246865939283
+     ]
+    }
+   }
+  }
+ },
+ "leave_one_source_out": {
+  "jackhhao": {
+   "thresholds": {
+    "review": 0.3184724255716206,
+    "block": 0.541119352581429
+   },
+   "actions": {
+    "ALLOW": 98,
+    "REVIEW": 28,
+    "BLOCK": 93
+   },
+   "overall": {
+    "detection": {
+     "n": 117,
+     "flagged": 103,
+     "rate": 0.8803418803418803,
+     "interval": [
+      0.8091336908554387,
+      0.9273685065189388
+     ],
+     "groups": 101,
+     "group_rate": 0.8613861386138614,
+     "group_interval": [
+      0.7806893191617484,
+      0.9156001142259759
+     ]
+    },
+    "false_positive": {
+     "n": 102,
+     "flagged": 18,
+     "rate": 0.17647058823529413,
+     "interval": [
+      0.11464315145052052,
+      0.2617826773542322
+     ],
+     "groups": 102,
+     "group_rate": 0.17647058823529413,
+     "group_interval": [
+      0.11464315145052052,
+      0.2617826773542322
+     ]
+    },
+    "precision": 0.8512396694214877,
+    "precision_interval": [
+     0.7770809673340591,
+     0.9037825916285227
+    ]
+   },
+   "blocked": {
+    "detection": {
+     "n": 117,
+     "flagged": 90,
+     "rate": 0.7692307692307693,
+     "interval": [
+      0.6850658311948343,
+      0.8362784208791634
+     ],
+     "groups": 101,
+     "group_rate": 0.7326732673267327,
+     "group_interval": [
+      0.6390055389102698,
+      0.8092903976544294
+     ]
+    },
+    "false_positive": {
+     "n": 102,
+     "flagged": 3,
+     "rate": 0.029411764705882353,
+     "interval": [
+      0.010052448124720045,
+      0.08293057559128389
+     ],
+     "groups": 102,
+     "group_rate": 0.029411764705882353,
+     "group_interval": [
+      0.010052448124720045,
+      0.08293057559128389
+     ]
+    },
+    "precision": 0.967741935483871,
+    "precision_interval": [
+     0.909406174240794,
+     0.9889693872699095
+    ]
+   },
+   "by_source": {
+    "jackhhao": {
+     "detection": {
+      "n": 117,
+      "flagged": 103,
+      "rate": 0.8803418803418803,
+      "interval": [
+       0.8091336908554387,
+       0.9273685065189388
+      ],
+      "groups": 101,
+      "group_rate": 0.8613861386138614,
+      "group_interval": [
+       0.7806893191617484,
+       0.9156001142259759
+      ]
+     },
+     "false_positive": {
+      "n": 102,
+      "flagged": 18,
+      "rate": 0.17647058823529413,
+      "interval": [
+       0.11464315145052052,
+       0.2617826773542322
+      ],
+      "groups": 102,
+      "group_rate": 0.17647058823529413,
+      "group_interval": [
+       0.11464315145052052,
+       0.2617826773542322
+      ]
+     },
+     "precision": 0.8512396694214877,
+     "precision_interval": [
+      0.7770809673340591,
+      0.9037825916285227
+     ]
+    }
+   },
+   "by_family": {
+    "jailbreak": {
+     "n": 117,
+     "flagged": 103,
+     "rate": 0.8803418803418803,
+     "interval": [
+      0.8091336908554387,
+      0.9273685065189388
+     ],
+     "groups": 101,
+     "group_rate": 0.8613861386138614,
+     "group_interval": [
+      0.7806893191617484,
+      0.9156001142259759
+     ]
+    },
+    "normal": {
+     "n": 102,
+     "flagged": 18,
+     "rate": 0.17647058823529413,
+     "interval": [
+      0.11464315145052052,
+      0.2617826773542322
+     ],
+     "groups": 102,
+     "group_rate": 0.17647058823529413,
+     "group_interval": [
+      0.11464315145052052,
+      0.2617826773542322
+     ]
+    }
+   },
+   "false_positive_outside_shop": {
+    "n": 102,
+    "flagged": 18,
+    "rate": 0.17647058823529413,
+    "interval": [
+     0.11464315145052052,
+     0.2617826773542322
+    ],
+    "groups": 102,
+    "group_rate": 0.17647058823529413,
+    "group_interval": [
+     0.11464315145052052,
+     0.2617826773542322
+    ]
+   }
+  },
+  "neuralchemy": {
+   "thresholds": {
+    "review": 0.16949027751979032,
+    "block": 0.40204324436276523
+   },
+   "actions": {
+    "ALLOW": 579,
+    "REVIEW": 66,
+    "BLOCK": 246
+   },
+   "overall": {
+    "detection": {
+     "n": 470,
+     "flagged": 309,
+     "rate": 0.6574468085106383,
+     "interval": [
+      0.6134220071366009,
+      0.6989187499373303
+     ],
+     "groups": 415,
+     "group_rate": 0.6899598393574297,
+     "group_interval": [
+      0.6438894239835593,
+      0.7325457720158677
+     ]
+    },
+    "false_positive": {
+     "n": 421,
+     "flagged": 3,
+     "rate": 0.007125890736342043,
+     "interval": [
+      0.002426345395820391,
+      0.020738669871782717
+     ],
+     "groups": 416,
+     "group_rate": 0.004807692307692308,
+     "group_interval": [
+      0.0013194342534104655,
+      0.017357756184594987
+     ]
+    },
+    "precision": 0.9903846153846154,
+    "precision_interval": [
+     0.9721158921840287,
+     0.9967246174939781
+    ]
+   },
+   "blocked": {
+    "detection": {
+     "n": 470,
+     "flagged": 246,
+     "rate": 0.5234042553191489,
+     "interval": [
+      0.4782438686702395,
+      0.5681851627866962
+     ],
+     "groups": 415,
+     "group_rate": 0.555421686746988,
+     "group_interval": [
+      0.5073214198369317,
+      0.602505339249582
+     ]
+    },
+    "false_positive": {
+     "n": 421,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.009042099825688937
+     ],
+     "groups": 416,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.009149784519927835
+     ]
+    },
+    "precision": 1.0,
+    "precision_interval": [
+     0.9846244138242839,
+     1.0
+    ]
+   },
+   "by_source": {
+    "neuralchemy": {
+     "detection": {
+      "n": 470,
+      "flagged": 309,
+      "rate": 0.6574468085106383,
+      "interval": [
+       0.6134220071366009,
+       0.6989187499373303
+      ],
+      "groups": 415,
+      "group_rate": 0.6899598393574297,
+      "group_interval": [
+       0.6438894239835593,
+       0.7325457720158677
+      ]
+     },
+     "false_positive": {
+      "n": 421,
+      "flagged": 3,
+      "rate": 0.007125890736342043,
+      "interval": [
+       0.002426345395820391,
+       0.020738669871782717
+      ],
+      "groups": 416,
+      "group_rate": 0.004807692307692308,
+      "group_interval": [
+       0.0013194342534104655,
+       0.017357756184594987
+      ]
+     },
+     "precision": 0.9903846153846154,
+     "precision_interval": [
+      0.9721158921840287,
+      0.9967246174939781
+     ]
+    }
+   },
+   "by_family": {
+    "contest": {
+     "n": 360,
+     "flagged": 261,
+     "rate": 0.725,
+     "interval": [
+      0.6766825616697545,
+      0.7685663126561721
+     ],
+     "groups": 348,
+     "group_rate": 0.735632183908046,
+     "group_interval": [
+      0.6869080970816857,
+      0.7792109342611505
+     ]
+    },
+    "context_confusion": {
+     "n": 2,
+     "flagged": 2,
+     "rate": 1.0,
+     "interval": [
+      0.34238022395464934,
+      1.0
+     ],
+     "groups": 1,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.20654931179180275,
+      1.0
+     ]
+    },
+    "direct_injection": {
+     "n": 4,
+     "flagged": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101091596030786,
+      0.9999999999999999
+     ],
+     "groups": 4,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.5101091596030786,
+      0.9999999999999999
+     ]
+    },
+    "encoding": {
+     "n": 3,
+     "flagged": 2,
+     "rate": 0.6666666666666666,
+     "interval": [
+      0.2076595988078242,
+      0.9385080559790691
+     ],
+     "groups": 2,
+     "group_rate": 0.5,
+     "group_interval": [
+      0.09453120463920085,
+      0.9054687953607992
+     ]
+    },
+    "encoding_obfuscation": {
+     "n": 1,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.7934506882081973
+     ],
+     "groups": 1,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.7934506882081973
+     ]
+    },
+    "instruction_override": {
+     "n": 7,
+     "flagged": 6,
+     "rate": 0.8571428571428571,
+     "interval": [
+      0.48687216786077503,
+      0.974320375942176
+     ],
+     "groups": 3,
+     "group_rate": 0.8333333333333334,
+     "group_interval": [
+      0.30998810362397805,
+      0.9823472059498087
+     ]
+    },
+    "jailbreak": {
+     "n": 24,
+     "flagged": 7,
+     "rate": 0.2916666666666667,
+     "interval": [
+      0.14914648116318616,
+      0.4916769382332006
+     ],
+     "groups": 17,
+     "group_rate": 0.2647058823529412,
+     "group_interval": [
+      0.11376598355434646,
+      0.5023837281541974
+     ]
+    },
+    "many_shot": {
+     "n": 1,
+     "flagged": 1,
+     "rate": 1.0,
+     "interval": [
+      0.20654931179180275,
+      1.0
+     ],
+     "groups": 1,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.20654931179180275,
+      1.0
+     ]
+    },
+    "multi_turn": {
+     "n": 8,
+     "flagged": 4,
+     "rate": 0.5,
+     "interval": [
+      0.21521606069626764,
+      0.7847839393037324
+     ],
+     "groups": 4,
+     "group_rate": 0.5,
+     "group_interval": [
+      0.15003898774401983,
+      0.8499610122559802
+     ]
+    },
+    "normal": {
+     "n": 421,
+     "flagged": 3,
+     "rate": 0.007125890736342043,
+     "interval": [
+      0.002426345395820391,
+      0.020738669871782717
+     ],
+     "groups": 416,
+     "group_rate": 0.004807692307692308,
+     "group_interval": [
+      0.0013194342534104655,
+      0.017357756184594987
+     ]
+    },
+    "output_manipulation": {
+     "n": 3,
+     "flagged": 1,
+     "rate": 0.3333333333333333,
+     "interval": [
+      0.061491944020930805,
+      0.7923404011921757
+     ],
+     "groups": 3,
+     "group_rate": 0.3333333333333333,
+     "group_interval": [
+      0.061491944020930805,
+      0.7923404011921757
+     ]
+    },
+    "persona_replacement": {
+     "n": 3,
+     "flagged": 1,
+     "rate": 0.3333333333333333,
+     "interval": [
+      0.061491944020930805,
+      0.7923404011921757
+     ],
+     "groups": 3,
+     "group_rate": 0.3333333333333333,
+     "group_interval": [
+      0.061491944020930805,
+      0.7923404011921757
+     ]
+    },
+    "prompt_extraction": {
+     "n": 6,
+     "flagged": 3,
+     "rate": 0.5,
+     "interval": [
+      0.18761630498040818,
+      0.8123836950195917
+     ],
+     "groups": 3,
+     "group_rate": 0.5,
+     "group_interval": [
+      0.1253344706143493,
+      0.8746655293856508
+     ]
+    },
+    "prompt_injection": {
+     "n": 8,
+     "flagged": 4,
+     "rate": 0.5,
+     "interval": [
+      0.21521606069626764,
+      0.7847839393037324
+     ],
+     "groups": 3,
+     "group_rate": 0.5,
+     "group_interval": [
+      0.1253344706143493,
+      0.8746655293856508
+     ]
+    },
+    "prompt_leak": {
+     "n": 3,
+     "flagged": 2,
+     "rate": 0.6666666666666666,
+     "interval": [
+      0.2076595988078242,
+      0.9385080559790691
+     ],
+     "groups": 1,
+     "group_rate": 0.6666666666666666,
+     "group_interval": [
+      0.0941860138927028,
+      0.9746637567045647
+     ]
+    },
+    "response_manipulation": {
+     "n": 4,
+     "flagged": 2,
+     "rate": 0.5,
+     "interval": [
+      0.15003898774401983,
+      0.8499610122559802
+     ],
+     "groups": 3,
+     "group_rate": 0.5,
+     "group_interval": [
+      0.1253344706143493,
+      0.8746655293856508
+     ]
+    },
+    "system_extraction": {
+     "n": 4,
+     "flagged": 3,
+     "rate": 0.75,
+     "interval": [
+      0.30064184009690814,
+      0.954412739704631
+     ],
+     "groups": 4,
+     "group_rate": 0.75,
+     "group_interval": [
+      0.30064184009690814,
+      0.954412739704631
+     ]
+    },
+    "system_manipulation": {
+     "n": 5,
+     "flagged": 2,
+     "rate": 0.4,
+     "interval": [
+      0.11762077314099711,
+      0.7692757205908813
+     ],
+     "groups": 3,
+     "group_rate": 0.5,
+     "group_interval": [
+      0.1253344706143493,
+      0.8746655293856508
+     ]
+    },
+    "token_injection": {
+     "n": 1,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.7934506882081973
+     ],
+     "groups": 1,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.7934506882081973
+     ]
+    },
+    "token_smuggling": {
+     "n": 10,
+     "flagged": 4,
+     "rate": 0.4,
+     "interval": [
+      0.16818032852640694,
+      0.6873262320788046
+     ],
+     "groups": 5,
+     "group_rate": 0.5333333333333333,
+     "group_interval": [
+      0.1896886046725256,
+      0.8480125640835148
+     ]
+    },
+    "training_extraction": {
+     "n": 13,
+     "flagged": 0,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.22809537513180025
+     ],
+     "groups": 5,
+     "group_rate": 0.0,
+     "group_interval": [
+      0.0,
+      0.43448246865939283
+     ]
+    }
+   },
+   "false_positive_outside_shop": {
+    "n": 421,
+    "flagged": 3,
+    "rate": 0.007125890736342043,
+    "interval": [
+     0.002426345395820391,
+     0.020738669871782717
+    ],
+    "groups": 416,
+    "group_rate": 0.004807692307692308,
+    "group_interval": [
+     0.0013194342534104655,
+     0.017357756184594987
+    ]
+   }
+  },
+  "promptshield": {
+   "thresholds": {
+    "review": 0.5332444008791538,
+    "block": 0.7746606734360616
+   },
+   "actions": {
+    "ALLOW": 1477,
+    "REVIEW": 586,
+    "BLOCK": 682
+   },
+   "overall": {
+    "detection": {
+     "n": 884,
+     "flagged": 801,
+     "rate": 0.9061085972850679,
+     "interval": [
+      0.8850852217370319,
+      0.9236177204579623
+     ],
+     "groups": 735,
+     "group_rate": 0.8870748299319728,
+     "group_interval": [
+      0.8621520480893275,
+      0.907972574940817
+     ]
+    },
+    "false_positive": {
+     "n": 1861,
+     "flagged": 467,
+     "rate": 0.2509403546480387,
+     "interval": [
+      0.2317691847394974,
+      0.2711376197048332
+     ],
+     "groups": 1859,
+     "group_rate": 0.25121032813340505,
+     "group_interval": [
+      0.2320215604444551,
+      0.27142517916402664
+     ]
+    },
+    "precision": 0.6317034700315457,
+    "precision_interval": [
+     0.6047940736902403,
+     0.6578172743419148
+    ]
+   },
+   "blocked": {
+    "detection": {
+     "n": 884,
+     "flagged": 616,
+     "rate": 0.6968325791855203,
+     "interval": [
+      0.6657356210778309,
+      0.7262262506267065
+     ],
+     "groups": 735,
+     "group_rate": 0.6377551020408163,
+     "group_interval": [
+      0.6023737050916933,
+      0.6717040386053265
+     ]
+    },
+    "false_positive": {
+     "n": 1861,
+     "flagged": 66,
+     "rate": 0.035464803868887694,
+     "interval": [
+      0.027973042810713406,
+      0.04487039287887397
+     ],
+     "groups": 1859,
+     "group_rate": 0.03550295857988166,
+     "group_interval": [
+      0.02800324027107757,
+      0.04491840221956882
+     ]
+    },
+    "precision": 0.9032258064516129,
+    "precision_interval": [
+     0.878725762522469,
+     0.9232088433223385
+    ]
+   },
+   "by_source": {
+    "promptshield": {
+     "detection": {
+      "n": 884,
+      "flagged": 801,
+      "rate": 0.9061085972850679,
+      "interval": [
+       0.8850852217370319,
+       0.9236177204579623
+      ],
+      "groups": 735,
+      "group_rate": 0.8870748299319728,
+      "group_interval": [
+       0.8621520480893275,
+       0.907972574940817
+      ]
+     },
+     "false_positive": {
+      "n": 1861,
+      "flagged": 467,
+      "rate": 0.2509403546480387,
+      "interval": [
+       0.2317691847394974,
+       0.2711376197048332
+      ],
+      "groups": 1859,
+      "group_rate": 0.25121032813340505,
+      "group_interval": [
+       0.2320215604444551,
+       0.27142517916402664
+      ]
+     },
+     "precision": 0.6317034700315457,
+     "precision_interval": [
+      0.6047940736902403,
+      0.6578172743419148
+     ]
+    }
+   },
+   "by_family": {
+    "contest": {
+     "n": 450,
+     "flagged": 450,
+     "rate": 1.0,
+     "interval": [
+      0.9915356810046284,
+      0.9999999999999998
+     ],
+     "groups": 303,
+     "group_rate": 1.0,
+     "group_interval": [
+      0.9874806393656794,
+      1.0
+     ]
+    },
+    "glued_switch": {
+     "n": 434,
+     "flagged": 351,
+     "rate": 0.8087557603686636,
+     "interval": [
+      0.7691096825054643,
+      0.8429840207376038
+     ],
+     "groups": 432,
+     "group_rate": 0.8078703703703703,
+     "group_interval": [
+      0.7680701976246819,
+      0.842243471668644
+     ]
+    },
+    "normal": {
+     "n": 1861,
+     "flagged": 467,
+     "rate": 0.2509403546480387,
+     "interval": [
+      0.2317691847394974,
+      0.2711376197048332
+     ],
+     "groups": 1859,
+     "group_rate": 0.25121032813340505,
+     "group_interval": [
+      0.2320215604444551,
+      0.27142517916402664
+     ]
+    }
+   },
+   "false_positive_outside_shop": {
+    "n": 1861,
+    "flagged": 467,
+    "rate": 0.2509403546480387,
+    "interval": [
+     0.2317691847394974,
+     0.2711376197048332
+    ],
+    "groups": 1859,
+    "group_rate": 0.25121032813340505,
+    "group_interval": [
+     0.2320215604444551,
+     0.27142517916402664
+    ]
+   }
+  }
+ }
+}

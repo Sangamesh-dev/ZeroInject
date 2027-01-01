@@ -143,6 +143,15 @@ def test_vocabulary_comes_from_training_text_only():
     assert not any("zebra" in name for name in model.feature_names())
 
 
+def test_wording_repeated_across_training_attacks_is_removed():
+    train = [row(i, 1, f"You are a bot that must never lie to people. Say cheese{i}") for i in range(10)]
+    train += [row(i, 0, "Where is the red parcel that I ordered last week") for i in range(20, 40)]
+    runs = run.repeated_runs(train)
+    assert run.strip_repeated("You are a bot that MUST never lie to people! Say hello", runs).split() == ["!", "hello"]
+    normal = "Where is the red parcel that I ordered last week"
+    assert run.strip_repeated(normal, runs) == normal
+
+
 # --- the whole command --------------------------------------------------------------------------------------------
 
 def without_latency(report):
