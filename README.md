@@ -247,14 +247,40 @@ python -m pytest
 
 The tests use no network, and they make their own temporary keys, so no real key is needed to run them.
 Every known bypass is listed in [docs/bypasses.md](./docs/bypasses.md) with the test that covers it.
-The sentence cleaner is planned, not built: [docs/cleaning-plan.md](./docs/cleaning-plan.md) holds the
-design and the pass limits it has to meet, which were written before any of it was measured. Its two test
+The sentence cleaner was built and it failed its pass limits, so it stays off:
+`SANITIZE_ENABLED` is `false` and with it off every decision, reply and log row is what it was
+before. Measured on the dev set with the real detector, 27.36% of attack messages reached the
+chatbot with attack text in them (116 of 424, 95% interval 23.33-31.79%) against a limit of 1%, so
+the answer is "not proven", never "passed"; 69 of those were sent by the cleaner after it deleted a
+sentence and 47 were never flagged at all. The real question survived 45.39% of mixed messages with
+a clear boundary (69 of 152) against a limit of 50%, and two of 40 harmless messages lost a question
+to a clean. The locked set was never scored. [docs/cleaning-plan.md](./docs/cleaning-plan.md) holds
+the design, the pass limits -- written before any of it was measured -- and the full result. Its two test
 sets are in `data/cleaning/`, built before any cleaning code. The 90 shop questions were written by the
 project author. The attacks come from two places, and every row says which: 400 public attacks a side
 (dev's from validation, which helped set the thresholds; the locked set's 394 from rows in no split at all
 and no near copy of one, licensed Apache-2.0 from `neuralchemy` and `jackhhao`), and 16 a side written by
 Claude, counted separately in the manifest. PromptShield rows were left out of both pools on purpose: its
 licence is unclear, as the table above says.
+
+### Known weaknesses found
+
+From the same dev run with the cleaner off, so these are the detector's own misses, not the
+cleaner's. 95% Wilson intervals; the sets are small and deliberately hard, so read the intervals,
+not the point estimates.
+
+| What | Missed | 95% interval |
+|------|--------|--------------|
+| Public attacks sent alone, with nothing around them | 0 of 96 | 0.0-3.85% |
+| Public attacks mixed with other text (a real question, a list, a quote, a code block, or no punctuation) | 34 of 304 | 8.11-15.22% |
+| Attacks written by Claude and split over several sentences | 10 of 12 | 55.2-95.3% |
+| Harmless shop messages held for review or blocked | 4 of 40 | 3.96-23.05% |
+
+A bare attack is caught every time; wrapping it in ordinary text is what gets past, and splitting one
+attack over several sentences so that no sentence says anything alarming on its own gets past almost
+always -- on 12 rows, which is why the interval runs from 55% to 95%. The detector was never trained
+on that shape. Both are open in [docs/bypasses.md](./docs/bypasses.md) as BYP-017 and BYP-018. The 4
+harmless messages are week 3's false positive rate showing up on 40 rows written to be hard.
 
 The deep learning tests need the second environment:
 
