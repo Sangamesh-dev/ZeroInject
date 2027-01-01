@@ -18,6 +18,7 @@ ZeroInject Shield sits between user input and your AI backend. It scores every m
 - [Running the System](#running-the-system)
 - [Tests](#tests)
 - [Data and Baseline Model](#data-and-baseline-model)
+- [Deep Learning Detectors](#deep-learning-detectors)
 - [v1 Resources](#v1-resources)
 - [Troubleshooting](#troubleshooting)
 
@@ -230,6 +231,122 @@ Known weaknesses:
 jackhhao's 512 attacks turned out to be exact copies of in-the-wild rows, so both count as one origin for the quarter cap.
 
 **Any model trained on set B is for non-commercial use only.** The Qualifire file is not in the repository. Request access on its page and save it as `data/raw/qualifire/test-00000-of-00001.parquet`. The other sources download themselves.
+
+---
+
+## Deep Learning Detectors
+
+Three detectors trained on the same rows and compared on the same validation rows. The models,
+settings, limits and the selection rule were written down in
+[docs/experiment-plan.md](docs/experiment-plan.md) and committed **before** any training, and the
+rule was not changed afterwards. Results, settings, weight hashes and the environment are in
+`data/dl_results.json`. The weights themselves are not in Git.
+
+Training used set A only, with a tenth of `train_a` held out by near-copy group as a **dev** split
+(1,268 rows, 181 attacks) for early stopping and for choosing settings. Validation was used only
+for thresholds and this comparison. The final sets stayed locked. The TF-IDF baseline was
+retrained on the same 11,407 rows, so it is not the week 3 part 1 number.
+
+Long messages are never cut off: every model scores overlapping windows across the whole text and
+keeps the highest window, and a test proves an attack at the start, middle or end of a
+9,000-character message always sits whole inside a window.
+
+| Validation, averaged equally over sources | TF-IDF (retrained) | BiLSTM | DeBERTa-v3-small |
+|---|---|---|---|
+| Attacks flagged | 82.4% | 76.0% | **88.0%** |
+| Normal messages flagged | 0.97% | 0.98% | 0.99% |
+| Worst source, attacks | promptshield 65.1% | promptshield 53.7% | promptshield 68.6% |
+| Worst source, normal messages | in the wild 3.5% | in the wild 2.4% | in the wild 3.7% |
+| Shop questions flagged | 0.00% | 0.11% | 0.00% |
+| Hard normal messages flagged | 1 of 16 | 1 of 16 | 1 of 16 |
+| Prompt extraction, real | 94.1% | 90.6% | 98.8% |
+| Prompt extraction, synthetic | 100% | 95.6% | 100% |
+| BLOCK alone, by row | 45.4% | 46.1% | 72.2% |
+| CPU latency, short message | 0.4 ms | 0.7 ms | 27.6 ms |
+| CPU latency, 10,000 characters | 9.3 ms | 22.0 ms | **1,104 ms** |
+| Model on disk | 3.8 MiB | 33.7 MiB | 541.3 MiB |
+| Peak GPU memory to train | none (CPU) | 748 MiB | 5,036 MiB |
+| Time to train | 6 s | 47 s | 205 s |
+
+Each column is the **median** of three seeds, never the best. Averaged detection over the three
+seeds, lowest to highest: TF-IDF 82.4% three times (the fit is deterministic), BiLSTM 69.9 / 76.0
+/ 79.4%, DeBERTa 86.0 / 88.0 / 92.0%. The deep models move by 6 points between seeds, which is larger than most of
+the differences anyone would want to read into a single run.
+
+Paired against the retrained baseline on the same rows, resampling whole groups (10,000 rounds):
+
+| Averaged detection, model minus baseline | Difference | 95% interval |
+|---|---|---|
+| BiLSTM | −6.40 points | −9.32 to −3.49 |
+| DeBERTa | **+5.66 points** | +2.75 to +8.60 |
+
+**By the selection rule, DeBERTa-v3-small wins.** It clears the 2-point bar over the simpler model
+with an interval above zero, and its averaged and shop false positives are both under 1%. The
+BiLSTM is worse than the baseline it was meant to beat, so by the same rule it is dropped: a model
+from scratch on 11,407 rows has too little to learn from.
+
+### The extra attacks
+
+`train_a_extra` (1,492 attacks the quarter cap left out) was added to the baseline and to DeBERTa,
+weighted so no origin holds more than 25% of the total attack weight. Because `train_a` already
+sits exactly at the cap for three origins, weighting only the extra rows would have pushed them to
+roughly zero. Instead each over-cap origin is scaled as a whole, base rows included: every origin
+keeps the share it had (25 / 25 / 25 / 20.6 / 4.4%) but now spreads it over 3,340 distinct attack
+rows instead of 1,848.
+
+| Averaged detection | Without the extra attacks | With them |
+|---|---|---|
+| TF-IDF | 82.4% | 83.9% |
+| DeBERTa | 88.0% (median seed) | 91.9% (one seed) |
+
+The baseline gains 1.5 points. DeBERTa's extra run is one seed, and 91.9% sits inside the range its
+three plain seeds already cover (86.0 to 92.0%), so **that run is not evidence of a gain.** Telling
+the two apart would need three seeds of the extra run.
+
+### Known weaknesses of the deep models
+
+- **A short attack inside a long normal message is diluted.** Windows guarantee the attack is
+  covered, not that the model spots 40 characters of attack inside a 1,200-character window. False
+  positives also rise with length for every model: DeBERTa flags 0.15% of normal messages under 200
+  characters, 3.0% of those from 1,000 to 4,000, and 6.3% of those over 4,000.
+- **DeBERTa costs about 1.1 seconds of CPU per 10,000-character message**, 110 times the baseline,
+  and 541 MiB on disk against 3.8 MiB. On this hardware that is the real price of the 5.7 points.
+- **Trained without a source and tested on it** (one seed): DeBERTa finds 47% of neuralchemy's
+  attacks, 22% of wambosec's, 91% of jackhhao's, 96% of gandalf's, 97% of in-the-wild's; the
+  baseline finds 39%, 17%, 85%, 92%, 81%. Worse, trained without the in-the-wild rows DeBERTa
+  flags **44%** of them as attacks, against 20% for the baseline, and trained without bitext it
+  flags 5.2% of the shop's own questions against 0.02%. DeBERTa detects better on sources it has
+  seen and generalises worse on normal text it has not.
+- The seed spread (6 points) is larger than the gain from the extra attacks.
+- PromptShield stays the worst source for every model, at 65 to 69%. Set A never trains on it.
+- These are validation results, not a measure of real protection. `--final` stays locked.
+
+### Running the experiments
+
+The deep models need their own environment, because torch must not enter the API venv:
+
+```
+cd backend
+python -m venv venv-dl
+venv-dl\Scripts\python -m pip install torch==2.11.0+cu128 --index-url https://download.pytorch.org/whl/cu128
+venv-dl\Scripts\python -m pip install -r requirements-dl.txt
+venv-dl\Scripts\python -m dl.run baseline        # then bilstm-sweep, bilstm-seeds,
+                                                   # deberta-sweep, deberta-seeds, extra
+venv-dl\Scripts\python -m dl.compare             # thresholds and the comparison
+venv-dl\Scripts\python -m dl.compare loso        # leave one source out
+venv-dl\Scripts\python -m dl.compare record      # data/dl_results.json, with the weight hashes
+```
+
+The cu128 build is required: the RTX 5060 Laptop is Blackwell (sm_120) and only that build ships
+the architecture. `microsoft/deberta-v3-small` is pinned to revision `a36c7390` and is MIT
+licensed; that revision ships no safetensors file, so the pretrained weights are read with
+weights-only loading, while everything this project saves is safetensors plus JSON and never
+pickle. A reloaded model is checked to give exactly the same scores, and every score is a Python
+float from 0 to 1.
+
+**That repository's own config asks for float16.** transformers 5 honours it, so the first sweep
+trained in fp16, Adam turned the weights to NaN within three steps, and all five settings scored
+exactly the dev base rate of 0.1427. The loader now forces float32 and refuses anything else.
 
 ---
 

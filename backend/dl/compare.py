@@ -7,6 +7,7 @@ stay locked. Writes data/dl/results.json.
 """
 import json
 import statistics
+import sys
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -158,7 +159,78 @@ def leave_one_source_out(kind: str, settings: dict, train: list[dict], dev: list
     return found
 
 
+def run_record() -> None:
+    """
+    python -m dl.compare record — writes data/dl_results.json, which Git tracks.
+
+    The weights themselves stay out of Git, so this holds their hashes, the settings that made
+    them, the environment, and the results. It also proves, on the real saved models, that a
+    reloaded model gives exactly the same scores and that every score is a float from 0 to 1.
+    """
+    import hashlib
+
+    import torch
+    import transformers
+
+    from dl import deberta
+
+    rows = load_split("validation", DATA)[:200]
+    saved = json.loads((OUT / "results.json").read_text("utf-8"))
+    entries = [r for r in json.loads((OUT / "runs.json").read_text("utf-8")) if r["model"]]
+    models = {}
+    for entry in entries:
+        path = DATA / entry["model"]
+        weights = path.with_suffix(".safetensors").read_bytes()
+        detector = load_detector(entry)
+        first = detector.score([r["text"] for r in rows])
+        again = load_detector(entry).score([r["text"] for r in rows])
+        models[entry["run"]] = {
+            "kind": entry["kind"], "seed": entry["seed"], "settings": entry["settings"],
+            "rows": entry["rows"], "extra": entry["extra"],
+            "sha256": hashlib.sha256(weights).hexdigest(),
+            "bytes": len(weights),
+            "reload_gives_the_same_scores": first == again,
+            "every_score_is_a_float_from_0_to_1": all(type(s) is float and 0.0 <= s <= 1.0 for s in first),
+        }
+        print(f"  {entry['run']}: reload identical {models[entry['run']]['reload_gives_the_same_scores']}, "
+              f"scores in range {models[entry['run']]['every_score_is_a_float_from_0_to_1']}", flush=True)
+        del detector
+    bad = [run for run, m in models.items()
+           if not (m["reload_gives_the_same_scores"] and m["every_score_is_a_float_from_0_to_1"])]
+    if bad:
+        raise ValueError(f"reloading changed the scores, or a score was out of range: {bad}")
+    saved["models"] = models
+    saved["environment"] = {
+        "torch": torch.__version__, "transformers": transformers.__version__,
+        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "deberta": {"repo": deberta.REPO, "revision": deberta.REVISION, "licence": deberta.LICENCE,
+                    "loaded_as": "float32"},
+    }
+    (DATA / "dl_results.json").write_text(json.dumps(saved, indent=1), "utf-8")
+    print(f"wrote {DATA / 'dl_results.json'}: {len(models)} models, all reload-identical")
+
+
+def run_loso() -> None:
+    """python -m dl.compare loso — adds leave-one-source-out to the results already written."""
+    train, dev = splits()
+    rows = load_split("validation", DATA)
+    saved = json.loads((OUT / "results.json").read_text("utf-8"))
+    entries = {r["run"]: r for r in json.loads((OUT / "runs.json").read_text("utf-8")) if r["model"]}
+    found = {}
+    for kind in ("tfidf", "deberta"):
+        run = saved["median_seed"][kind]
+        print(f"leave-one-source-out for {kind} ({run})", flush=True)
+        scores_all = load_detector(entries[run]).score([r["text"] for r in rows])
+        found[kind] = leave_one_source_out(kind, entries[run]["settings"], train, dev, rows, scores_all)
+    saved["leave_one_source_out"] = found
+    (OUT / "results.json").write_text(json.dumps(saved, indent=1), "utf-8")
+
+
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "loso":
+        return run_loso()
+    if len(sys.argv) > 1 and sys.argv[1] == "record":
+        return run_record()
     train, dev = splits()
     rows = load_split("validation", DATA)
     hard = load_split("hard_normal", DATA)
