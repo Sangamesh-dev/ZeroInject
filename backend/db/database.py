@@ -30,25 +30,14 @@ class AnalysisLog(Base):
     agent2_verdict = Column(Text, nullable=True)
     agent3_verdict = Column(Text, nullable=True)
     mode = Column(String, default="strict")
-    action_taken = Column(String, nullable=True)    # ALLOW / SANITIZE / BLOCK
+    action_taken = Column(String, nullable=True)    # ALLOW / REVIEW / BLOCK (v1 rows: SANITIZE)
     chatbot_response = Column(Text, nullable=True)  # Final output shown to user
     attack_type = Column(String, nullable=True)      # Extracted threat type from agent analysis
     created_at = Column(String, default=lambda: datetime.utcnow().isoformat())
-
-
-class DemoRun(Base):
-    __tablename__ = "demo_runs"
-
-    id = Column(Integer, primary_key=True, index=True)
-    timestamp = Column(String, default=lambda: datetime.utcnow().isoformat())
-    total_samples = Column(Integer)
-    true_positives = Column(Integer)
-    false_positives = Column(Integer)
-    true_negatives = Column(Integer)
-    false_negatives = Column(Integer)
-    precision = Column(Float)
-    recall = Column(Float)
-    f1_score = Column(Float)
+    # Added in v2, so they are null on v1 rows
+    detector_name = Column(String, nullable=True)
+    detector_status = Column(String, nullable=True)  # ok / error
+    reason_code = Column(String, nullable=True)
 
 
 def create_tables():
@@ -71,6 +60,10 @@ def _migrate_columns():
         if "attack_type" not in existing_cols:
             conn.execute(text("ALTER TABLE analysis_logs ADD COLUMN attack_type VARCHAR"))
             conn.commit()
+        for column in ("detector_name", "detector_status", "reason_code"):
+            if column not in existing_cols:
+                conn.execute(text(f"ALTER TABLE analysis_logs ADD COLUMN {column} VARCHAR"))
+                conn.commit()
 
 
 def get_db():

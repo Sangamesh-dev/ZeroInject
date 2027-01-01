@@ -100,23 +100,23 @@ export default function Dashboard() {
         <StatCard label="Attacks Prevented" value={stats.attacks_prevented || 0} color="#7c3aed" />
         <StatCard label="Attack Rate" value={`${stats.attack_rate_percent || 0}%`} color="#ff9900" />
         <div className="bg-card border border-border rounded-xl p-5">
-          <p className="text-slate-400 text-sm mb-3">Sanitize vs Block Ratio</p>
-          {(stats.sanitized_count || 0) + (stats.blocked_action_count || 0) > 0 ? (
+          <p className="text-slate-400 text-sm mb-3">Review vs Block Ratio</p>
+          {(stats.review_count || 0) + (stats.blocked_action_count || 0) > 0 ? (
             <div>
               <div className="flex gap-1 h-6 rounded-lg overflow-hidden">
                 <div
                   className="bg-flagged transition-all"
-                  style={{ width: `${Math.round((stats.sanitized_count / ((stats.sanitized_count || 0) + (stats.blocked_action_count || 0))) * 100)}%` }}
-                  title={`Sanitized: ${stats.sanitized_count}`}
+                  style={{ width: `${Math.round((stats.review_count / ((stats.review_count || 0) + (stats.blocked_action_count || 0))) * 100)}%` }}
+                  title={`Review: ${stats.review_count}`}
                 />
                 <div
                   className="bg-blocked transition-all"
-                  style={{ width: `${Math.round((stats.blocked_action_count / ((stats.sanitized_count || 0) + (stats.blocked_action_count || 0))) * 100)}%` }}
+                  style={{ width: `${Math.round((stats.blocked_action_count / ((stats.review_count || 0) + (stats.blocked_action_count || 0))) * 100)}%` }}
                   title={`Blocked: ${stats.blocked_action_count}`}
                 />
               </div>
               <div className="flex justify-between mt-2 text-xs font-mono">
-                <span className="text-flagged">Sanitized: {stats.sanitized_count || 0}</span>
+                <span className="text-flagged">Review: {stats.review_count || 0}</span>
                 <span className="text-blocked">Blocked: {stats.blocked_action_count || 0}</span>
               </div>
             </div>
@@ -127,7 +127,7 @@ export default function Dashboard() {
         <div className="bg-card border border-border rounded-xl p-5 flex flex-col items-center justify-center">
           <p className="text-slate-400 text-sm mb-2">Avg Injection Score</p>
           <p className="text-4xl font-bold font-mono text-accent">
-            {Math.round(stats.avg_injection_score * 100)}%
+            {stats.avg_injection_score == null ? '—' : `${Math.round(stats.avg_injection_score * 100)}%`}
           </p>
         </div>
       </div>

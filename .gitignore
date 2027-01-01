@@ -2,3 +2,7 @@ backend/.env
 *.db
 __pycache__/
 node_modules/
+venv/
+dist/
+.pytest_cache/
+temp_*.bat

@@ -24,8 +24,8 @@ export default function ThreatLog() {
 
   async function fetchLogs() {
     try {
-      const params = filter !== 'ALL' ? `?verdict=${filter}` : ''
-      const { data } = await axios.get(`${API}/api/logs${params}&limit=100`)
+      const params = { limit: 100, ...(filter !== 'ALL' && { verdict: filter }) }
+      const { data } = await axios.get(`${API}/api/logs`, { params })
       setLogs(data)
     } catch (e) {
       console.error('Log fetch error', e)
@@ -82,7 +82,7 @@ export default function ThreatLog() {
                   <th className="text-left px-4 py-3">Verdict</th>
                   <th className="text-left px-4 py-3">Score</th>
                   <th className="text-left px-4 py-3">Action</th>
-                  <th className="text-left px-4 py-3">Attack Type</th>
+                  <th className="text-left px-4 py-3">Attack Type / Reason</th>
                   <th className="text-left px-4 py-3">Mode</th>
                 </tr>
               </thead>
@@ -106,14 +106,14 @@ export default function ThreatLog() {
                         <VerdictBadge verdict={log.verdict} size="sm" />
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-slate-300">
-                        {Math.round((log.injection_score || 0) * 100)}%
+                        {log.injection_score == null ? 'No score' : `${Math.round(log.injection_score * 100)}%`}
                       </td>
                       <td className="px-4 py-3">
                         {log.action_taken ? (
                           <span className={`text-xs font-mono px-2 py-0.5 rounded border ${
                             log.action_taken === 'BLOCK'
                               ? 'text-blocked border-blocked/40 bg-blocked/10'
-                              : log.action_taken === 'SANITIZE'
+                              : ['REVIEW', 'SANITIZE'].includes(log.action_taken)
                               ? 'text-flagged border-flagged/40 bg-flagged/10'
                               : 'text-safe border-safe/40 bg-safe/10'
                           }`}>
@@ -128,6 +128,8 @@ export default function ThreatLog() {
                           <span className="text-xs font-mono px-2 py-0.5 rounded border text-accent border-accent/30 bg-accent/10 capitalize">
                             {log.attack_type.replace(/_/g, ' ')}
                           </span>
+                        ) : log.reason_code ? (
+                          <span className="text-xs font-mono text-slate-400">{log.reason_code}</span>
                         ) : (
                           <span className="text-slate-600 text-xs italic">Unknown</span>
                         )}
@@ -160,11 +162,11 @@ export default function ThreatLog() {
                                 <span className={`text-xs font-mono px-3 py-1 rounded border ${
                                   log.action_taken === 'BLOCK'
                                     ? 'text-blocked border-blocked/40 bg-blocked/10'
-                                    : log.action_taken === 'SANITIZE'
+                                    : ['REVIEW', 'SANITIZE'].includes(log.action_taken)
                                     ? 'text-flagged border-flagged/40 bg-flagged/10'
                                     : 'text-safe border-safe/40 bg-safe/10'
                                 }`}>
-                                  {log.action_taken === 'BLOCK' ? '🛡️' : log.action_taken === 'SANITIZE' ? '🧹' : '✅'} {log.action_taken}
+                                  {log.action_taken === 'BLOCK' ? '🛡️' : log.action_taken === 'SANITIZE' ? '🧹' : log.action_taken === 'REVIEW' ? '⚠️' : '✅'} {log.action_taken}
                                 </span>
                               </div>
                             )}

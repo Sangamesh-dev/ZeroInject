@@ -8,5 +8,5 @@ router = APIRouter()
 
 
 @router.get("/stats", response_model=StatsResponse)
-async def get_stats(db: Session = Depends(get_db)):
+def get_stats(db: Session = Depends(get_db)):
     return crud.get_stats(db)

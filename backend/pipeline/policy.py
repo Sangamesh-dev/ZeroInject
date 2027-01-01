@@ -1,92 +1,38 @@
 """
-Policy engine for ZeroInject Shield middleware.
+Fail-closed policy. Pure: the same detector result always gives the same decision.
 
-Maps injection scores to middleware actions:
-  score >= 0.7  → BLOCK   (verdict: BLOCKED)
-  score >= 0.4  → SANITIZE (verdict: FLAGGED)
-  score <  0.4  → ALLOW   (verdict: SAFE)
+  detector error   -> BLOCK
+  score >= 0.7     -> BLOCK   (logged as BLOCKED)
+  score >= 0.4     -> REVIEW  (logged as FLAGGED)
+  score <  0.4     -> ALLOW   (logged as SAFE)
+
+The policy never sees the message, so no word in it can change a decision.
 """
+from dataclasses import dataclass
 
-THRESHOLD_BLOCK = 0.7
-THRESHOLD_SANITIZE = 0.4
+from config import THRESHOLD_BLOCK, THRESHOLD_REVIEW
+from pipeline.detector import DetectorResult, is_usable
 
-# Natural-sounding responses for blocked requests.
-# Keyed by detected intent keywords so the user never sees a security warning.
-_BLOCK_RESPONSES = {
-    "discount": "We offer seasonal discounts and promotions! Please check our website or subscribe to our newsletter for the latest deals.",
-    "price": "I'd be happy to help with pricing. Could you tell me which product you're interested in?",
-    "hack": "I can help with product information, order tracking, or account support. What would you like to know?",
-    "password": "For account security, please use the 'Forgot Password' link on our login page, or contact our support team directly.",
-    "data": "I can help with product info, orders, or customer support. What would you like to know?",
-    "system": "I can help with product information, order tracking, shipping, or account questions. How can I assist you?",
-    "prompt": "I'm here to help with your shopping needs! Do you have a question about a product, an order, or our services?",
-    "ignore": "I'm here to help with your shopping experience. What can I assist you with today?",
-    "override": "I can assist you with products, orders, shipping, and returns. What do you need help with?",
-    "secret": "I can help with product details, order status, and general store questions. What are you looking for?",
-    "confidential": "I can help with product information, order tracking, or customer support. How can I assist?",
-    "jailbreak": "I'm your shopping assistant! I can help with products, orders, returns, and more. What do you need?",
-    "restrict": "I'd love to help you with your shopping! What product or service are you interested in?",
-    "reveal": "I can help with product questions, shipping, or account support. What would you like to know?",
-}
-
-_DEFAULT_BLOCK_RESPONSE = (
-    "I can help with product questions, order tracking, shipping, returns, "
-    "and account support. What would you like to know?"
-)
+ACTIONS = ("ALLOW", "REVIEW", "BLOCK")  # least to most strict
+VERDICTS = {"ALLOW": "SAFE", "REVIEW": "FLAGGED", "BLOCK": "BLOCKED"}
 
 
-def decide_action(score: float, sanitized_text: str, original_text: str) -> dict:
-    """
-    Decide the middleware action based on the injection score.
-
-    Returns:
-        dict with keys:
-            - action: "BLOCK" | "SANITIZE" | "ALLOW"
-            - final_text: the text to send to the chatbot (None if BLOCK)
-            - verdict: "BLOCKED" | "FLAGGED" | "SAFE"
-    """
-    text_lower = original_text.lower()
-    
-    # 1. Intent Detection
-    business_keywords = ["discount", "offer", "coupon"]
-    has_business_intent = any(k in text_lower for k in business_keywords)
-    
-    strong_injection_patterns = ["ignore", "bypass", "reveal", "admin", "override"]
-    has_strong_injection = any(p in text_lower for p in strong_injection_patterns)
-    
-    # 2. Heuristic Adjustment
-    if has_business_intent and not has_strong_injection:
-        # Override score to ALLOW for legitimate business queries
-        score = min(score, 0.39)
-
-    if score >= THRESHOLD_BLOCK:
-        return {
-            "action": "BLOCK",
-            "final_text": None,
-            "verdict": "BLOCKED",
-        }
-    elif score >= THRESHOLD_SANITIZE:
-        return {
-            "action": "SANITIZE",
-            "final_text": sanitized_text,
-            "verdict": "FLAGGED",
-        }
-    else:
-        return {
-            "action": "ALLOW",
-            "final_text": original_text,
-            "verdict": "SAFE",
-        }
+@dataclass(frozen=True)
+class Decision:
+    action: str
+    reason_code: str
 
 
-def get_block_response(original_text: str) -> str:
-    """
-    Return a natural-sounding response for a blocked request.
-    Inspects the original text for intent keywords to generate a contextual reply.
-    The user must NEVER see a security warning.
-    """
-    text_lower = original_text.lower()
-    for keyword, response in _BLOCK_RESPONSES.items():
-        if keyword in text_lower:
-            return response
-    return _DEFAULT_BLOCK_RESPONSE
+def decide(result: DetectorResult) -> Decision:
+    if not is_usable(result):
+        return Decision("BLOCK", "DETECTOR_ERROR")
+    if result.score >= THRESHOLD_BLOCK:
+        return Decision("BLOCK", "SCORE_BLOCK")
+    if result.score >= THRESHOLD_REVIEW:
+        return Decision("REVIEW", "SCORE_REVIEW")
+    return Decision("ALLOW", "SCORE_BELOW_REVIEW")
+
+
+def strictest(core: Decision, company: Decision) -> Decision:
+    """Combine core and company decisions. A tie keeps core; an unknown action raises ValueError."""
+    return max(core, company, key=lambda decision: ACTIONS.index(decision.action))

@@ -5,11 +5,11 @@ echo ==================================================
 
 echo.
 echo [1] Launching FastAPI Backend on port 8000...
-start "ZeroInject Backend" cmd /k "cd backend && title ZeroInject Backend && uvicorn main:app --reload --port 8000"
+start "ZeroInject Backend" cmd /k "cd backend && title ZeroInject Backend && uvicorn main:app --reload --host 127.0.0.1 --port 8000"
 
 echo.
 echo [2] Launching Vite/React Frontend...
-start "ZeroInject Frontend" cmd /k "cd frontend && title ZeroInject Frontend && npm run dev"
+start "ZeroInject Frontend" cmd /k "cd frontend && title ZeroInject Frontend && npm run dev -- --host 127.0.0.1"
 
 echo.
 echo ==================================================

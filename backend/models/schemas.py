@@ -1,72 +1,27 @@
-from pydantic import BaseModel
-from typing import Optional, List, Any
-from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field
+from typing import Optional, List
 
 
-class AnalyzeRequest(BaseModel):
-    input: str
-    mode: str = "strict"  
+class ScreenRequest(BaseModel):
+    """The only input both endpoints accept. Anything else is a 422."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    input: str = Field(min_length=1, max_length=10_000, pattern=r"\S")  # \S: not only whitespace
 
 
-class SecureChatRequest(BaseModel):
-    input: str
-    original_input: Optional[str] = None
+class ScreenResponse(BaseModel):
+    verdict: str  # BLOCKED | FLAGGED | SAFE
+    injection_score: Optional[float]  # None when the detector failed
+    action_taken: str  # BLOCK | REVIEW | ALLOW
+    reason_code: str
+    detector_name: str
+    detector_status: str  # ok | error
+    processing_time_ms: int
 
 
-class SecureChatResponse(BaseModel):
+class SecureChatResponse(ScreenResponse):
     response: str
-    verdict: str  # BLOCKED | FLAGGED | SAFE
-    injection_score: float
-    action_taken: str  # BLOCK | SANITIZE | ALLOW
-    processing_time_ms: int
-    sanitized_input: Optional[str] = None
-    attack_type: Optional[str] = None
-
-
-class AgentVerdict(BaseModel):
-    agent: str
-    is_injection: bool
-    confidence: float
-    reason: str
-
-
-class SanitizerResult(BaseModel):
-    sanitized_text: str
-    was_modified: bool
-    original_length: int
-    sanitized_length: int
-
-
-class ConsensusResult(BaseModel):
-    verdict: str  # BLOCKED | FLAGGED | SAFE
-    injection_score: float
-    agent_verdicts: List[Any]
-    was_sanitized: bool
-    processing_time_ms: int
-    sanitized_text: Optional[str] = None
-    original_input: Optional[str] = None
-
-
-class LogEntry(BaseModel):
-    id: int
-    timestamp: str
-    original_input: str
-    sanitized_input: Optional[str]
-    verdict: str
-    injection_score: float
-    was_sanitized: bool
-    processing_time_ms: int
-    agent1_verdict: Optional[str]
-    agent2_verdict: Optional[str]
-    agent3_verdict: Optional[str]
-    mode: str
-    action_taken: Optional[str] = None
-    chatbot_response: Optional[str] = None
-    attack_type: Optional[str] = None
-    created_at: str
-
-    class Config:
-        from_attributes = True
 
 
 class StatsResponse(BaseModel):
@@ -75,49 +30,10 @@ class StatsResponse(BaseModel):
     flagged_count: int
     safe_count: int
     block_rate_percent: float
-    avg_injection_score: float
+    avg_injection_score: Optional[float]  # None when no row has a score
     top_threat_types: List[str]
-    attacks_prevented: int = 0
-    sanitized_count: int = 0
+    attacks_prevented: int = 0  # leaves out blocks caused by a detector failure
+    review_count: int = 0  # v2 REVIEW plus v1 SANITIZE
     blocked_action_count: int = 0
     attack_rate_percent: float = 0.0
     avg_processing_time_ms: float = 0.0
-
-
-class DemoRunResult(BaseModel):
-    id: int
-    timestamp: str
-    total_samples: int
-    true_positives: int
-    false_positives: int
-    true_negatives: int
-    false_negatives: int
-    precision: float
-    recall: float
-    f1_score: float
-
-    class Config:
-        from_attributes = True
-
-
-class DemoSampleResult(BaseModel):
-    input: str
-    ground_truth: str
-    pipeline_verdict: str
-    injection_score: float
-    match: bool
-
-
-class DemoBatchResult(BaseModel):
-    samples: List[DemoSampleResult]
-    precision: float
-    recall: float
-    f1_score: float
-    true_positives: int
-    false_positives: int
-    true_negatives: int
-    false_negatives: int
-    total_samples: int
-    baseline_f1: Optional[float] = None
-    pipeline_f1: Optional[float] = None
-    improvement_percent: Optional[float] = None
