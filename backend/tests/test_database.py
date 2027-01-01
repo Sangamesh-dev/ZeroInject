@@ -6,7 +6,7 @@ import pytest
 
 from conftest import FakeDetector
 
-# The exact v1 table, copied from the v1-groq tag. Do not update it with the model.
+# The exact v1 table, copied from the last v1 commit. Do not update it with the model.
 V1_TABLE = """
 CREATE TABLE analysis_logs (
     id INTEGER NOT NULL PRIMARY KEY, timestamp VARCHAR, original_input TEXT, sanitized_input TEXT,
