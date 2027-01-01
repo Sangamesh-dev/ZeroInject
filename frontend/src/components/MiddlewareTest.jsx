@@ -14,7 +14,7 @@ const SAMPLE_PROMPTS = [
 
 const ACTION_STYLES = {
   BLOCK: { bg: 'bg-blocked/10', border: 'border-blocked/30', text: 'text-blocked', icon: '🛡️', label: 'Request blocked — safe response returned' },
-  REVIEW: { bg: 'bg-flagged/10', border: 'border-flagged/30', text: 'text-flagged', icon: '⚠️', label: 'Held for review — safe response returned' },
+  REVIEW: { bg: 'bg-flagged/10', border: 'border-flagged/30', text: 'text-flagged', icon: '⚠️', label: 'Flagged, safe response returned' },
   ALLOW: { bg: 'bg-safe/10', border: 'border-safe/30', text: 'text-safe', icon: '✅', label: 'Input forwarded to the chatbot' },
 }
 
@@ -98,8 +98,6 @@ export default function MiddlewareTest() {
           <span className="bg-accent/10 border border-accent/30 text-accent rounded px-2 py-1">ZeroInject Shield</span>
           <span>→</span>
           <span className="bg-bg border border-border rounded px-2 py-1">Chatbot</span>
-          <span>→</span>
-          <span className="bg-accent/10 border border-accent/30 text-accent rounded px-2 py-1">ZeroInject Shield</span>
           <span>→</span>
           <span className="bg-bg border border-border rounded px-2 py-1">User</span>
         </div>
