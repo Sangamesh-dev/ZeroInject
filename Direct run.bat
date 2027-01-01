@@ -38,19 +38,19 @@ echo.
 echo @echo off > temp_backend.bat
 echo cd backend >> temp_backend.bat
 echo if exist venv\Scripts\activate.bat call venv\Scripts\activate.bat >> temp_backend.bat
-echo uvicorn main:app --reload --host 0.0.0.0 --port 8000 >> temp_backend.bat
+echo uvicorn main:app --reload --host 127.0.0.1 --port 8000 >> temp_backend.bat
 echo pause >> temp_backend.bat
 
 echo @echo off > temp_novacart.bat
 echo cd frontend-business >> temp_novacart.bat
-echo if not exist node_modules\ call npm install >> temp_novacart.bat
-echo npm run dev -- --port 5173 >> temp_novacart.bat
+echo if not exist node_modules\ call npm ci >> temp_novacart.bat
+echo npm run dev -- --host 127.0.0.1 --port 5173 >> temp_novacart.bat
 echo pause >> temp_novacart.bat
 
 echo @echo off > temp_dashboard.bat
 echo cd frontend >> temp_dashboard.bat
-echo if not exist node_modules\ call npm install >> temp_dashboard.bat
-echo npm run dev -- --port 5174 >> temp_dashboard.bat
+echo if not exist node_modules\ call npm ci >> temp_dashboard.bat
+echo npm run dev -- --host 127.0.0.1 --port 5174 >> temp_dashboard.bat
 echo pause >> temp_dashboard.bat
 
 :: 2. Backend startup
