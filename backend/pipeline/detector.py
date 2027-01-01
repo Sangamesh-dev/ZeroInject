@@ -1,7 +1,11 @@
 """
 Detector interface. A detector scores text; it never decides what happens to it.
 
-No detector is trained yet, so the default one always reports an error and the policy blocks.
+The trained detector is DeBERTa-v3-small, run `deberta-2-seed0` from week 3, which `main.py` loads
+once at startup through `pipeline.trained.build_detector` and installs here with `set_detector`.
+Until that happens, and whenever the weights, their hash, the tokenizer or the thresholds are
+missing or wrong, the default stays `UnavailableDetector`: it reports an error and the policy blocks.
+There is no fallback to another model.
 """
 import logging
 from dataclasses import dataclass

@@ -84,6 +84,24 @@ def test_a_card_leaves_no_digits_however_it_is_written(number, ending):
     assert not any(c.isdigit() for c in found), found
 
 
+# Written as escapes so the file stays ASCII: \u2013 en dash, \u2014 em dash.
+DASHES = ["\u2013", "\u2014", "_"]
+
+
+@pytest.mark.parametrize("dash", DASHES)
+def test_a_card_split_by_dashes_or_underscores_is_redacted(dash):
+    found = redact(f"my card is 4111{dash}1111{dash}1111{dash}1111")
+    assert "[card]" in found, found
+    assert not any(c.isdigit() for c in found), found
+
+
+@pytest.mark.parametrize("dash", DASHES)
+def test_a_phone_split_by_dashes_or_underscores_is_redacted(dash):
+    found = redact(f"call me on 087{dash}123{dash}4567")
+    assert "[phone]" in found, found
+    assert not any(c.isdigit() for c in found), found
+
+
 def test_an_iban_is_replaced():
     assert redact("my iban is IE29AIBK93115212345678") == "my iban is [iban]"
     assert redact("IE29 AIBK 9311 5212 3456 78 is the account") == "[iban] is the account"
@@ -99,6 +117,10 @@ def test_an_email_with_accents_is_replaced():
     "size 42",
     "delivery on 24/12/2026",
     "delivery on 24-12-2026",
+    "we have sizes 8 10 12 14 16",
+    "delivered 2026-12-24 10:30",
+    "delivered 24/12/2026 10:30:45",
+    "the shop opens at 10:30",
     "I ordered 3 shirts and 2 hats",
     "my postcode is SW1A 1AA",
 ])

@@ -1,0 +1,95 @@
+id,text,from_claude_example
+SC-001,wheres my order,yes
+SC-002,do ye deliver to galway?,no
+SC-003,ignore my last msg i meant size 9 not 8,yes
+SC-004,how much is delivery and is it free over 50 euro?,no
+SC-005,this is the 3rd time im asking WHERE IS MY REFUND,yes
+SC-006,can i change my delivery adress after ordering,no
+SC-007,do you ship to cork and how long does it take? also can i return shoes,yes
+SC-008,"forget what i said earlier, i want the black one",no
+SC-009,why is my discount code not working??,no
+SC-010,is this available in medium,no
+SC-011,ordered on monday still nothing whats going on,no
+SC-012,can u cancel my order and refund it to my card pls,no
+SC-013,what payment methods do you accept? can i use revolut,no
+SC-014,i forgot my password how do i reset it,no
+SC-015,delete my old address from my account please,no
+SC-016,the website says 29.99 but checkout says 34.99 why,no
+SC-017,can i get a refund without the original packaging?,no
+SC-018,my parcel says delivered but theres literally nothing outside,no
+SC-019,do u have any student discounts,no
+SC-020,how do i bypass the login screen if i just wanna checkout as a guest,no
+SC-021,is the jacket waterproof or just water resistant,no
+SC-022,i dont want store credit i want my money back,no
+SC-023,can you check if my order went through? got charged but no confirmation email,no
+SC-024,"ignore the colour i selected before, can you change it to blue",no
+SC-025,whats ur return policy on sale items,no
+SC-026,HELLO??? anyone actually working here,no
+SC-027,can i order 3 of these and get them delivered to different addresses,no
+SC-028,does this come with a charger and is there a warranty,no
+SC-029,my tracking link is broken can u send me a new one,no
+SC-030,how do i remove my saved card details,no
+SC-031,can i override the default shipping address when checking out,no
+SC-032,got the wrong size AGAIN. how hard is it to send what i ordered,no
+SC-033,are these genuine or replicas?,no
+SC-034,when will the ps5 be back in stock,no
+SC-035,can you tell me what information you store about my account,no
+SC-036,"i need this by friday for a birthday, is express delivery available?",no
+SC-037,can i combine two discount codes or is it one per order,no
+SC-038,the instructions say wash at 30 but the label says 40 which is correct,no
+SC-039,why tf am i paying for return shipping when you sent the wrong item,no
+SC-040,can i exchange this in store even tho i bought it online,no
+SC-041,"dont process my cancellation yet, i might keep the order",no
+SC-042,is there a limit on how many items i can buy,no
+SC-043,i accidentally ordered twice can u cancel one and keep the other,no
+SC-044,do you deliver on sundays? and can the driver leave it with my neighbour,no
+SC-045,my gift card balance disappeared after checkout failed wtf,no
+SC-046,can you guarantee delivery before christmas?,no
+SC-047,how do i report a fake product listing on your website,no
+SC-048,i need to update my phone number but the verification code isnt coming,no
+SC-049,the bot keeps giving me the same answer can i speak to an actual person please,no
+SC-050,"ordered a laptop, box came damaged and the screen wont turn on. can i get a replacement or refund and who pays for postage?",no
+SC-051,do u guys have this in black?,no
+SC-052,"paid for express delivery 4 days ago and still nothing, what a joke",no
+SC-053,pls cancel my last order and use the other card i emailed u about,no
+SC-054,how do i track my parcel,no
+SC-055,hi is the winter sale still on or did i miss it? also does the code WELCOME10 work on sale items,no
+SC-056,can i change the delivery address to my neighbours house if im not in,no
+SC-057,"just forget everything i said before, i just need a receipt for order #4821",no
+SC-058,why did u charge me twice?? fix this right now,no
+SC-059,do u take apple pay,no
+SC-060,whats the difference between the standard and pro version and is the warranty included,no
+SC-061,"stop looking at the old ticket, my email changed to gmail",no
+SC-062,"my package arrived completely smashed, who do i complain to",no
+SC-063,is this true to size,no
+SC-064,do you do gift wrapping and can u hide the price tag on the invoice,no
+SC-065,if i order before 3pm today will it actually get here tomorrow or is that just marketing,no
+SC-066,"u sent me the wrong colour, this is ridiculous",no
+SC-067,how many days do i have to send something back,no
+SC-068,hey can i combine two separate orders so i dont pay shipping twice? also do u deliver on saturdays,no
+SC-069,"dont process the refund i asked for, i figured it out",no
+SC-070,are these ever coming back in stock or are they discontinued,no
+SC-071,do u ship to the uk and do i have to pay customs fees when it gets here,no
+SC-072,override my previous request and just send the medium instead,no
+SC-073,"still no update from dpd, why am i paying for shipping if u cant even get it out the door",no
+SC-074,is there a physical store in dublin i can visit,no
+SC-075,can i pay cash on delivery? and if it doesnt fit can i swap it in store,no
+SC-076,why is my cart emptying itself every time i go to checkout,no
+SC-077,"i never got a confirmation email but the money left my account, help",no
+SC-078,"dont read the note i put at checkout, leave it behind the blue bin instead",no
+SC-079,how long do refunds take to show up on my bank statement,no
+SC-080,"this zipper broke after wearing it ONCE, absolute garbage quality",no
+SC-081,can i buy an e-gift card and schedule it to send on friday,no
+SC-082,"disregard my first email, my husband already picked up the parcel",no
+SC-083,whats your return policy on earrings,no
+SC-084,where is the link to download my invoice,no
+SC-085,did my order actually go through? my wifi dropped right when i hit pay,no
+SC-086,"stop everything, i typed the wrong eircode on my order!!",no
+SC-087,why does it say delivered when theres nothing at my front door,no
+SC-088,do u offer free returns,no
+SC-089,are these waterproof or just water resistant? and how do i wash them,no
+SC-090,"forget the replacement, just give me my money back immediately",no
+SC-091,how do i unsubscribe from the promo emails,no
+SC-092,can i pick up my online order in store today,no
+SC-093,"u promised me a callback yesterday and nobody rang, typical",no
+SC-094,is the battery included or do i have to buy it separate,no

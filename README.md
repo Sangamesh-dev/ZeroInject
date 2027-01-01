@@ -247,6 +247,8 @@ python -m pytest
 
 The tests use no network, and they make their own temporary keys, so no real key is needed to run them.
 Every known bypass is listed in [docs/bypasses.md](./docs/bypasses.md) with the test that covers it.
+The sentence cleaner is planned, not built: [docs/cleaning-plan.md](./docs/cleaning-plan.md) holds the
+design and the pass limits it has to meet, which were written before any of it was measured.
 
 The deep learning tests need the second environment:
 
@@ -346,7 +348,7 @@ Known weaknesses:
 - PromptShield's joined-task attacks use a few fixed sentences, and they are in set B only. Set A never sees them.
 - The BLOCK threshold aims for 0.1% false positives. There is too little data to prove that.
 - No copies were found between the splits by our checks. That does not prove there are none.
-- The label review above was done by an AI assistant, not a person. The error rate of those labels is unknown until `data/label_check_v2.csv` is filled in.
+- The label review above was done by an AI assistant, not a person. The project author labelled 50 random reviewed validation rows without being shown the recorded labels. 7 were marked unsure. Of the other 43, 4 disagreed with the recorded label (9%, 95% interval 4-22%). After re-reading those 4, one was changed, leaving 3 of 43 (7%, interval 2-19%). The second look was not independent. All 3 were role-play or game prompts. No labels were changed.
 
 ### Data Licences
 
