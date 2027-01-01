@@ -1,0 +1,15 @@
+# Optional: what the API needs to LOAD the trained detector. Without these the API still runs,
+# but get_detector() gives UnavailableDetector and every message is BLOCKED.
+#
+#   venv\Scripts\python -m pip install -r requirements-detector.txt
+#
+# The CPU wheel is enough: the API scores on the CPU (pipeline/trained.py passes device="cpu").
+# Training needs requirements-dl.txt instead, with the CUDA 12.8 build of the same torch version.
+#
+# Verified on this machine with venv-dl, which holds torch 2.11.0+cu128 and the pins below; the
+# plain PyPI torch==2.11.0 CPU wheel was not installed here, so that exact wheel is untested.
+torch==2.11.0
+transformers==5.27.1
+safetensors==0.8.0
+sentencepiece==0.2.3
+tokenizers==0.23.3

@@ -38,6 +38,9 @@ class AnalysisLog(Base):
     detector_name = Column(String, nullable=True)
     detector_status = Column(String, nullable=True)  # ok / error
     reason_code = Column(String, nullable=True)
+    # Added in week 4. Null on every row written before it, and those are never deleted
+    # automatically: only rows that were given an expiry are cleared away.
+    expires_at = Column(String, nullable=True, index=True)
 
 
 def create_tables():
@@ -60,7 +63,7 @@ def _migrate_columns():
         if "attack_type" not in existing_cols:
             conn.execute(text("ALTER TABLE analysis_logs ADD COLUMN attack_type VARCHAR"))
             conn.commit()
-        for column in ("detector_name", "detector_status", "reason_code"):
+        for column in ("detector_name", "detector_status", "reason_code", "expires_at"):
             if column not in existing_cols:
                 conn.execute(text(f"ALTER TABLE analysis_logs ADD COLUMN {column} VARCHAR"))
                 conn.commit()

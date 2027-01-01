@@ -4,7 +4,9 @@ from db.database import get_db
 from db import crud
 from models.schemas import StatsResponse
 
-router = APIRouter()
+from security import require  # noqa: E402
+
+router = APIRouter(dependencies=[Depends(require("admin"))])
 
 
 @router.get("/stats", response_model=StatsResponse)

@@ -13,3 +13,8 @@ data/label_check.csv
 data/label_check_v2.csv
 backend/venv-dl/
 data/dl/
+
+# Week 4: frontend environment files may hold the chat key
+.env.local
+frontend/.env.local
+frontend-business/.env.local

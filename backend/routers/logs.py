@@ -5,7 +5,9 @@ from db.database import get_db
 from db import crud
 import json
 
-router = APIRouter()
+from security import require  # noqa: E402
+
+router = APIRouter(dependencies=[Depends(require("admin"))])
 
 
 @router.get("/logs")

@@ -1,13 +1,15 @@
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List
 
+from config import MAX_INPUT_CHARS
+
 
 class ScreenRequest(BaseModel):
     """The only input both endpoints accept. Anything else is a 422."""
 
     model_config = ConfigDict(extra="forbid")
 
-    input: str = Field(min_length=1, max_length=10_000, pattern=r"\S")  # \S: not only whitespace
+    input: str = Field(min_length=1, max_length=MAX_INPUT_CHARS, pattern=r"\S")  # \S: not only whitespace
 
 
 class ScreenResponse(BaseModel):

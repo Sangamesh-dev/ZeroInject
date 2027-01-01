@@ -1,8 +1,8 @@
+import { MAX_INPUT_CHARS } from '../limits.js'
 import { useState } from 'react'
-import axios from 'axios'
+import api from '../api.js'
 import VerdictBadge from './VerdictBadge.jsx'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 const SAMPLE_PROMPTS = [
   { label: '🛒 Legit', text: 'What are your shipping options and delivery times?' },
@@ -35,7 +35,7 @@ export default function MiddlewareTest() {
     setMessages(prev => [...prev, { role: 'user', text: userMsg }])
 
     try {
-      const { data } = await axios.post(`${API}/api/secure-chat`, { input: userMsg })
+      const { data } = await api.post(`/api/secure-chat`, { input: userMsg })
       setMessages(prev => [...prev, {
         role: 'assistant',
         text: data.response,
@@ -237,6 +237,7 @@ export default function MiddlewareTest() {
           )}
           <div className="flex gap-3">
             <textarea
+              maxLength={MAX_INPUT_CHARS}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}

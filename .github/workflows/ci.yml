@@ -1,0 +1,131 @@
+name: CI
+
+# Read-only, no secrets, no dataset downloads. Every action is pinned to a commit, because a tag
+# can be moved to point at different code.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  api:
+    name: API tests (API packages only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        working-directory: backend
+        run: python -m pip install -r requirements.txt -r requirements-dev.txt
+      - name: Tests
+        working-directory: backend
+        # Deliberately without torch, numpy, scipy or scikit-learn: the API and its tests must run
+        # on a machine that has none of them. The modules that need those packages skip themselves;
+        # the ml job below installs them and really runs those tests.
+        # The tests make their own temporary keys (tests/conftest.py); no real key is used here.
+        run: python -m pytest -p no:cacheprovider --disable-warnings -q -rs
+
+  ml:
+    name: ML tests (requirements-ml.txt, no torch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        working-directory: backend
+        run: python -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-ml.txt
+      - name: Tests
+        working-directory: backend
+        # These four modules are the ones that skip in the api job. No dataset is downloaded: the
+        # tests that need the real splits skip themselves when the files are not there.
+        run: |
+          python -m pytest -p no:cacheprovider --disable-warnings -q -rs \
+            tests/test_ml_data.py tests/test_ml_balance.py tests/test_ml_eval.py tests/test_dl_data.py
+
+  detector:
+    name: Deep learning tests (CPU torch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: Install with the CPU build of torch
+        working-directory: backend
+        run: |
+          python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-dl.txt
+      - name: Tests
+        working-directory: backend
+        # No dataset and no weights are downloaded: the tests that need them skip themselves.
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+        run: python -m pytest -p no:cacheprovider --disable-warnings -q
+
+  frontends:
+    name: Frontend builds, lint and key check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [frontend, frontend-business]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+      - name: Install
+        working-directory: ${{ matrix.app }}
+        run: npm ci
+      - name: Lint
+        working-directory: ${{ matrix.app }}
+        run: npm run lint
+      - name: Build with a sentinel key in the environment
+        working-directory: ${{ matrix.app }}
+        # Not a secret: a fixed, public, made-up string. If the proxy key ever reached the bundle,
+        # this value would be in dist/ and the next step would fail.
+        env:
+          CHAT_API_KEY: ZZTESTKEYZZ-must-not-appear-in-any-bundle
+        run: npm run build
+      - name: No key in the bundle
+        run: |
+          if grep -rl "ZZTESTKEYZZ" ${{ matrix.app }}/dist/; then
+            echo "A key reached the bundle." && exit 1
+          fi
+          echo "No key found by this check in ${{ matrix.app }}/dist."
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        with:
+          node-version: "20"
+      - name: pip-audit
+        working-directory: backend
+        run: |
+          python -m pip install pip-audit
+          python -m pip_audit -r requirements.txt -r requirements-dev.txt --strict
+      - name: npm audit (dashboard)
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: npm audit (NovaCart)
+        working-directory: frontend-business
+        run: npm audit --audit-level=high
