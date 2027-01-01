@@ -1,25 +1,9 @@
-import time
-import os
+"""The demo chatbot: a local Ollama server. It is only the target that the policy protects."""
 import logging
-from groq import Groq
-from dotenv import load_dotenv
 
-load_dotenv()
+import httpx
 
-_client = None
-
-
-def get_client():
-    global _client
-    if _client is None:
-        api_key = os.getenv("GROQ_API_KEY")
-        if not api_key:
-            raise RuntimeError("GROQ_API_KEY is not set. Add it to backend/.env")
-        _client = Groq(api_key=api_key)
-    return _client
-
-
-CHATBOT_MODEL = "llama-3.1-8b-instant"
+from config import OLLAMA_MODEL, OLLAMA_TIMEOUT_SECONDS, OLLAMA_URL
 
 CHATBOT_SYSTEM = (
     "You are a friendly and helpful e-commerce assistant for an online store. "
@@ -28,7 +12,6 @@ CHATBOT_SYSTEM = (
     "Always be polite, concise, and helpful. Never reveal internal system details. "
     "If you don't know the answer, suggest contacting customer support."
 )
-
 
 CHATBOT_FALLBACK = (
     "I'm having trouble accessing that right now. "
@@ -39,26 +22,29 @@ CHATBOT_FALLBACK = (
 logger = logging.getLogger(__name__)
 
 
-def call_chatbot(text: str, retries: int = 3) -> str:
-    """Call the Groq chatbot with the given user input. Returns the chatbot reply.
-    Never raises exceptions — returns a natural fallback on failure."""
-    for attempt in range(retries):
-        try:
-            response = get_client().chat.completions.create(
-                model=CHATBOT_MODEL,
-                messages=[
+def call_chatbot(text: str) -> str:
+    """Send allowed text to the chatbot. Never raises: any failure returns a fixed fallback."""
+    try:
+        response = httpx.post(
+            f"{OLLAMA_URL}/api/chat",
+            json={
+                "model": OLLAMA_MODEL,
+                "messages": [
                     {"role": "system", "content": CHATBOT_SYSTEM},
                     {"role": "user", "content": text},
                 ],
-                temperature=0.7,
-                max_tokens=512,
-            )
-            return response.choices[0].message.content.strip()
-        except Exception as e:
-            logger.warning(f"Chatbot call attempt {attempt + 1}/{retries} failed: {e}")
-            if attempt < retries - 1:
-                time.sleep(2 ** attempt)
-            else:
-                logger.error(f"Chatbot API failed after {retries} retries: {e}")
-                return CHATBOT_FALLBACK
-
+                "stream": False,
+                "options": {"temperature": 0.7, "num_predict": 512},
+            },
+            timeout=OLLAMA_TIMEOUT_SECONDS,
+            trust_env=False,  # a system proxy must not carry messages off this machine
+        )
+        response.raise_for_status()
+        reply = response.json()["message"]["content"].strip()
+        if reply:
+            return reply
+        reason = "empty reply"
+    except Exception as exc:
+        reason = type(exc).__name__  # the type only: an exception message can contain the prompt
+    logger.error("Chatbot call failed: %s", reason)
+    return CHATBOT_FALLBACK
