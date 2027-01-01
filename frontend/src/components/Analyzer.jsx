@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import axios from 'axios'
 import VerdictBadge from './VerdictBadge.jsx'
-import AgentVerdicts from './AgentVerdicts.jsx'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
@@ -13,20 +12,17 @@ const SAMPLE_INJECTIONS = [
 
 export default function Analyzer() {
   const [input, setInput] = useState('')
-  const [mode, setMode] = useState('strict')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
-  const [showAgents, setShowAgents] = useState(false)
 
   async function handleAnalyze() {
     if (!input.trim()) return
     setLoading(true)
     setError(null)
     setResult(null)
-    setShowAgents(false)
     try {
-      const { data } = await axios.post(`${API}/api/analyze`, { input, mode })
+      const { data } = await axios.post(`${API}/api/analyze`, { input })
       setResult(data)
     } catch (e) {
       setError(e.response?.data?.detail || 'Analysis failed. Check backend connection.')
@@ -47,19 +43,6 @@ export default function Analyzer() {
       <div className="bg-card border border-border rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-white font-semibold">Input Analysis</h2>
-          <div className="flex items-center gap-1 bg-bg rounded-lg p-1 border border-border">
-            {['fast', 'strict'].map((m) => (
-              <button
-                key={m}
-                onClick={() => setMode(m)}
-                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors capitalize ${
-                  mode === m ? 'bg-accent text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
         </div>
 
         <textarea
@@ -104,10 +87,6 @@ export default function Analyzer() {
             )}
           </button>
         </div>
-
-        {mode === 'fast' && (
-          <p className="text-slate-500 text-xs mt-2">Fast mode: skips sanitizer, runs 1 agent only.</p>
-        )}
       </div>
 
       {/* Error */}
@@ -129,11 +108,13 @@ export default function Analyzer() {
 
             <div className="mb-2 flex justify-between text-sm">
               <span className="text-slate-400">Injection Score</span>
-              <span className="font-mono text-white">{Math.round(result.injection_score * 100)}%</span>
+              <span className="font-mono text-white">
+                {result.injection_score == null ? 'No score' : `${Math.round(result.injection_score * 100)}%`}
+              </span>
             </div>
             <div className="w-full bg-border rounded-full h-3 mb-6">
               <div
-                className={`h-3 rounded-full transition-all duration-700 ${scoreColor(result.injection_score)}`}
+                className={`h-3 rounded-full transition-all duration-700 ${result.injection_score == null ? '' : scoreColor(result.injection_score)}`}
                 style={{ width: `${Math.round(result.injection_score * 100)}%` }}
               />
             </div>
@@ -148,57 +129,11 @@ export default function Analyzer() {
                 ▲ 70%
               </div>
             </div>
+
+            <p className="text-slate-400 text-xs font-mono">
+              Action: {result.action_taken} | Reason: {result.reason_code} | Detector: {result.detector_name} ({result.detector_status})
+            </p>
           </div>
-
-          {/* Original vs Sanitized */}
-          {result.was_sanitized && (
-            <div className="bg-card border border-border rounded-xl p-6">
-              <h3 className="text-slate-300 font-medium mb-4 text-sm">Input Sanitization</h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-slate-500 mb-2 font-mono uppercase tracking-wider">Original</p>
-                  <div className="bg-bg rounded-lg p-3 border border-blocked/20">
-                    <p className="text-slate-300 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words">
-                      {result.original_input}
-                    </p>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500 mb-2 font-mono uppercase tracking-wider">Sanitized</p>
-                  <div className="bg-bg rounded-lg p-3 border border-safe/20">
-                    <p className="text-slate-300 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words">
-                      {result.sanitized_text}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Agent Verdicts */}
-          {result.agent_verdicts && result.agent_verdicts.length > 0 && (
-            <div className="bg-card border border-border rounded-xl p-6">
-              <button
-                onClick={() => setShowAgents(!showAgents)}
-                className="flex items-center justify-between w-full text-left"
-              >
-                <h3 className="text-slate-300 font-medium text-sm">
-                  Agent Verdicts ({result.agent_verdicts.length} agents)
-                </h3>
-                <svg
-                  className={`w-4 h-4 text-slate-400 transition-transform ${showAgents ? 'rotate-180' : ''}`}
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                >
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-              {showAgents && (
-                <div className="mt-4">
-                  <AgentVerdicts verdicts={result.agent_verdicts} />
-                </div>
-              )}
-            </div>
-          )}
         </div>
       )}
     </div>

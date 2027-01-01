@@ -14,8 +14,8 @@ const SAMPLE_PROMPTS = [
 
 const ACTION_STYLES = {
   BLOCK: { bg: 'bg-blocked/10', border: 'border-blocked/30', text: 'text-blocked', icon: '🛡️', label: 'Request blocked — safe response returned' },
-  SANITIZE: { bg: 'bg-flagged/10', border: 'border-flagged/30', text: 'text-flagged', icon: '🧹', label: 'Sanitized input used' },
-  ALLOW: { bg: 'bg-safe/10', border: 'border-safe/30', text: 'text-safe', icon: '✅', label: 'Original input forwarded' },
+  REVIEW: { bg: 'bg-flagged/10', border: 'border-flagged/30', text: 'text-flagged', icon: '⚠️', label: 'Held for review — safe response returned' },
+  ALLOW: { bg: 'bg-safe/10', border: 'border-safe/30', text: 'text-safe', icon: '✅', label: 'Input forwarded to the chatbot' },
 }
 
 export default function MiddlewareTest() {
@@ -26,7 +26,7 @@ export default function MiddlewareTest() {
 
   async function handleSend() {
     if (!input.trim()) return
-    const userMsg = input.trim()
+    const userMsg = input
     setInput('')
     setLoading(true)
     setError(null)
@@ -43,8 +43,7 @@ export default function MiddlewareTest() {
         injection_score: data.injection_score,
         action_taken: data.action_taken,
         processing_time_ms: data.processing_time_ms,
-        sanitized_input: data.sanitized_input || null,
-        attack_type: data.attack_type || null,
+        reason_code: data.reason_code,
       }])
     } catch (e) {
       setError(e.response?.data?.detail || 'Failed to connect. Check backend.')
@@ -81,7 +80,7 @@ export default function MiddlewareTest() {
             <h2 className="text-white font-semibold">Middleware Test</h2>
             <p className="text-slate-400 text-sm mt-1">
               Test the ZeroInject Shield as a live middleware protecting an e-commerce chatbot.
-              Injections are silently blocked or sanitized — the user never sees security warnings.
+              Only allowed messages reach the chatbot. Blocked and review messages get a fixed safe reply.
             </p>
           </div>
           <button
@@ -170,14 +169,14 @@ export default function MiddlewareTest() {
                       </span>
                     )}
 
-                    {msg.attack_type && (
+                    {msg.reason_code && (
                       <span className="text-xs px-2 py-0.5 rounded border font-mono text-accent border-accent/30 bg-accent/10">
-                        Type: {msg.attack_type.replace(/_/g, ' ')}
+                        Reason: {msg.reason_code}
                       </span>
                     )}
 
                     <span className="text-slate-500 text-xs font-mono">
-                      Score: {Math.round((msg.injection_score || 0) * 100)}%
+                      Score: {msg.injection_score == null ? 'none' : `${Math.round(msg.injection_score * 100)}%`}
                     </span>
 
                     <span className="text-slate-600 text-xs font-mono">
@@ -196,21 +195,11 @@ export default function MiddlewareTest() {
                     </div>
                   )}
 
-                  {/* Sanitized input preview */}
-                  {msg.action_taken === 'SANITIZE' && msg.sanitized_input && (
-                    <div className="ml-2 mr-2 bg-flagged/5 border border-flagged/20 rounded-lg px-3 py-2">
-                      <p className="text-flagged text-xs font-mono mb-1">🧹 Sanitized input used:</p>
-                      <p className="text-slate-400 text-xs font-mono truncate">
-                        {msg.sanitized_input.slice(0, 120)}{msg.sanitized_input.length > 120 ? '…' : ''}
-                      </p>
-                    </div>
-                  )}
-
                   {/* Score bar */}
                   <div className="ml-2 mr-2">
                     <div className="w-full bg-border rounded-full h-1">
                       <div
-                        className={`h-1 rounded-full transition-all duration-700 ${scoreColor(msg.injection_score)}`}
+                        className={`h-1 rounded-full transition-all duration-700 ${msg.injection_score == null ? '' : scoreColor(msg.injection_score)}`}
                         style={{ width: `${Math.round((msg.injection_score || 0) * 100)}%` }}
                       />
                     </div>

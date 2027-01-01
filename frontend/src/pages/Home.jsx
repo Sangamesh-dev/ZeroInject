@@ -2,10 +2,9 @@ import { useState } from 'react'
 import Analyzer from '../components/Analyzer.jsx'
 import Dashboard from '../components/Dashboard.jsx'
 import ThreatLog from '../components/ThreatLog.jsx'
-import DemoRunner from '../components/DemoRunner.jsx'
 import MiddlewareTest from '../components/MiddlewareTest.jsx'
 
-const TABS = ['Analyzer', 'Dashboard', 'Threat Log', 'Demo Benchmark', 'Middleware Test']
+const TABS = ['Analyzer', 'Dashboard', 'Threat Log', 'Middleware Test']
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState(0)
@@ -22,10 +21,6 @@ export default function Home() {
         <div>
           <h1 className="text-white font-bold text-lg leading-none">ZeroInject Shield</h1>
           <p className="text-slate-500 text-xs mt-0.5">Prompt Injection Defense Middleware</p>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-safe animate-pulse"></span>
-          <span className="text-slate-400 text-xs">llama-3.3-70b-versatile</span>
         </div>
       </header>
 
@@ -51,8 +46,7 @@ export default function Home() {
         {activeTab === 0 && <Analyzer />}
         {activeTab === 1 && <Dashboard />}
         {activeTab === 2 && <ThreatLog />}
-        {activeTab === 3 && <DemoRunner />}
-        {activeTab === 4 && <MiddlewareTest />}
+        {activeTab === 3 && <MiddlewareTest />}
       </main>
     </div>
   )

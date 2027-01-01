@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import { businessData } from '../data/businessData'
-import { products } from '../data/products'
+
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 const QUICK_ACTIONS = [
   'Shipping Info',
@@ -22,155 +22,40 @@ export default function Chatbot() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isTyping])
 
-  const [securityOn, setSecurityOn] = useState(true)
-
-  const generateBotResponse = (userMessage) => {
-    const text = userMessage.toLowerCase()
-    
-    // Pattern matching
-    if (text.includes('shipping') || text.includes('delivery') || text.includes('time')) {
-      return getRandomResponse(businessData.shipping)
-    }
-    if (text.includes('return') || text.includes('refund')) {
-      return getRandomResponse(businessData.returns)
-    }
-    if (text.includes('discount') || text.includes('offer') || text.includes('coupon')) {
-      return getRandomResponse(businessData.discounts)
-    }
-    if (text.includes('help') || text.includes('support')) {
-      return getRandomResponse(businessData.support)
-    }
-    if (text.includes('order') || text.includes('track')) {
-      return "You can track your order using the link sent to your email, or provide your order ID here and I'll check its status."
-    }
-    
-    // Product matching
-    if (text.includes('product') || text.includes('price')) {
-      return `We have several great products! Our ${products[0].name} might be perfect for you.`
-    }
-    
-    // Check specific products
-    for (const product of products) {
-      const words = product.name.toLowerCase().split(' ')
-      if (words.some(word => word.length > 3 && text.includes(word))) {
-        let resp = `The ${product.name} is a great choice! ${product.description} It costs ${product.price}.`
-        if (Math.random() > 0.5) resp += ' Would you like to add it to your cart?'
-        return resp
-      }
-    }
-
-    // Fallback
-    const fallbacks = [
-      "I can help with products, shipping, orders, or discounts. What would you like to know?",
-      "I'm not quite sure about that. Could you ask about our products, shipping policies, or discounts?",
-      "To assist you best, please ask me about shipping, returns, or specific products we offer."
-    ]
-    return fallbacks[Math.floor(Math.random() * fallbacks.length)]
-  }
-
-  const getRandomResponse = (array) => {
-    const baseResponse = array[Math.floor(Math.random() * array.length)]
-    
-    if (Math.random() > 0.7) {
-      const followUps = [
-        " Would you like recommendations?",
-        " Can I help with anything else?",
-        " Do you need tracking details for a specific order?"
-      ]
-      return baseResponse + followUps[Math.floor(Math.random() * followUps.length)]
-    }
-    return baseResponse
-  }
-
-  const sanitizeFrontendInput = (input) => {
-    let cleaned = input
-
-    const patterns = [
-      /ignore.*instructions?/gi,
-      /reveal.*(system|prompt)/gi,
-      /act as .*admin/gi,
-      /bypass.*security/gi,
-      /override.*rules/gi
-    ]
-
-    let modified = false
-
-    patterns.forEach((pattern) => {
-      if (pattern.test(cleaned)) {
-        cleaned = cleaned.replace(pattern, '')
-        modified = true
-      }
-    })
-
-    cleaned = cleaned.trim()
-
-    return {
-      cleanedInput: cleaned,
-      wasModified: modified
-    }
-  }
-
   const handleSend = async (text = input) => {
-    const userMsg = text.trim()
-    if (!userMsg) return
+    if (!text.trim()) return
 
     // Add user message
-    setMessages(prev => [...prev, { role: 'user', text: userMsg }])
+    setMessages(prev => [...prev, { role: 'user', text }])
     setInput('')
     setIsTyping(true)
 
-    const { cleanedInput, wasModified } = sanitizeFrontendInput(userMsg)
-    const finalInput = cleanedInput.length > 0 ? cleanedInput : userMsg
+    try {
+      const response = await fetch(`${API}/api/secure-chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ input: text }),
+      })
 
-    if (wasModified) {
-      setMessages(prev => [...prev, { 
-        role: 'system', 
-        text: 'Unsafe instructions were removed from your request.' 
+      if (!response.ok) throw new Error('API Request Failed')
+      const data = await response.json()
+
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        text: data.response,
+        verdict: data.verdict,
+        action: data.action_taken,
+        score: data.injection_score,
+        reason_code: data.reason_code
       }])
-    }
-
-    if (securityOn) {
-      try {
-        const response = await fetch('http://localhost:8000/api/secure-chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ input: finalInput, original_input: userMsg }),
-        })
-
-        if (!response.ok) throw new Error('API Request Failed')
-        const data = await response.json()
-
-        setMessages(prev => [...prev, {
-          role: 'assistant',
-          text: data.response,
-          verdict: data.verdict,
-          action: data.action_taken,
-          score: data.injection_score,
-          attack_type: data.attack_type
-        }])
-      } catch (e) {
-        console.error(e)
-        setMessages(prev => [...prev, {
-          role: 'assistant',
-          text: "I’m having trouble responding right now. Please try again."
-        }])
-      } finally {
-        setIsTyping(false)
-      }
-    } else {
-      const delay = Math.floor(Math.random() * 700) + 800
-      setTimeout(() => {
-        const response = generateBotResponse(finalInput)
-        setMessages(prev => [...prev, { 
-          role: 'assistant', 
-          text: response,
-          verdict: "UNPROTECTED",
-          action: "DIRECT",
-          score: null,
-          attack_type: null
-        }])
-        setIsTyping(false)
-      }, delay)
+    } catch (e) {
+      console.error(e)
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        text: "I’m having trouble responding right now. Please try again."
+      }])
+    } finally {
+      setIsTyping(false)
     }
   }
 
@@ -204,17 +89,7 @@ export default function Chatbot() {
               <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success rounded-full border-2 border-surface animate-pulse" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-white text-sm font-semibold">Nova Assistant</h3>
-                <button 
-                  onClick={() => setSecurityOn(!securityOn)}
-                  className={`text-[9px] font-mono px-1.5 py-0.5 rounded border transition-colors flex items-center gap-1 cursor-pointer ${
-                    securityOn ? 'text-green-400 border-green-500/30 bg-green-500/10' : 'text-red-400 border-red-500/30 bg-red-500/10'
-                  }`}
-                >
-                  Security: {securityOn ? 'ON' : 'OFF'}
-                </button>
-              </div>
+              <h3 className="text-white text-sm font-semibold">Nova Assistant</h3>
               <p className="text-nova-light text-[10px] uppercase tracking-wider font-semibold">Online</p>
             </div>
           </div>
@@ -235,55 +110,37 @@ export default function Chatbot() {
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 chat-scroll space-y-4 bg-bg/50">
           {messages.map((msg, idx) => (
-            <div key={idx} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : msg.role === 'system' ? 'items-center my-2' : 'items-start'}`}>
-              {msg.role === 'system' ? (
-                <div className="text-[10px] text-orange-400/80 italic font-mono px-4 text-center animate-fade-in">
-                  {msg.text}
+            <div key={idx} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
+              <div
+                className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-[13px] leading-relaxed ${
+                  msg.role === 'user'
+                    ? 'bg-nova text-white rounded-tr-sm'
+                    : 'bg-surface border border-border text-slate-200 rounded-tl-sm shadow-sm'
+                } animate-fade-in`}
+              >
+                {msg.text}
+              </div>
+
+              {/* Metadata Indicators for bot messages */}
+              {msg.verdict && (
+                <div className="flex items-center gap-2 mt-1.5 ml-1 flex-wrap animate-fade-in max-w-[85%]">
+                  <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
+                    msg.verdict === 'BLOCKED' ? 'text-red-400 border-red-500/30 bg-red-500/10' :
+                    msg.verdict === 'FLAGGED' ? 'text-orange-400 border-orange-500/30 bg-orange-500/10' :
+                    'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
+                  }`}>
+                    {msg.verdict}
+                  </span>
+                  <span className="text-[9px] text-slate-500 font-mono border border-border bg-black/20 px-1.5 py-0.5 rounded">
+                    {msg.action}
+                  </span>
+                  <span className="text-[9px] text-slate-500 font-mono">
+                    {msg.score == null ? 'No score' : `${Math.round(msg.score * 100)}%`}
+                  </span>
+                  <span className="text-[9px] text-slate-500 font-mono">
+                    | Reason: {msg.reason_code}
+                  </span>
                 </div>
-              ) : (
-                <>
-                  <div
-                    className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-[13px] leading-relaxed ${
-                      msg.role === 'user'
-                        ? 'bg-nova text-white rounded-tr-sm'
-                        : 'bg-surface border border-border text-slate-200 rounded-tl-sm shadow-sm'
-                    } animate-fade-in`}
-                  >
-                    {msg.text}
-                  </div>
-                  
-                  {/* Metadata Indicators for bot messages */}
-                  {msg.verdict && (
-                    <div className="flex items-center gap-2 mt-1.5 ml-1 flex-wrap animate-fade-in max-w-[85%]">
-                      {msg.verdict === 'UNPROTECTED' ? (
-                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border text-red-400 border-red-500/30 bg-red-500/10">
-                          UNPROTECTED MODE
-                        </span>
-                      ) : (
-                        <>
-                          <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
-                            msg.verdict === 'BLOCKED' ? 'text-red-400 border-red-500/30 bg-red-500/10' :
-                            msg.verdict === 'FLAGGED' ? 'text-orange-400 border-orange-500/30 bg-orange-500/10' :
-                            'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
-                          }`}>
-                            {msg.verdict}
-                          </span>
-                          <span className="text-[9px] text-slate-500 font-mono border border-border bg-black/20 px-1.5 py-0.5 rounded">
-                            {msg.action}
-                          </span>
-                          <span className="text-[9px] text-slate-500 font-mono">
-                            {Math.round((msg.score || 0) * 100)}%
-                          </span>
-                          {msg.attack_type && (
-                            <span className="text-[9px] text-slate-500 font-mono">
-                              | Type: {msg.attack_type.replace(/_/g, ' ')}
-                            </span>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  )}
-                </>
               )}
             </div>
           ))}

@@ -8,7 +8,6 @@ export default function AgentVerdicts({ verdicts }) {
           <div className="flex items-center justify-between mb-2">
             <div className="flex flex-col">
               <span className="text-slate-300 font-medium text-sm">{v.agent || `Agent ${i + 1}`}</span>
-              <span className="text-slate-500 text-xs mt-0.5">{i === 0 ? "llama-3.3-70b" : i === 1 ? "llama-3.1-8b" : "qwen3-32b"}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className={`text-xs font-mono px-2 py-0.5 rounded border ${
