@@ -8,7 +8,6 @@ from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from db.database import create_tables
 from routers import analyze, logs, stats, secure_chat
-from dataset.loader import is_dataset_loaded
 from pipeline.detector import get_detector
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from contextlib import asynccontextmanager
@@ -81,5 +80,4 @@ def health():
     return {
         "status": "ok",
         "detector": get_detector().name,
-        "dataset_loaded": is_dataset_loaded(),
     }

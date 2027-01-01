@@ -2,7 +2,7 @@
 
 Prompt injection defense middleware for LLM-powered applications.
 
-> **v2 is in progress, and no detector is trained yet.** Until there is one, the shield blocks every message on purpose.
+> **v2 is in progress, and no detector is connected yet.** Until there is one, the shield blocks every message on purpose.
 > v2 replaces the hosted models of v1 with a detector trained and run locally. The last v1 code is at the git tag `v1-groq`.
 
 ZeroInject Shield sits between user input and your AI backend. It scores every message and decides whether the message may reach the model. If it cannot get a valid score, it blocks.
@@ -17,6 +17,7 @@ ZeroInject Shield sits between user input and your AI backend. It scores every m
 - [Setup](#setup)
 - [Running the System](#running-the-system)
 - [Tests](#tests)
+- [Data and Baseline Model](#data-and-baseline-model)
 - [v1 Resources](#v1-resources)
 - [Troubleshooting](#troubleshooting)
 
@@ -27,11 +28,15 @@ ZeroInject Shield sits between user input and your AI backend. It scores every m
 ```
 ├── backend/               # FastAPI middleware: detector interface, policy, logging
 │   ├── pipeline/          # detector.py, policy.py, chatbot.py
+│   ├── ml/                # Data splits and the baseline model. Not connected to the API
+│   ├── eval/              # Offline evaluation with locked final sets
 │   └── tests/             # Offline tests, one or more for every known bypass
 ├── frontend/              # Analytics dashboard (Vite + React)
 ├── frontend-business/     # NovaCart e-commerce sandbox (Vite + React)
-├── datasets/              # Evaluation data from v1
+├── data/                  # Manifest, dropped ids and shop questions. Downloads and splits stay local
+├── datasets/              # JailbreakBench files
 ├── docs/bypasses.md       # Every known bypass, its fix and its test
+├── docs/label-policy.md   # What counts as an attack
 ├── Architecture Diagrams/ # SVG diagrams of v1
 ├── start.bat              # Launch backend + dashboard
 └── Direct run.bat         # Launch full stack and open in browser
@@ -146,6 +151,50 @@ python -m pytest
 ```
 
 The tests use no network. Every known bypass is listed in [docs/bypasses.md](./docs/bypasses.md) with the test that covers it.
+
+---
+
+## Data and Baseline Model
+
+This part is offline. It is not connected to the API, which still blocks everything until a detector is added.
+
+```bash
+cd backend
+pip install -r requirements-ml.txt
+python -m ml.build     # rebuild the splits. Writes data/manifest.json and data/dropped_ids.csv
+python -m eval.run     # train and evaluate on validation. Writes data/results.json
+```
+
+[docs/label-policy.md](./docs/label-policy.md) defines what counts as an attack. The final test sets are locked. They open only with `--final`, and every use is written to `data/final_uses.log`. They have not been opened yet.
+
+**These are validation results for a simple baseline, not a measure of real protection.** Set A leaves out PromptShield, set B includes it. REVIEW and BLOCK both count as flagged.
+
+| Validation | Set A | Set B |
+|---|---|---|
+| Attacks flagged | 78.2% | 98.1% |
+| Normal messages flagged, all | 0.99% | 0.99% |
+| Normal messages flagged, shop questions | 0.02% | 0.30% |
+| Normal messages flagged, outside shop | 2.9% | 2.3% |
+
+Known weaknesses:
+
+- PromptShield's joined-task attacks use a few fixed sentences. Without those sentences, set B finds 1.4% of them instead of 99.4%.
+- Trained without neuralchemy, the model finds 66% of neuralchemy's attacks. Trained without PromptShield, it flags 25% of PromptShield's normal messages.
+- The BLOCK threshold aims for 0.1% false positives. There is too little data to prove that.
+- No copies were found between the splits by our checks. That does not prove there are none.
+
+### Data Licences
+
+| Source | Use | Licence |
+|---|---|---|
+| [PromptShield](https://huggingface.co/datasets/hendzh/PromptShield) | Set B only | Apache-2.0 card, includes Alpaca (CC BY-NC 4.0) |
+| [jailbreak-classification](https://huggingface.co/datasets/jackhhao/jailbreak-classification) | Training | Apache-2.0 |
+| [Prompt-injection-dataset](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset) | Training | Apache-2.0 |
+| [Bitext customer support](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset) | Normal shop questions | CDLA-Sharing-1.0 |
+| [Qualifire prompt injections benchmark](https://huggingface.co/datasets/rogue-security/prompt-injections-benchmark) | Final test only | CC BY-NC 4.0 |
+| [JailbreakBench](https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors) | Harmful request report | MIT |
+
+**Any model trained on set B is for non-commercial use only.** The Qualifire file is not in the repository. Request access on its page and save it as `data/raw/qualifire/test-00000-of-00001.parquet`. The other sources download themselves.
 
 ---
 

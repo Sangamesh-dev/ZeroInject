@@ -48,6 +48,16 @@ def test_strictest_action_wins_and_company_cannot_weaken_core(core, company, exp
     assert result.reason_code == ("CORE" if core == expected else "COMPANY")
 
 
+def test_evaluation_can_pass_its_own_thresholds():
+    from pipeline.detector import DetectorResult
+    from pipeline.policy import decide
+
+    result = DetectorResult(status="ok", score=0.5, name="fake")
+    assert decide(result).action == "REVIEW"
+    assert decide(result, review=0.6, block=0.9).action == "ALLOW"
+    assert decide(result, review=0.2, block=0.5).action == "BLOCK"
+
+
 def test_unknown_action_is_an_error_not_an_allow():
     from pipeline.policy import Decision, strictest
 

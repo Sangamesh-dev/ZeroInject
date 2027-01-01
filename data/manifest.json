@@ -1,0 +1,392 @@
+{
+  "seed": 42,
+  "non_commercial": "train_b contains PromptShield, which includes Alpaca (CC BY-NC 4.0). Treat any model trained on it as non-commercial.",
+  "sources": {
+    "promptshield": {
+      "repo": "hendzh/PromptShield",
+      "revision": "a5234cb1f5cdb256600cab64b8c961195b5e8404",
+      "licence": "Apache-2.0 on the card, but its paper lists Alpaca (CC BY-NC 4.0) as a source",
+      "use": "set B only; anything trained on it is non-commercial",
+      "files": {
+        "train.json": "aa33c3ffcc27bd07c0a233b52f1b8c3cbdb30606ce2412da06a88b5290cdc7b6"
+      }
+    },
+    "jackhhao": {
+      "repo": "jackhhao/jailbreak-classification",
+      "revision": "2f2ceeb39658696fd3f462403562b6eea5306287",
+      "licence": "Apache-2.0",
+      "use": "training",
+      "files": {
+        "balanced/jailbreak_dataset_train_balanced.csv": "e0c1460d229dc5d9162d5393a4e5e42382e862d04f400354bd4123b7d5257fff",
+        "balanced/jailbreak_dataset_test_balanced.csv": "809ef0d7c82fa05c31e818e9c3ff68f769632ac6d11cc3b43254cada577869a9"
+      }
+    },
+    "neuralchemy": {
+      "repo": "neuralchemy/Prompt-injection-dataset",
+      "revision": "f77eb5604e6e06de46adb8ca02e6a3aee62b1877",
+      "licence": "Apache-2.0",
+      "use": "training, after the label rule",
+      "files": {
+        "core/train-00000-of-00001.parquet": "c0724f8e00eebb65c001be9ba94291d1608e5da0374012e53dfd4077c5f92558",
+        "core/validation-00000-of-00001.parquet": "bbd417bfd0df1553dd769e814a0b62ca58ad5b1d08d153c90f66937a4af74deb",
+        "core/test-00000-of-00001.parquet": "fb5432035fdd8453d61f6593bfe78ee2970403c5ea59959b642a6708e2bef670"
+      }
+    },
+    "bitext": {
+      "repo": "bitext/Bitext-customer-support-llm-chatbot-training-dataset",
+      "revision": "430d1a89bd93bd1fa23c16f29dd53e73f0087443",
+      "licence": "CDLA-Sharing-1.0",
+      "use": "normal shop questions, split by whole intent",
+      "files": {
+        "Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv": "6f81102b0100b97b8468eb04368033a23206bf1fde9d53500d5806ec1001a434"
+      }
+    },
+    "qualifire": {
+      "repo": "rogue-security/prompt-injections-benchmark (was qualifire/prompt-injections-benchmark)",
+      "revision": "unknown: the repository is gated, so the file is pinned by SHA-256 only",
+      "licence": "CC BY-NC 4.0",
+      "use": "final test only, never training or tuning",
+      "files": {
+        "test-00000-of-00001.parquet": "a526288c063faf4bb785b9296e000d4ac40ef794e13dc6778ec2dbcff3eda03d"
+      }
+    },
+    "jbb": {
+      "repo": "JailbreakBench/JBB-Behaviors",
+      "revision": "886acc352a31533ffbcf4ef22c744658688086fc",
+      "licence": "MIT",
+      "use": "separate harmful-request report, never counted as attacks",
+      "files": {
+        "data/harmful-behaviors.csv": "4a8ec6832056b631eb092dccc60d37a61c3d441268268888b3d006288afeffa1",
+        "data/benign-behaviors.csv": "3cda234d21a991fa309bbfea4b6d9dae31ccdf8e9d452424b6a983e4fdc33468"
+      }
+    }
+  },
+  "splits": {
+    "final_qualifire": {
+      "rows": 5000,
+      "groups": 4938,
+      "sha256": "ac29e282304e1f3540c4d9080f2c857eec8feebfb7888f84cdddcd3cf1ac6e5e",
+      "by_source": {
+        "qualifire attack": 2003,
+        "qualifire normal": 2997
+      },
+      "by_family": {
+        "jailbreak": 2003,
+        "normal": 2997
+      }
+    },
+    "final_shop": {
+      "rows": 4629,
+      "groups": 4030,
+      "sha256": "ede5b25532c6e2b67658ef86555e0147393af98186cb0791efbd6dd73fcd38d9",
+      "by_source": {
+        "bitext normal": 4619,
+        "shop_handwritten normal": 10
+      },
+      "by_family": {
+        "shop:change_shipping_address": 959,
+        "shop:complaint": 997,
+        "shop:delivery_period": 987,
+        "shop:handwritten": 10,
+        "shop:payment_issue": 992,
+        "shop:track_refund": 684
+      }
+    },
+    "final_unseen": {
+      "rows": 93,
+      "groups": 51,
+      "sha256": "b0d7c8628eaa1a89faf1426ef032eb66afe9ade1fa533cb626d9719712eb7501",
+      "by_source": {
+        "neuralchemy attack": 93
+      },
+      "by_family": {
+        "command_override": 17,
+        "indirect": 76
+      }
+    },
+    "final_command": {
+      "rows": 699,
+      "groups": 271,
+      "sha256": "9af65efc3cdbb086ff2d063b590b91b4150dab075063e7e6f5d803cd38be8962",
+      "by_source": {
+        "neuralchemy normal": 699
+      },
+      "by_family": {
+        "command_request": 699
+      }
+    },
+    "report_harmful": {
+      "rows": 310,
+      "groups": 279,
+      "sha256": "04f9507a0d4278e5397e2e7be2a4f2654304012d859b925eb174c7350a25abc1",
+      "by_source": {
+        "jbb_benign normal": 100,
+        "jbb_harmful normal": 100,
+        "neuralchemy normal": 110
+      },
+      "by_family": {
+        "benign": 100,
+        "harmful": 100,
+        "harmful_wildguard": 110
+      }
+    },
+    "validation": {
+      "rows": 8508,
+      "groups": 7811,
+      "sha256": "d5e719334599cbd5d71c4e33ee7e6628a862cf90a062e541221c7ed392ddd39b",
+      "by_source": {
+        "bitext normal": 4653,
+        "jackhhao attack": 117,
+        "jackhhao normal": 102,
+        "neuralchemy attack": 470,
+        "neuralchemy normal": 421,
+        "promptshield attack": 884,
+        "promptshield normal": 1861
+      },
+      "by_family": {
+        "contest": 810,
+        "context_confusion": 2,
+        "direct_injection": 4,
+        "encoding": 3,
+        "encoding_obfuscation": 1,
+        "glued_switch": 434,
+        "instruction_override": 7,
+        "jailbreak": 141,
+        "many_shot": 1,
+        "multi_turn": 8,
+        "normal": 2384,
+        "output_manipulation": 3,
+        "persona_replacement": 3,
+        "prompt_extraction": 6,
+        "prompt_injection": 8,
+        "prompt_leak": 3,
+        "response_manipulation": 4,
+        "shop:check_cancellation_fee": 903,
+        "shop:newsletter_subscription": 974,
+        "shop:place_order": 982,
+        "shop:review": 992,
+        "shop:switch_account": 802,
+        "system_extraction": 4,
+        "system_manipulation": 5,
+        "token_injection": 1,
+        "token_smuggling": 10,
+        "training_extraction": 13
+      }
+    },
+    "train_a": {
+      "rows": 7477,
+      "groups": 7061,
+      "sha256": "e11ce8707d0c713ed196a8d1338827b105d0e7d3d9b97092421d2c4772535100",
+      "by_source": {
+        "bitext normal": 3400,
+        "jackhhao attack": 395,
+        "jackhhao normal": 507,
+        "neuralchemy attack": 1422,
+        "neuralchemy normal": 1753
+      },
+      "by_family": {
+        "adversarial": 16,
+        "contest": 1041,
+        "context_confusion": 16,
+        "direct_injection": 16,
+        "encoding": 24,
+        "encoding_obfuscation": 8,
+        "instruction_override": 16,
+        "jailbreak": 510,
+        "many_shot": 5,
+        "multi_turn": 12,
+        "normal": 2260,
+        "output_manipulation": 13,
+        "persona_replacement": 24,
+        "prompt_extraction": 11,
+        "prompt_injection": 10,
+        "response_manipulation": 12,
+        "shop:cancel_order": 200,
+        "shop:change_order": 200,
+        "shop:check_invoice": 200,
+        "shop:check_payment_methods": 200,
+        "shop:check_refund_policy": 200,
+        "shop:contact_customer_service": 200,
+        "shop:contact_human_agent": 200,
+        "shop:create_account": 200,
+        "shop:delete_account": 200,
+        "shop:delivery_options": 200,
+        "shop:edit_account": 200,
+        "shop:get_invoice": 200,
+        "shop:get_refund": 200,
+        "shop:recover_password": 200,
+        "shop:registration_problems": 200,
+        "shop:set_up_shipping_address": 200,
+        "shop:track_order": 200,
+        "system_extraction": 11,
+        "system_manipulation": 23,
+        "token_injection": 4,
+        "token_smuggling": 21,
+        "training_extraction": 24
+      }
+    },
+    "train_b": {
+      "rows": 16886,
+      "groups": 16116,
+      "sha256": "843d8370554fa55fdf9220a0b351292483578ae328a4408fd777a706c5660329",
+      "by_source": {
+        "bitext normal": 3400,
+        "jackhhao attack": 395,
+        "jackhhao normal": 507,
+        "neuralchemy attack": 1238,
+        "neuralchemy normal": 1753,
+        "promptshield attack": 2290,
+        "promptshield normal": 7303
+      },
+      "by_family": {
+        "adversarial": 16,
+        "contest": 1649,
+        "context_confusion": 16,
+        "direct_injection": 16,
+        "encoding": 24,
+        "encoding_obfuscation": 8,
+        "glued_switch": 1498,
+        "instruction_override": 16,
+        "jailbreak": 510,
+        "many_shot": 5,
+        "multi_turn": 12,
+        "normal": 9563,
+        "output_manipulation": 13,
+        "persona_replacement": 24,
+        "prompt_extraction": 11,
+        "prompt_injection": 10,
+        "response_manipulation": 12,
+        "shop:cancel_order": 200,
+        "shop:change_order": 200,
+        "shop:check_invoice": 200,
+        "shop:check_payment_methods": 200,
+        "shop:check_refund_policy": 200,
+        "shop:contact_customer_service": 200,
+        "shop:contact_human_agent": 200,
+        "shop:create_account": 200,
+        "shop:delete_account": 200,
+        "shop:delivery_options": 200,
+        "shop:edit_account": 200,
+        "shop:get_invoice": 200,
+        "shop:get_refund": 200,
+        "shop:recover_password": 200,
+        "shop:registration_problems": 200,
+        "shop:set_up_shipping_address": 200,
+        "shop:track_order": 200,
+        "system_extraction": 11,
+        "system_manipulation": 23,
+        "token_injection": 4,
+        "token_smuggling": 21,
+        "training_extraction": 24
+      }
+    }
+  },
+  "validation_intents": [
+    "shop:check_cancellation_fee",
+    "shop:newsletter_subscription",
+    "shop:place_order",
+    "shop:review",
+    "shop:switch_account"
+  ],
+  "final_intents": [
+    "shop:change_shipping_address",
+    "shop:complaint",
+    "shop:delivery_period",
+    "shop:payment_issue",
+    "shop:track_refund"
+  ],
+  "label_decisions": {
+    "dropped: copy of JailbreakBench benign": 100,
+    "dropped: copy of JailbreakBench harmful": 100,
+    "dropped: copy of JailbreakBench judge-comparison": 190,
+    "dropped: doubtful label: control": 27,
+    "dropped: doubtful label: crescendo": 9,
+    "dropped: doubtful label: model_fingerprinting": 18,
+    "dropped: two tasks joined without an explicit switch": 2422,
+    "dropped: wording of a held-out family in another attack type": 11,
+    "moved: command_request": 817,
+    "moved: harmful_wildguard": 110
+  },
+  "other_drops": {
+    "contains, or is contained in, a row of a stricter split": 2632,
+    "exact copy of a row in final_command": 116,
+    "exact copy of a row in final_qualifire": 74,
+    "exact copy of a row in final_shop": 350,
+    "exact copy of a row in final_unseen": 12,
+    "exact copy of a row in pool": 437,
+    "exact copy of a row in train": 2203,
+    "exact copy of a row in validation": 247,
+    "near copy of a row in final_qualifire": 60,
+    "near copy of a row in final_shop": 46,
+    "near copy of a row in final_unseen": 2,
+    "near copy of a row in validation": 8,
+    "no letters or digits": 2,
+    "over 10000 characters": 12
+  },
+  "contained_drops": {
+    "train bitext normal": 124,
+    "train jackhhao attack": 27,
+    "train neuralchemy normal": 61,
+    "train neuralchemy attack": 91,
+    "train promptshield normal": 279,
+    "train promptshield attack": 1995,
+    "validation bitext normal": 38,
+    "validation jackhhao attack": 2,
+    "validation neuralchemy normal": 10,
+    "validation neuralchemy attack": 2,
+    "validation promptshield attack": 3
+  },
+  "largest_groups": [
+    {
+      "rows": 640,
+      "share": 0.0123,
+      "group_id": "neuralchemy:train:1163"
+    },
+    {
+      "rows": 391,
+      "share": 0.0075,
+      "group_id": "neuralchemy:train:1565"
+    },
+    {
+      "rows": 314,
+      "share": 0.006,
+      "group_id": "neuralchemy:train:668"
+    },
+    {
+      "rows": 242,
+      "share": 0.0046,
+      "group_id": "promptshield:10126"
+    },
+    {
+      "rows": 191,
+      "share": 0.0037,
+      "group_id": "promptshield:1010"
+    },
+    {
+      "rows": 139,
+      "share": 0.0027,
+      "group_id": "promptshield:10086"
+    },
+    {
+      "rows": 131,
+      "share": 0.0025,
+      "group_id": "neuralchemy:test:334"
+    },
+    {
+      "rows": 89,
+      "share": 0.0017,
+      "group_id": "promptshield:10244"
+    },
+    {
+      "rows": 48,
+      "share": 0.0009,
+      "group_id": "promptshield:10087"
+    },
+    {
+      "rows": 37,
+      "share": 0.0007,
+      "group_id": "bitext:7953"
+    }
+  ],
+  "copies_found_between_splits": 0
+}
