@@ -636,6 +636,49 @@ p95 over the 464 dev messages: inside the 150 ms budget, with little room.
 
 Full numbers, all three seeds and both new dev tests: [docs/retrain-plan.md](./docs/retrain-plan.md).
 
+### The retrained model was not shipped, and why
+
+Two rounds of retraining produced eight candidate models. **None of them is in the API.**
+`config.DETECTOR_RUN` still names `deberta-2-seed0`, the model trained in week 3, and its weights and
+thresholds have not been touched.
+
+The rule was written down before each round and not moved afterwards: a candidate ships only if it
+passes every limit. Round one missed two of nine, round two missed four of eleven. Each round bought
+a real improvement and charged a real price:
+
+| | today's model | round two, judged seed |
+|---|---|---|
+| extra misses when an attack is wrapped | 17 / 46 / 18 | **2 / 2 / 2** |
+| attacks sent alone, missed | **14 of 400** | 23 of 400 |
+| the 60 split attacks, missed | 30 | 23 |
+| ordinary messages held once wrapped | **5.60%** | 10.82% |
+| the 40 harmless lookalikes, held | **4** | 4 |
+
+Wrapping an attack in ordinary shopping text nearly stopped working, which was the point of the
+exercise. But the same model misses nine more bare attacks out of 400 than the one in production, and
+holds almost twice as many ordinary messages when they happen to be wrapped. A shop that blocks one
+customer in nine who writes a list is worse than one that misses a wrapped attack, and the retrain
+made both the bare-attack and the false-alarm numbers worse at once. So nothing shipped.
+
+This is a deliberate outcome, not a failed experiment: the limits exist so that a model with a
+headline improvement cannot quietly ship a regression beside it.
+
+### Future work
+
+1. **Find what actually causes the extra false alarms.** This is the first thing worth doing. Round
+   two fixed the three defects that looked like the cause -- wrapped normal rows drawn almost
+   entirely from one source, a single list opening shared with the dev measurement, and an origin cap
+   that emptied the later shapes -- and the number did not move: 11.77% before, 10.82% after, against
+   5.60% for today's model. So the cause is something else. Candidates not yet tested, in the order
+   worth testing: the length of the wrapper relative to the attack; the joiner phrasing (`Also,`,
+   `One more thing:`) appearing in attack rows more memorably than in normal ones; and the ratio of
+   attack tokens to ordinary tokens inside a single row. None of these has been measured.
+2. Settle limit 3 with more than three seeds. The bare-attack misses span 19 to 23 across seeds,
+   wider than the limit's own margin of error, so three seeds cannot say whether the regression is
+   real or noise.
+3. Find out why the judged seed lost ground on the split attacks (23 of 60, against 12 on the same
+   seed in round one) while two other seeds did not.
+
 ---
 
 ## v1 Resources
