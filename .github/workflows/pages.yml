@@ -24,7 +24,8 @@ concurrency:
 jobs:
   build:
     name: Build and check the demo site
-    runs-on: ubuntu-latest
+    # Pinned for the same reason as CI's demo job: it installs a browser and its system libraries.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -55,12 +56,10 @@ jobs:
           echo "model.json is $(stat -c%s demo/site/model/tfidf/model.json) bytes"
 
       - name: The site asks for nothing off its own origin
-        # A page that scores in the browser must not quietly fetch a font, a script or a beacon.
-        run: |
-          if grep -rnE '(src|href)="https?://' demo/site/ --include=*.html --include=*.mjs --include=*.css; then
-            echo "::error::the site references an absolute URL"; exit 1
-          fi
-          echo "no off-origin references"
+        # Only what the browser loads by itself. The grep this replaced matched every absolute
+        # href and so failed the build over the About section's ordinary links to GitHub.
+        working-directory: demo
+        run: node tools/off-origin.mjs site
 
       - name: Scoring logic and the model's own privacy rule
         working-directory: demo
@@ -69,7 +68,7 @@ jobs:
       - name: The demo in a real browser
         working-directory: demo
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium || npx playwright install chromium
           npx playwright test tests/demo.spec.mjs
 
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b  # v4

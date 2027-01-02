@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "demo": "node tests/serve.mjs",
-    "test": "node --test tests/tokens.test.mjs tests/tfidf.test.mjs",
+    "test": "node --test tests/tokens.test.mjs tests/tfidf.test.mjs tests/off-origin.test.mjs",
     "browser": "playwright test",
     "parity": "node tests/parity.mjs && node tests/tfidf-parity.mjs"
   },
