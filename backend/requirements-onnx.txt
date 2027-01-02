@@ -1,0 +1,23 @@
+# Conversion toolchain for the browser feasibility test (docs/demo-plan.md).
+# Kept in its own venv so venv-dl, which trained the models, is not disturbed.
+#
+# optimum is held at 2.1.x: optimum-onnx 0.1.0, which carries the ONNX exporter,
+# requires optimum~=2.1.0, so optimum 2.2.0 cannot be installed beside it.
+onnx==1.20.0
+onnxruntime==1.31.1
+optimum==2.1.0
+optimum-onnx==0.1.0
+onnxconverter-common==1.16.0
+
+# The project's own modules are imported to reuse the detector's window logic and thresholds.
+python-dotenv==1.2.1
+numpy==2.3.4
+# torch 2.16 renamed torch.jit.script to torch.jit._script, and transformers 4.57's DeBERTa
+# modelling file decorates a function with @torch.jit.script at import time, so the model class
+# cannot even be imported under 2.16. 2.11 is the version venv-dl trains with.
+torch==2.11.0
+safetensors==0.7.0
+scipy==1.16.3
+scikit-learn==1.8.0
+# dl.deberta.local_tokenizer builds the slow DeBERTa tokenizer, which needs this.
+sentencepiece==0.2.1

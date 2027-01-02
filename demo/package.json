@@ -1,0 +1,16 @@
+{
+  "name": "zeroinject-browser-feasibility",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Feasibility test only: can the live detector score a message in a visitor's browser? See docs/demo-plan.md.",
+  "type": "module",
+  "scripts": {
+    "tokens": "node --test tests/tokens.test.mjs",
+    "browser": "node --test tests/browser.test.mjs"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "4.4.0",
+    "@playwright/test": "1.57.0",
+    "onnxruntime-web": "1.31.1"
+  }
+}
