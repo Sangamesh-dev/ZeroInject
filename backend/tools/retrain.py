@@ -40,11 +40,18 @@ def record(entry: dict) -> None:
                        encoding="utf-8")
 
 
-def training_rows(fraction: float) -> tuple[list[dict], list[dict], int]:
-    """(rows to train on, wrapped dev rows, how many new rows were added)."""
+def training_rows(fraction: float) -> tuple[list[dict], list[dict], int, list[float]]:
+    """(rows to train on, wrapped dev rows, how many new rows were added, per-row weights).
+
+    train_a_extra comes in unwrapped at week 3's weighting (dl.data.weights): the retrain lost ground
+    on plain attacks, and these are plain attacks the model has never been trained on.
+    """
     train, dev = dl_data.dev_split(load_split("train_a", DATA), 0.1, SEED)
     extra = take(wrapped_rows("train_a_wrapped"), fraction, base=len(train))
-    return train + extra, dev + wrapped_rows("train_a_wrapped_dev"), len(extra)
+    plain = load_split("train_a_extra", DATA)
+    rows = train + extra + plain
+    weights = dl_data.weights(rows, {r["id"] for r in plain})
+    return rows, dev + wrapped_rows("train_a_wrapped_dev"), len(extra), weights
 
 
 def winner(entries: list[dict]) -> dict:
@@ -71,12 +78,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.stage == "amounts":
         for fraction in AMOUNTS:
-            rows, dev, added = training_rows(fraction)
+            rows, dev, added, weights = training_rows(fraction)
             share = sum(r["label"] for r in rows) / len(rows)
             print(f"\n{fraction:.0%}: {len(rows)} rows ({added} new, {share:.1%} attacks), "
                   f"dev {len(dev)}", flush=True)
             started = time.perf_counter()
-            model, history = deberta.fit(rows, dev, settings, seed=0)
+            model, history = deberta.fit(rows, dev, settings, seed=0, weights=weights)
             name = f"retrain-{int(fraction * 100)}-seed0"
             model.save(MODELS / name)
             record({"stage": "amounts", "run": name, "fraction": fraction, "added": added,
@@ -96,9 +103,9 @@ def main(argv: list[str] | None = None) -> int:
             if seed == 0:
                 print(f"  seed 0 already trained as {chosen['run']}", flush=True)
                 continue
-            rows, dev, added = training_rows(chosen["fraction"])
+            rows, dev, added, weights = training_rows(chosen["fraction"])
             started = time.perf_counter()
-            model, history = deberta.fit(rows, dev, settings, seed=seed)
+            model, history = deberta.fit(rows, dev, settings, seed=seed, weights=weights)
             name = f"retrain-{int(chosen['fraction'] * 100)}-seed{seed}"
             model.save(MODELS / name)
             record({"stage": "seeds", "run": name, "fraction": chosen["fraction"], "added": added,

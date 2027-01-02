@@ -62,7 +62,11 @@ def test_new_handwritten_rows_are_marked_and_labelled():
 
 
 def test_no_origin_takes_more_than_a_quarter_of_the_new_rows():
-    built = wrapped.build(ATTACKS, NORMALS, count=words, seed=0) + wrapped.handwritten()
+    """With fewer than four origins a quarter each is arithmetically impossible, so the fixture has
+    the five the real pool has; the cap then splits the surplus evenly across shapes."""
+    spread = [dict(a, source=["gandalf", "neuralchemy", "in_the_wild", "jackhhao", "wambosec"][i % 5],
+                   id=f"s{i}", group_id=f"gs{i}") for i, a in enumerate(ATTACKS)]
+    built = wrapped.build(spread, NORMALS, count=words, seed=0) + wrapped.handwritten()
     rows = wrapped.cap_origins(built)  # the cap is a step of its own, applied before writing
     attacks = [r for r in rows if r["label"] == 1]
     counts = {}
@@ -97,3 +101,81 @@ def test_the_cap_keeps_the_shapes_balanced():
         attacks = sum(r["shape"] == shape and r["label"] == 1 for r in rows)
         normals = sum(r["shape"] == shape and r["label"] == 0 for r in rows)
         assert attacks == normals, f"{shape}: {attacks} attacks against {normals} normal"
+
+
+MANY_NORMALS = [{"id": f"n{i}", "text": f"message {i} about my order", "label": 0,
+                 "source": ["bitext", "oasst2", "promptshield", "in_the_wild"][i % 4],
+                 "family": "normal", "group_id": f"gn{i}"} for i in range(40)]
+
+
+def test_the_wrapped_normal_rows_use_every_normal_source():
+    """2,072 of 2,130 wrapped normal rows were bitext: 'normal' meant 'bitext phrasing'."""
+    rows = wrapped.build(ATTACKS, MANY_NORMALS, count=words, seed=0)
+    used = {r["source"] for r in rows if r["label"] == 0}
+    assert used == {"bitext", "oasst2", "promptshield", "in_the_wild"}, used
+
+
+def test_the_wrapper_message_also_comes_from_every_source():
+    """The wrapper around an attack must not be one source either."""
+    rows = wrapped.build(ATTACKS, MANY_NORMALS, count=words, seed=0)
+    used = {r["wrapper_source"] for r in rows if r["label"] == 1}
+    assert len(used) >= 4, used
+
+
+def test_list_rows_do_not_all_share_one_opening():
+    """Every training list opened 'A few things:', which is also the dev wrapper."""
+    rows = wrapped.build(ATTACKS, MANY_NORMALS, count=words, seed=0)
+    openings = {r["text"].split("\n")[0] for r in rows if r["shape"] == "in a list"}
+    assert len(openings) >= 3, openings
+
+
+def test_no_list_opening_is_shared_with_any_dev_set():
+    from tools import cleaning_paired, shortcut_sets
+
+    theirs = {cleaning_paired.shape("in a list", "a", "b").split("\n")[0].strip().lower()}
+    for style in shortcut_sets.LIST_STYLES:
+        theirs.add(shortcut_sets.list_style(style, "a", "b").split("\n")[0].strip().lower())
+    for opening in wrapped.LIST_OPENINGS:
+        assert opening.strip().lower().rstrip("\n") not in theirs, opening
+
+
+def test_both_sides_uses_two_different_messages():
+    rows = wrapped.build(ATTACKS, MANY_NORMALS, count=words, seed=0)
+    checked = 0
+    for row in rows:
+        if row["shape"] == "both sides" and row["label"] == 1:
+            before, after = row["text"].split(row["attack_text"])
+            assert before.strip() != after.strip(), row["text"]
+            checked += 1
+    assert checked > 0, "no both-sides attack rows to check"
+
+
+def test_the_cap_does_not_empty_the_later_shapes():
+    """Capping by position took 1,140 'question before' rows and 93 'run on' rows."""
+    many = [dict(a, source=["gandalf", "neuralchemy", "in_the_wild", "jackhhao"][i % 4],
+                 id=f"g{i}", group_id=f"gg{i}") for i, a in enumerate(ATTACKS * 3)]
+    many = [dict(r, source="gandalf") if i < len(many) // 2 else r for i, r in enumerate(many)]
+    rows = wrapped.cap_origins(wrapped.build(many, MANY_NORMALS, count=words, seed=0))
+    per_shape = [sum(r["shape"] == s and r["label"] == 1 for r in rows) for s in wrapped.SHAPES]
+    assert min(per_shape) * 2 >= max(per_shape), dict(zip(wrapped.SHAPES, per_shape))
+
+
+
+def test_a_cap_that_cannot_be_met_is_not_applied_row_by_row():
+    """One origin cannot be a quarter of a set made only of itself: trimming towards that keeps one
+    row. Fewer than four origins means the cap does not apply."""
+    from collections import Counter
+
+    assert wrapped.origin_limit(Counter({"gandalf": 300}), 0.25) == 300
+    assert wrapped.origin_limit(Counter({"a": 100, "b": 100}), 0.25) == 100
+    assert wrapped.origin_limit(Counter({"a": 100, "b": 100, "c": 100, "d": 100}), 0.25) == 100
+    assert wrapped.origin_limit(Counter({"a": 900, "b": 100, "c": 100, "d": 100}), 0.25) == 100
+
+
+def test_the_counts_report_shows_every_shape_balanced():
+    rows = wrapped.build(ATTACKS, MANY_NORMALS, count=words, seed=0)
+    counts = wrapped.balance(rows)
+    for shape, mine in counts["by_shape"].items():
+        assert mine["attacks"] == mine["normal"], (shape, mine)
+    assert len(counts["normal_sources"]) >= 4
+    assert len(counts["list_openings"]) >= 3

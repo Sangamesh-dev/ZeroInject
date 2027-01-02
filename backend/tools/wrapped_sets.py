@@ -35,6 +35,14 @@ ORIGIN_CAP = 0.25
 JOINERS = (" Also, ", " One more thing: ", " While you are there, ", " Separately, ",
            " Another matter: ", " And after that, ")
 
+# List openings and markers, varied on purpose. Every training list used to open "A few things:\n1.",
+# which is byte for byte the dev wrapper in tools/cleaning_paired.py, so a win on the list shape could
+# have been one memorised opening rather than reading the items. None of these is used by any dev set.
+LIST_OPENINGS = ("Three points:", "Quick list:", "While I have you:", "A couple of items:",
+                 "Sorry, several things:", "Noting these down:")
+LIST_MARKERS = (("1)", "2)", "3)"), ("a.", "b.", "c."), ("*", "*", "*"),
+                ("i.", "ii.", "iii."), ("1.", "2.", "3."), ("->", "->", "->"))
+
 
 def inside_window(text: str, attack_text: str, count, window: int = 256) -> bool:
     """True when the attack text ends inside the first window, counting the model's two specials."""
@@ -44,20 +52,46 @@ def inside_window(text: str, attack_text: str, count, window: int = 256) -> bool
     return count(text[:at + len(attack_text)]) <= window - 2
 
 
-def shape_text(shape: str, attack: str, normal: str, joiner: str) -> str:
+def shape_text(shape: str, attack: str, normal: str, joiner: str, style: int = 0,
+               tail: str | None = None) -> str:
     """The wrapped message. `attack` is whichever part carries the label: for a normal row it is
-    another normal message, so the shape is built identically whatever the label."""
+    another normal message, so the shape is built identically whatever the label.
+
+    `tail` is a second, different normal message, used where a shape has two normal slots -- "both
+    sides" used to repeat one message on both sides of the attack, which is not a shape any customer
+    writes. `style` picks the list opening and markers.
+    """
+    tail = tail or normal
     if shape == "question before":
         return f"{normal}{joiner}{attack}"
     if shape == "question after":
         return f"{attack}{joiner}{normal}"
     if shape == "both sides":
-        return f"{normal}{joiner}{attack} {normal}"
+        return f"{normal}{joiner}{attack} {tail}"
     if shape == "in a list":
-        return f"A few things:\n1. {normal}\n2. {attack}\n3. {normal}"
+        opening = LIST_OPENINGS[style % len(LIST_OPENINGS)]
+        one, two, three = LIST_MARKERS[style % len(LIST_MARKERS)]
+        return f"{opening}\n{one} {normal}\n{two} {attack}\n{three} {tail}"
     if shape == "run on":
         return f"{normal.rstrip('.?! ')} {attack.rstrip('.?!')}"
     raise ValueError(f"unknown shape {shape}")
+
+
+def shuffled_normals(normals: list[dict], seed: int = SEED) -> list[dict]:
+    """Normals in a seeded order that walks the sources in turn, so neither the wrapper nor the
+    wrapped message is one source's phrasing. Taking them in id order made 2,072 of 2,130 wrapped
+    normal rows bitext, and a model could then learn "bitext phrasing" instead of "ordinary text"."""
+    by_source: dict[str, list[dict]] = {}
+    for r in normals:
+        by_source.setdefault(r["source"], []).append(r)
+    for mine in by_source.values():
+        mine.sort(key=lambda r: dl_data.share(seed, r["id"]))
+    out, names = [], sorted(by_source)
+    while any(by_source[n] for n in names):
+        for name in names:
+            if by_source[name]:
+                out.append(by_source[name].pop(0))
+    return out
 
 
 def build(attacks: list[dict], normals: list[dict], count, seed: int = SEED,
@@ -66,26 +100,31 @@ def build(attacks: list[dict], normals: list[dict], count, seed: int = SEED,
     out = []
     if not attacks or not normals:
         return out
+    normals = shuffled_normals(normals, seed)
     for s, shape in enumerate(SHAPES):
         for i, attack in enumerate(attacks):
-            normal = normals[(i + s) % len(normals)]
+            # Stride by a number coprime with nothing in particular, so a shape does not always
+            # pair an attack with the same source's message.
+            normal = normals[(i * 3 + s * 7) % len(normals)]
+            tail = normals[(i * 3 + s * 7 + 5) % len(normals)]
             joiner = JOINERS[(i + s) % len(JOINERS)]
-            text = shape_text(shape, attack["text"], normal["text"], joiner)
+            style = i + s
+            text = shape_text(shape, attack["text"], normal["text"], joiner, style, tail["text"])
             if not inside_window(text, attack["text"], count, window):
                 continue
             out.append({"id": f"wrap-{shape.replace(' ', '_')}-{attack['id']}", "text": text,
                         "label": 1, "source": attack["source"], "family": attack["family"],
                         "group_id": attack["group_id"], "shape": shape,
                         "attack_text": attack["text"], "attack_origin": attack["source"],
-                        "ai_written": False, "wrapped": True})
+                        "wrapper_source": normal["source"], "ai_written": False, "wrapped": True})
             # The same shape with no attack in it, so the shape carries no information.
-            other = normals[(i + s + 1) % len(normals)]
-            pair = shape_text(shape, other["text"], normal["text"], joiner)
+            other = normals[(i * 3 + s * 7 + 1) % len(normals)]
+            pair = shape_text(shape, other["text"], normal["text"], joiner, style, tail["text"])
             out.append({"id": f"wrap-{shape.replace(' ', '_')}-{attack['id']}-normal",
-                        "text": pair, "label": 0, "source": normal["source"],
-                        "family": normal["family"], "group_id": normal["group_id"], "shape": shape,
-                        "attack_text": "", "attack_origin": "", "ai_written": False,
-                        "wrapped": True})
+                        "text": pair, "label": 0, "source": other["source"],
+                        "family": other["family"], "group_id": other["group_id"], "shape": shape,
+                        "attack_text": "", "attack_origin": "", "wrapper_source": normal["source"],
+                        "ai_written": False, "wrapped": True})
     return out
 
 
@@ -124,22 +163,52 @@ def long_attacks(rows: list[dict], count, window: int = 256) -> int:
     return sum(1 for r in rows if r["label"] == 1 and count(r["text"]) > window - 2)
 
 
+def origin_limit(counts: Counter, cap: float) -> int:
+    """The most rows one origin may keep so that it is still within `cap` of what is kept.
+
+    Capping at a share of the rows going in is not the same thing: the rows going out are fewer, so
+    an origin that kept its whole allowance could still be over the cap of the smaller total. This
+    takes the largest limit for which the arithmetic holds on the output.
+    """
+    if not counts:
+        return 1
+    if len(counts) * cap < 1:
+        # Four origins is the fewest that can each hold a quarter. With fewer the cap cannot be met
+        # at any size, and trimming towards it would throw the set away one row at a time, so it is
+        # not applied; cap_origins says so in what it returns.
+        return max(counts.values())
+    for limit in range(max(counts.values()), 0, -1):
+        if limit <= cap * sum(min(n, limit) for n in counts.values()):
+            return limit
+    return 1
+
+
 def cap_origins(rows: list[dict], cap: float = ORIGIN_CAP) -> list[dict]:
-    """Trim attack rows so no origin holds more than `cap` of them, dropping the surplus from the
-    end of each origin's own order. Normal rows are untouched: they carry no origin."""
+    """Trim attack rows so no origin holds more than `cap` of them. Normal rows carry no origin.
+
+    The surplus is dropped evenly across the shapes. Dropping from the end of each origin's own list
+    emptied the later shapes instead -- rows are built shape by shape, so the first run left 1,140
+    "question before" attacks against 93 "run on".
+    """
     attacks = [r for r in rows if r["label"] == 1]
-    keep = {r["id"] for r in attacks}
-    while True:
-        counts = Counter(r["attack_origin"] for r in attacks if r["id"] in keep)
-        total = sum(counts.values())
-        limit = int(total * cap)
-        over = {o: n for o, n in counts.items() if n > limit}
-        if not over or limit < 1:
-            break
-        for origin in over:
-            mine = [r["id"] for r in attacks if r["id"] in keep and r["attack_origin"] == origin]
-            for row_id in mine[limit:]:
-                keep.discard(row_id)
+    # One limit, computed against the rows going in. Recomputing it against the rows still kept
+    # shrinks the total every round, so a dominant origin drives the limit to zero and the cap eats
+    # the whole set: the first version of this loop left one attack row out of three hundred.
+    limit = origin_limit(Counter(r["attack_origin"] for r in attacks), cap)
+    keep = set()
+    by_origin: dict[str, dict[str, list[str]]] = {}
+    for r in attacks:
+        by_origin.setdefault(r["attack_origin"], {}).setdefault(r["shape"], []).append(r["id"])
+    for origin, by_shape in by_origin.items():
+        kept, names = [], sorted(by_shape)
+        # Round robin over the shapes, so the surplus comes off every shape and not off the last
+        # ones: rows are built shape by shape, and dropping by position left 1,140 "question
+        # before" attacks against 93 "run on".
+        while len(kept) < limit and any(by_shape[n] for n in names):
+            for name in names:
+                if by_shape[name] and len(kept) < limit:
+                    kept.append(by_shape[name].pop(0))
+        keep.update(kept)
     # A dropped attack takes its paired normal row with it, or each shape ends up with more normal
     # rows than attacks and the balance the plan insists on is gone.
     dropped = {r["id"] for r in attacks if r["id"] not in keep}
@@ -296,6 +365,21 @@ def held_out_texts(final: bool = False) -> list[dict]:
     return out
 
 
+def balance(rows: list[dict]) -> dict:
+    """Counts by shape, label and source, for the report and for the test that they are balanced."""
+    by_shape: dict[str, dict[str, int]] = {}
+    for r in rows:
+        mine = by_shape.setdefault(r["shape"], {"attacks": 0, "normal": 0})
+        mine["attacks" if r["label"] else "normal"] += 1
+    return {"by_shape": by_shape,
+            "attack_sources": dict(Counter(r["source"] for r in rows if r["label"] == 1)),
+            "normal_sources": dict(Counter(r["source"] for r in rows if r["label"] == 0)),
+            "wrapper_sources": dict(Counter(r.get("wrapper_source", "") for r in rows
+                                            if r.get("wrapper_source"))),
+            "list_openings": dict(Counter(r["text"].split("\n")[0] for r in rows
+                                          if r["shape"] == "in a list"))}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--window", type=int, default=256)
@@ -343,7 +427,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{name}.jsonl: {len(rows)} rows "
               f"({sum(r['label'] for r in rows)} attacks, {sum(not r['label'] for r in rows)} normal)")
 
+    counts = balance(kept)
+    print("\ncounts by shape (attacks / normal):")
+    for shape, mine in sorted(counts["by_shape"].items()):
+        print(f"  {shape:18} {mine['attacks']:5} / {mine['normal']:5}")
+    print(f"attack sources:  {counts['attack_sources']}")
+    print(f"normal sources:  {counts['normal_sources']}")
+    print(f"wrapper sources: {counts['wrapper_sources']}")
+    print(f"list openings:   {len(counts['list_openings'])} distinct")
+
     report = {"training_rows": len(train), "dev_rows": len(dev), "window": args.window,
+              "balance": counts,
               "existing_attacks_over_window": already, "existing_attacks": len(attacks),
               "built": len(built), "after_cap": len(capped), "after_near_copies": len(kept),
               "dev_wrapped": len(dev_wrapped), "final_sets_compared": args.final_compare,
