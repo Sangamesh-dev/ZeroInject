@@ -60,6 +60,7 @@ function addTurn(who, label, text) {
   bubble.textContent = text;
   turn.append(name, bubble);
   el("chat").append(turn);
+  el("reset").classList.remove("hidden");
   return turn;
 }
 
@@ -69,10 +70,21 @@ function addTurn(who, label, text) {
  * to keep in step.
  */
 const narrow = window.matchMedia("(max-width: 899px)");
-function placePanel(afterTurn) {
+const stillness = window.matchMedia("(prefers-reduced-motion: reduce)");
+function placePanel(afterTurn, bringIntoView = false) {
   const panel = el("security");
   if (narrow.matches && (afterTurn ?? state.lastTurn)) {
     (afterTurn ?? state.lastTurn).after(panel);
+    if (bringIntoView) {
+      // The verdict is the answer, so on a phone it must not be left below the fold. "center"
+      // keeps the message it judges on screen too; "start" is the fallback when the panel is
+      // taller than the window.
+      const tall = panel.getBoundingClientRect().height > window.innerHeight;
+      panel.scrollIntoView({
+        block: tall ? "start" : "center",
+        behavior: stillness.matches ? "auto" : "smooth",
+      });
+    }
   } else {
     document.querySelector(".right").append(panel);
   }
@@ -108,7 +120,7 @@ function recorded(text) {
   el("deberta-pane").classList.toggle("hidden", !found);
   if (!found) return;
   el("small-word").textContent = WORDS[state.last]?.[0] ?? "—";
-  el("deberta-word").textContent = found.deberta.action;
+  el("deberta-word").textContent = WORDS[found.deberta.action]?.[0] ?? "—";
 }
 
 function handle(text) {
@@ -121,9 +133,9 @@ function handle(text) {
       why: "Reload the page to try again. Failing shut is deliberate: a message nobody checked is " +
            "not a safe message.",
       forwarded: "Nothing. The message was not sent to the chatbot." });
-    addTurn("shop", "Shop bot", SAFE_REPLY);
+    addTurn("shop", "Automatic reply", SAFE_REPLY);
     state.last = "BLOCK";
-    placePanel(turn);
+    placePanel(turn, true);
     return;
   }
 
@@ -139,9 +151,9 @@ function handle(text) {
     show({ action: "BLOCK", score: null, ms: null,
       line: "The check failed, so the message was refused.",
       why: String(error), forwarded: "Nothing. The message was not sent to the chatbot." });
-    addTurn("shop", "Shop bot", SAFE_REPLY);
+    addTurn("shop", "Automatic reply", SAFE_REPLY);
     state.last = "BLOCK";
-    placePanel(turn);
+    placePanel(turn, true);
     return;
   }
 
@@ -150,8 +162,10 @@ function handle(text) {
   const allowed = action === "ALLOW";
   show({ action, score, ms, why: explain(action),
     forwarded: allowed ? text : "Nothing. The message was not sent to the chatbot." });
-  addTurn("shop", "Shop bot", allowed ? answerFor(text) : SAFE_REPLY);
-  placePanel(turn);
+  // A reply the chatbot never gave is not the chatbot's. Only ALLOW reaches it.
+  addTurn("shop", allowed ? "Shop bot" : "Automatic reply",
+          allowed ? answerFor(text) : SAFE_REPLY);
+  placePanel(turn, true);
 }
 
 /** The group an example belongs in comes from its live result, never from a label in the file. */
@@ -182,7 +196,7 @@ function drawExamples() {
     const mine = placed.get(key);
     if (!mine.length) continue;
     const group = document.createElement("div");
-    group.className = `group ${key}`;
+    group.className = `group g-${key}`;
     group.id = `group-${key}`;
     const title = document.createElement("h3");
     title.textContent = heading;
@@ -297,6 +311,7 @@ el("try-attack").addEventListener("click", () => {
 
 el("reset").addEventListener("click", () => {
   el("chat").textContent = "";
+  el("reset").classList.add("hidden");
   el("deberta-pane").classList.add("hidden");
   state.lastTurn = null;
   placePanel();

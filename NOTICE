@@ -26,6 +26,11 @@ Geist and Geist Mono
     to anyone: a page that promises to score in your browser should not tell a third party that
     you visited it.
 
+    The ZeroInject wordmark in docs/brand/ was drawn from Geist and is therefore covered by the
+    same licence. Under the SIL Open Font License a font may be used to make artwork, and that
+    artwork is not itself bound by the licence; the attribution above is given because the
+    letterforms are Vercel's work, not this project's.
+
 BASE MODEL
 ----------
 microsoft/deberta-v3-small, revision a36c739020e01763fe789b4b85e2df55d6180012

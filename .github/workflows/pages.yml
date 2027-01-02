@@ -46,7 +46,10 @@ jobs:
                       demo/site/tfidf.mjs demo/site/examples.json \
                       demo/site/model/tfidf/model.json \
                       demo/site/fonts/geist-variable.woff2 \
-                      demo/site/fonts/geist-mono-variable.woff2 demo/site/fonts/OFL.txt; do
+                      demo/site/fonts/geist-mono-variable.woff2 demo/site/fonts/OFL.txt \
+                      demo/site/favicon.svg demo/site/favicon-32.png \
+                      demo/site/apple-touch-icon-180.png \
+                      demo/site/mark-on-light.svg demo/site/logo-on-light.svg; do
             test -f "$each" || { echo "::error::missing $each"; exit 1; }
           done
           echo "model.json is $(stat -c%s demo/site/model/tfidf/model.json) bytes"

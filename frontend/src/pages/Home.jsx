@@ -13,15 +13,17 @@ export default function Home() {
     <div className="min-h-screen bg-bg font-sans">
       {/* Header */}
       <header className="border-b border-border px-6 py-4 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </svg>
-        </div>
-        <div>
-          <h1 className="text-white font-bold text-lg leading-none">ZeroInject Shield</h1>
-          <p className="text-slate-500 text-xs mt-0.5">Prompt Injection Defense Middleware</p>
-        </div>
+        {/* The real logo from docs/brand, used as it is: not redrawn, recoloured or stretched. */}
+        <img
+          src="/logo-on-dark.svg"
+          alt="ZeroInject"
+          width="196"
+          height="40"
+          className="h-10 w-auto"
+        />
+        <p className="text-slate-500 text-xs border-l border-border pl-3">
+          Prompt Injection Defense Middleware
+        </p>
       </header>
 
       {/* Tab Nav */}

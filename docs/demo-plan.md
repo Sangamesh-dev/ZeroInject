@@ -542,7 +542,15 @@ The page also claims nothing the model did not say. The model returns one number
 the panel says "Scored at or above the block limit" and never names a kind of attack. The number is
 called a **risk score**, never a probability and never a percentage.
 
-40 Playwright tests hold the brief:
+One more bug was worth the entry above all of them, because of how it hid. The example groups
+were given the class `group hidden` from their own key, and `hidden` is this page's utility class
+for "do not show this" -- `display: none !important`. Three of the fifteen examples, the hidden
+attacks, were invisible, and every test still passed: they were in the document, in the right
+group, with the right `data-group`. The tests checked placement and never visibility. There is now
+a test that counts what a visitor can actually see, at 1440 and at 390, and a second that fails if
+any group's class list contains a utility class.
+
+60 Playwright tests hold the brief:
 
 | What it must do | How it is pinned |
 |---|---|
@@ -564,6 +572,14 @@ called a **risk score**, never a probability and never a percentage.
 | meet AA contrast on the real surfaces | every leaf text node's computed colour against its real backdrop, 4.5:1 or 3:1 for large text |
 | respect reduced motion | the verdict transition is 150-250 ms normally and effectively zero under `prefers-reduced-motion` |
 | say so when the browser cannot run it | a feature check, and a message naming the browser rather than a silent empty panel |
+| show every example it offers | counts the buttons a visitor can see, not the ones in the document |
+| keep the box and the verdict on one desktop screen | at 1440x900 with the page unscrolled, both rectangles must lie inside the viewport |
+| keep the chat one window | eight messages must scroll inside it and leave the window under 620px |
+| bring the verdict into view on a phone | after a tap, the panel's rectangle must lie inside the 390x844 viewport, and scroll without gliding under reduced motion |
+| put the chat before the shelf on a phone, in one swipeable row | compares their positions, and asserts the shelf is a single scrolling row |
+| name a reply the chatbot never gave | flagged and blocked replies are labelled "Automatic reply", allowed ones "Shop bot" |
+| ship its own tab icon | the three icon files resolve 200, and no response in a session is 400 or worse |
+| keep the shop's logo and the product's apart | NovaCart's drawn bag in the header, the ZeroInject mark on the panel, the wordmark in About, each at its natural aspect ratio |
 
 Two of these were console errors the first version shipped with: an inline `style` attribute on a
 score meter, which `style-src 'self'` refuses, and `frame-ancestors` in the meta policy, which

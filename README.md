@@ -1,3 +1,9 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/brand/logo-on-light.svg" />
+  <img src="docs/brand/logo-on-light.svg" alt="ZeroInject" width="360" />
+</picture>
+
 # ZeroInject Shield
 
 Prompt injection defense middleware for LLM-powered applications.
