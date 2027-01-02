@@ -179,15 +179,16 @@ jobs:
         # Only the demo's own spec. browser.spec.mjs is left out: it needs the converted DeBERTa
         # weights, which are 172 MB and up and are never committed, so it would skip, not pass.
         run: |
-          npx playwright install --with-deps chromium
           set +e
+          FORCE_COLOR=0 npx playwright install --with-deps chromium > install.log 2>&1
+          installed=$?
           FORCE_COLOR=0 npx playwright test tests/demo.spec.mjs --reporter=line > browser.log 2>&1
-          code=$?
+          tested=$?
           set -e
-          cat browser.log
-          if [ "$code" -ne 0 ]; then
+          cat install.log browser.log
+          if [ "$installed" -ne 0 ] || [ "$tested" -ne 0 ]; then
             # On the check run, so a failure can be read without opening the log.
-            echo "::error::$(grep -hE '^ +[0-9]+\) |Error: |Expected|Received|expect\(' browser.log \
-              | head -40 | cut -c1-160 | tr '\n' '|')"
+            echo "::error::install=$installed tests=$tested :: $(cat install.log browser.log \
+              | grep -vE '^$' | tail -30 | cut -c1-150 | tr '\n' '|')"
             exit 1
           fi
