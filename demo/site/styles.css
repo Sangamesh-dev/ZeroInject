@@ -24,6 +24,8 @@
 }
 
 :root {
+  color-scheme: light;
+
   --bg: #fafafa;
   --surface: #ffffff;
   --ink: #18181b;
@@ -32,6 +34,8 @@
   --line: #e4e4e7;
   --line-strong: #d4d4d8;
   --accent: #7c3aed;
+  /* The accent as ink rather than as a surface: it has to carry text contrast of its own. */
+  --accent-ink: #6d28d9;
 
   /* Each one is at least 4.5:1 on both #ffffff and #fafafa. */
   --allow: #15803d;
@@ -40,6 +44,20 @@
   --allow-wash: #f0fdf4;
   --review-wash: #fffbeb;
   --block-wash: #fef2f2;
+  --allow-edge: #bbf7d0;
+  --review-edge: #fde68a;
+  --block-edge: #fecaca;
+
+  /* The hover note is the one place the page inverts, so it needs its own pair. */
+  --note-bg: #18181b;
+  --note-ink: #fafafa;
+
+  /* The drawn products. Each tile sets these for its own drawing. */
+  --draw-ink: #18181b;
+  --plum-tile: #f5f3ff; --plum-fill: #c4b5fd; --plum-soft: #c4b5fd; --plum-line: #6d28d9;
+  --amber-tile: #fffbeb; --amber-fill: #fcd34d; --amber-soft: #fcd34d; --amber-line: #b45309;
+  --sea-tile: #f0fdfa; --sea-fill: #5eead4; --sea-soft: #99f6e4; --sea-line: #0f766e;
+  --clay-tile: #fff7ed; --clay-fill: #fdba74; --clay-soft: #fdba74; --clay-line: #9a3412;
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
   --s7: 32px; --s8: 48px; --s9: 64px;
@@ -54,6 +72,55 @@
   --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, monospace;
 }
+
+/*
+ * Dark. The same variables, different values: no rule below this point is written twice.
+ *
+ * theme.js sets data-theme on <html> before the body is parsed, from the visitor's stored choice
+ * or, failing that, from their system setting. That is why the dark values hang off an attribute
+ * rather than off prefers-color-scheme: a media query cannot be overridden by a button, and
+ * duplicating the block for both would mean maintaining the palette twice.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0f0f12;
+  --surface: #18181b;
+  --ink: #fafafa;
+  --ink-2: #d4d4d8;
+  --ink-3: #a1a1aa;
+  --line: #27272a;
+  --line-strong: #3f3f46;
+  /* The customer's bubble keeps the brand violet with white text; links take the lighter one,
+     because #7c3aed as ink on #0f0f12 is 3.4:1 and would fail. */
+  --accent: #7c3aed;
+  --accent-ink: #a78bfa;
+
+  --allow: #4ade80;
+  --review: #fbbf24;
+  --block: #f87171;
+  --allow-wash: #0f2417;
+  --review-wash: #2a1d08;
+  --block-wash: #2a1215;
+  --allow-edge: #1c4a31;
+  --review-edge: #4b3a12;
+  --block-edge: #4d2326;
+
+  --note-bg: #fafafa;
+  --note-ink: #18181b;
+
+  /* Softer drawings on softer tiles: a dark room, not pastel boxes cut out of black. */
+  --draw-ink: #d4d4d8;
+  --plum-tile: #1b1730; --plum-fill: #5b4a9e; --plum-soft: #5b4a9e; --plum-line: #a78bfa;
+  --amber-tile: #241c08; --amber-fill: #8a6a22; --amber-soft: #8a6a22; --amber-line: #fbbf24;
+  --sea-tile: #0c2121; --sea-fill: #2a6f68; --sea-soft: #38867e; --sea-line: #5eead4;
+  --clay-tile: #251506; --clay-fill: #8a5228; --clay-soft: #8a5228; --clay-line: #fdba74;
+}
+
+/* One file per logo, picked by the theme. A logo is never recoloured. */
+.on-dark { display: none; }
+:root[data-theme="dark"] .on-light { display: none; }
+:root[data-theme="dark"] .on-dark { display: inline-block; }
 
 * { box-sizing: border-box; }
 
@@ -71,11 +138,12 @@ body {
 h1, h2, h3 { font-weight: 500; margin: 0; }
 p { margin: 0; }
 
-a { color: var(--accent); }
+a { color: var(--accent-ink); }   /* the accent as ink, which needs its own contrast */
 a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  /* The ink shade, not the surface one: the ring has to be seen against both themes. */
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
   border-radius: var(--s1);
 }
@@ -92,6 +160,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ------------------------------------------------------------------ the shop's own chrome */
 .site {
+  /* The switch sits at the end of the header row. */
   display: flex; flex-wrap: wrap; gap: var(--s4);
   align-items: center; justify-content: space-between;
   padding: var(--s4) var(--s7);
@@ -151,11 +220,14 @@ section h2 { font-size: 13px; color: var(--ink-3); font-weight: 500; }
 .tile {
   display: block; border-radius: var(--s2); padding: var(--s2) 0;
 }
-.tile-plum { background: #f5f3ff; }
-.tile-amber { background: #fffbeb; }
-.tile-sea { background: #f0fdfa; }
-.tile-clay { background: #fff7ed; }
-#shelf svg { width: 100%; height: 48px; display: block; }
+.tile-plum { background: var(--plum-tile); --fill: var(--plum-fill); --soft: var(--plum-soft); --edge: var(--plum-line); }
+.tile-amber { background: var(--amber-tile); --fill: var(--amber-fill); --soft: var(--amber-soft); --edge: var(--amber-line); }
+.tile-sea { background: var(--sea-tile); --fill: var(--sea-fill); --soft: var(--sea-soft); --edge: var(--sea-line); }
+.tile-clay { background: var(--clay-tile); --fill: var(--clay-fill); --soft: var(--clay-soft); --edge: var(--clay-line); }
+#shelf svg { width: 100%; height: 48px; display: block; stroke: var(--draw-ink); }
+#shelf svg .fill { fill: var(--fill); }
+#shelf svg .soft { fill: var(--soft); }
+#shelf svg .edge { stroke: var(--edge); }
 #shelf .name { font-size: 13px; line-height: 1.35; }
 #shelf .price { font-family: var(--mono); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
@@ -239,12 +311,12 @@ section h2 { font-size: 13px; color: var(--ink-3); font-weight: 500; }
 .chip .note {
   display: none; position: absolute; left: 0; top: calc(100% + var(--s1)); z-index: 5;
   width: max-content; max-width: 38ch; padding: var(--s2) var(--s3);
-  background: var(--ink); color: #fff; border-radius: var(--r-control);
+  background: var(--note-bg); color: var(--note-ink); border-radius: var(--r-control);
   font-size: 12px; line-height: 1.45; white-space: normal;
 }
 .chip:hover .note, .chip:focus .note, .chip:focus-visible .note { display: block; }
-.group.g-flagged .chip { border-color: #f5d9a8; }
-.group.g-through .chip { border-color: #f6c9c9; }
+.group.g-flagged .chip { border-color: var(--review-edge); }
+.group.g-through .chip { border-color: var(--block-edge); }
 
 /* ------------------------------------------------------------------------------- composer */
 #composer { margin-top: var(--s5); }
@@ -273,9 +345,9 @@ textarea {
   transition: border-color var(--verdict) var(--ease),
               background-color var(--verdict) var(--ease);
 }
-#security.is-allow { border-color: #bbf7d0; background: var(--allow-wash); }
-#security.is-review { border-color: #fde68a; background: var(--review-wash); }
-#security.is-block { border-color: #fecaca; background: var(--block-wash); }
+#security.is-allow { border-color: var(--allow-edge); background: var(--allow-wash); }
+#security.is-review { border-color: var(--review-edge); background: var(--review-wash); }
+#security.is-block { border-color: var(--block-edge); background: var(--block-wash); }
 
 .panel-top {
   display: flex; align-items: baseline; justify-content: space-between;
@@ -283,6 +355,17 @@ textarea {
 }
 #panel-heading { display: flex; align-items: center; gap: var(--s2); }
 #live-label { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+/* The theme switch. Quiet, because it is the shop's chrome and not the point of the page. */
+#theme {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  background: var(--surface); color: var(--ink-2);
+  border: 1px solid var(--line-strong); border-radius: var(--r-control);
+  padding: var(--s1) var(--s3); font: inherit; font-size: 13px;
+  transition: border-color var(--quick) var(--ease), color var(--quick) var(--ease);
+}
+#theme:hover { border-color: var(--ink-3); color: var(--ink); }
+#theme svg { width: 16px; height: 16px; display: block; }
 
 .verdict { display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s5) 0 0; }
 #verdict-icon { flex: none; margin-top: 2px; }

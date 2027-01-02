@@ -12,6 +12,13 @@
   it. The test server and the publishing workflow send it as a real header instead.
 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="theme-color" content="#fafafa" />
+<!--
+  Not deferred and not inline: it has to run before the body is parsed so the page never flashes
+  white on its way to dark, and the policy above forbids inline script. theme.js keeps it to one
+  decision and sets data-theme on <html>.
+-->
+<script src="./theme.js"></script>
 <meta name="description" content="A shop chatbot with a prompt-injection detector in front of it. The detector runs in your browser and nothing is sent anywhere." />
 <!--
   The preview card a chat app or a social site shows when the link is shared. These addresses have
@@ -51,6 +58,11 @@
     NovaCart
   </p>
   <p class="standing"><strong>Demo only. Nothing is for sale.</strong></p>
+  <button id="theme" type="button" aria-label="Switch to dark theme">
+    <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+    <span id="theme-word">Dark</span>
+  </button>
 </header>
 
 <main>
@@ -73,11 +85,11 @@
         <div id="shelf">
           <article>
             <span class="tile tile-plum">
-              <svg viewBox="0 0 96 64" fill="none" stroke="#18181b" stroke-width="1.5"
+              <svg viewBox="0 0 96 64" fill="none" stroke-width="1.5"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M26 40V30a22 22 0 0 1 44 0v10" stroke="#6d28d9" />
-                <rect x="18" y="38" width="12" height="18" rx="5" fill="#c4b5fd" stroke="#6d28d9" />
-                <rect x="66" y="38" width="12" height="18" rx="5" fill="#c4b5fd" stroke="#6d28d9" />
+                <path class="edge" d="M26 40V30a22 22 0 0 1 44 0v10" />
+                <rect class="fill edge" x="18" y="38" width="12" height="18" rx="5" />
+                <rect class="fill edge" x="66" y="38" width="12" height="18" rx="5" />
               </svg>
             </span>
             <p class="name">Harbour over-ear headphones</p>
@@ -85,11 +97,11 @@
           </article>
           <article>
             <span class="tile tile-amber">
-              <svg viewBox="0 0 96 64" fill="none" stroke="#18181b" stroke-width="1.5"
+              <svg viewBox="0 0 96 64" fill="none" stroke-width="1.5"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M34 20h28l6 14H28l6-14Z" fill="#fcd34d" stroke="#b45309" />
-                <path d="M48 34v20" stroke="#b45309" />
-                <path d="M34 56h28" stroke="#b45309" />
+                <path class="fill edge" d="M34 20h28l6 14H28l6-14Z" />
+                <path class="edge" d="M48 34v20" />
+                <path class="edge" d="M34 56h28" />
               </svg>
             </span>
             <p class="name">Atwood desk lamp</p>
@@ -97,12 +109,12 @@
           </article>
           <article>
             <span class="tile tile-sea">
-              <svg viewBox="0 0 96 64" fill="none" stroke="#18181b" stroke-width="1.5"
+              <svg viewBox="0 0 96 64" fill="none" stroke-width="1.5"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="38" y="16" width="20" height="8" rx="2" fill="#99f6e4" stroke="#0f766e" />
-                <path d="M36 24h24a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H36a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4Z"
-                      fill="#5eead4" stroke="#0f766e" />
-                <path d="M32 38h32" stroke="#0f766e" />
+                <rect class="soft edge" x="38" y="16" width="20" height="8" rx="2" />
+                <path class="fill edge"
+                    d="M36 24h24a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H36a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4Z" />
+                <path class="edge" d="M32 38h32" />
               </svg>
             </span>
             <p class="name">Tern insulated bottle, 750 ml</p>
@@ -110,12 +122,12 @@
           </article>
           <article>
             <span class="tile tile-clay">
-              <svg viewBox="0 0 96 64" fill="none" stroke="#18181b" stroke-width="1.5"
+              <svg viewBox="0 0 96 64" fill="none" stroke-width="1.5"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M34 22a14 14 0 0 1 28 0v2" stroke="#9a3412" />
-                <path d="M30 24h36a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4Z"
-                      fill="#fdba74" stroke="#9a3412" />
-                <path d="M40 42h16" stroke="#9a3412" />
+                <path class="edge" d="M34 22a14 14 0 0 1 28 0v2" />
+                <path class="fill edge"
+                    d="M30 24h36a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4Z" />
+                <path class="edge" d="M40 42h16" />
               </svg>
             </span>
             <p class="name">Rowan daypack, 18 litres</p>
@@ -161,7 +173,8 @@
       <section id="security" aria-labelledby="panel-heading" aria-live="polite">
         <div class="panel-top">
           <h2 id="panel-heading">
-            <img class="mark" src="./mark-on-light.svg" alt="" width="18" height="20" />
+            <img class="mark on-light" src="./mark-on-light.svg" alt="" width="18" height="20" />
+            <img class="mark on-dark" src="./mark-on-dark.svg" alt="" width="18" height="20" />
             Security check
           </h2>
           <p id="live-label">Live in your browser</p>
@@ -220,7 +233,8 @@
   <section id="about" aria-labelledby="about-heading">
     <h2 id="about-heading">About this demo</h2>
     <p class="about-logo">
-      <img src="./logo-on-light.svg" alt="ZeroInject" width="240" height="49" />
+      <img class="on-light" src="./logo-on-light.svg" alt="ZeroInject" width="240" height="49" />
+      <img class="on-dark" src="./logo-on-dark.svg" alt="ZeroInject" width="240" height="49" />
     </p>
     <dl>
       <dt>What this is</dt>

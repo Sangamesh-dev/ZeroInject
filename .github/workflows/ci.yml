@@ -165,7 +165,8 @@ jobs:
                       demo/site/favicon.svg demo/site/favicon-32.png \
                       demo/site/apple-touch-icon-180.png \
                       demo/site/mark-on-light.svg demo/site/logo-on-light.svg \
-                      demo/site/social-preview.png; do
+                      demo/site/social-preview.png demo/site/theme.js \
+                      demo/site/mark-on-dark.svg demo/site/logo-on-dark.svg; do
             test -f "$each" || { echo "::error::missing $each"; exit 1; }
           done
           echo "model.json is $(stat -c%s demo/site/model/tfidf/model.json) bytes"

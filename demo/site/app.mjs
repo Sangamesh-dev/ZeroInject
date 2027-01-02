@@ -40,6 +40,9 @@ const ICONS = {
   review: '<path d="M10.3 4.3 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4" /><path d="M12 17h.01" />',
   block: '<circle cx="12" cy="12" r="9" /><path d="m6 6 12 12" />',
   idle: '<circle cx="12" cy="12" r="9" /><path d="M12 8v4" /><path d="M12 16h.01" />',
+  // The switch shows where it would take you, not where you are.
+  dark: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />',
+  light: '<circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" />',
 };
 
 const WORDS = {
@@ -86,6 +89,33 @@ function grow(box) {
  * desktop it lives in the right-hand column. One element, moved, so there is never a second copy
  * to keep in step.
  */
+/* ---------------------------------------------------------------------------- the theme */
+
+/** theme.js owns the decision and the storage; this owns the button that speaks for it. */
+function showTheme() {
+  const now = window.zerotheme?.current() ?? "light";
+  const next = now === "dark" ? "light" : "dark";
+  const button = el("theme");
+  // The visible word is inside the accessible name, which is what WCAG asks of a label in a name.
+  button.setAttribute("aria-label", `Switch to ${next} theme`);
+  el("theme-word").textContent = next === "dark" ? "Dark" : "Light";
+  el("theme-icon").innerHTML = ICONS[next];
+}
+
+function wireTheme() {
+  const button = el("theme");
+  if (!window.zerotheme) {
+    // theme.js did not run, so there is nothing to switch and a dead control would be worse.
+    button.classList.add("hidden");
+    return;
+  }
+  button.addEventListener("click", () => {
+    window.zerotheme.set(window.zerotheme.current() === "dark" ? "light" : "dark");
+    showTheme();
+  });
+  showTheme();
+}
+
 const narrow = window.matchMedia("(max-width: 899px)");
 const stillness = window.matchMedia("(prefers-reduced-motion: reduce)");
 function placePanel(afterTurn, bringIntoView = false) {
@@ -349,6 +379,7 @@ el("reset").addEventListener("click", () => {
   el("message").focus();
 });
 
+wireTheme();
 countUp();
 start();
 
