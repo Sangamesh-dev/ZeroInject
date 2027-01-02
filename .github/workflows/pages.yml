@@ -24,7 +24,8 @@ concurrency:
 jobs:
   build:
     name: Build and check the demo site
-    runs-on: ubuntu-latest
+    # Pinned for the same reason as CI's demo job: it installs a browser and its system libraries.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -67,7 +68,7 @@ jobs:
       - name: The demo in a real browser
         working-directory: demo
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium || npx playwright install chromium
           npx playwright test tests/demo.spec.mjs
 
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b  # v4

@@ -141,7 +141,9 @@ jobs:
     # on the branch, instead of at the moment somebody tries to publish it. The one step not
     # repeated is the Pages upload itself.
     name: Demo site checks and browser tests
-    runs-on: ubuntu-latest
+    # Pinned, not latest: this is the only job that installs a browser and its system libraries,
+    # and those package names belong to a particular Ubuntu.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v6
@@ -182,13 +184,22 @@ jobs:
           set +e
           FORCE_COLOR=0 npx playwright install --with-deps chromium > install.log 2>&1
           installed=$?
+          if [ "$installed" -ne 0 ]; then
+            # The runner image usually carries Chromium's libraries already; the browser itself is
+            # what the tests cannot do without, so fetch it and let them say whether it runs.
+            echo "--- --with-deps failed, installing the browser alone ---" >> install.log
+            FORCE_COLOR=0 npx playwright install chromium >> install.log 2>&1
+            installed=$?
+          fi
           FORCE_COLOR=0 npx playwright test tests/demo.spec.mjs --reporter=line > browser.log 2>&1
           tested=$?
           set -e
           cat install.log browser.log
           if [ "$installed" -ne 0 ] || [ "$tested" -ne 0 ]; then
             # On the check run, so a failure can be read without opening the log.
-            echo "::error::install=$installed tests=$tested :: $(cat install.log browser.log \
-              | grep -vE '^$' | tail -30 | cut -c1-150 | tr '\n' '|')"
+            echo "::error::install=$installed :: $(grep -vE '^$' install.log | head -12 \
+              | cut -c1-150 | tr '\n' '|')"
+            echo "::error::tests=$tested :: $(grep -E 'Error|expect|failed|passed' browser.log \
+              | head -12 | cut -c1-150 | tr '\n' '|')"
             exit 1
           fi
