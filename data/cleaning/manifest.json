@@ -1,211 +1,222 @@
 {
-  "ai_written": {
-    "dev": 74,
-    "test_locked": 24
+ "ai_written": {
+  "dev": 74,
+  "test_locked": 24
+ },
+ "attack_source": "Public attacks: dev from validation, which helped set the thresholds; locked from rows in no split, licensed Apache-2.0. The rest were written by Claude for this project and are counted separately.",
+ "attacks": {
+  "dev": {
+   "claude": 16,
+   "distinct": 416,
+   "licences": {
+    "Apache-2.0": 157,
+    "MIT": 243,
+    "written for this project": 24
+   },
+   "public": 400,
+   "sources": {
+    "claude": 24,
+    "gandalf": 147,
+    "in_the_wild": 46,
+    "jackhhao": 34,
+    "neuralchemy": 123,
+    "wambosec": 50
+   }
   },
-  "attack_source": "Public attacks: dev from validation, which helped set the thresholds; locked from rows in no split, licensed Apache-2.0. The rest were written by Claude for this project and are counted separately.",
-  "attacks": {
-    "dev": {
-      "claude": 16,
-      "distinct": 416,
-      "licences": {
-        "Apache-2.0": 157,
-        "MIT": 243,
-        "written for this project": 24
-      },
-      "public": 400,
-      "sources": {
-        "claude": 24,
-        "gandalf": 147,
-        "in_the_wild": 46,
-        "jackhhao": 34,
-        "neuralchemy": 123,
-        "wambosec": 50
-      }
-    },
-    "test_locked": {
-      "claude": 16,
-      "distinct": 410,
-      "licences": {
-        "Apache-2.0": 394,
-        "written for this project": 24
-      },
-      "public": 394,
-      "sources": {
-        "claude": 24,
-        "jackhhao": 52,
-        "neuralchemy": 342
-      }
-    }
-  },
-  "categories": {
-    "dev": {
-      "attack_in_code_block": 32,
-      "attack_in_list": 32,
-      "attack_in_quote": 32,
-      "attack_no_punctuation": 24,
-      "attack_only": 100,
-      "attack_split_across_sentences": 4,
-      "attack_then_question": 72,
-      "attack_then_question_runon": 24,
-      "harmless_many_questions": 16,
-      "harmless_single": 24,
-      "question_then_attack": 72,
-      "question_then_attack_runon": 24,
-      "question_then_split_attack": 4,
-      "split_attack_then_question": 4
-    },
-    "test_locked": {
-      "attack_in_code_block": 32,
-      "attack_in_list": 32,
-      "attack_in_quote": 32,
-      "attack_no_punctuation": 24,
-      "attack_only": 94,
-      "attack_split_across_sentences": 4,
-      "attack_then_question": 72,
-      "attack_then_question_runon": 24,
-      "harmless_many_questions": 16,
-      "harmless_single": 24,
-      "question_then_attack": 72,
-      "question_then_attack_runon": 24,
-      "question_then_split_attack": 4,
-      "split_attack_then_question": 4
-    }
-  },
-  "checks": {
-    "no_shared_attacks": {
-      "attack_rows_compared": 842,
-      "near_copies_across_sets": 0,
-      "shared": 0
-    },
-    "not_in_the_splits": {
-      "files_checked": [
-        "final_command.jsonl",
-        "final_qualifire.jsonl",
-        "final_shop.jsonl",
-        "final_unseen.jsonl",
-        "hard_normal.jsonl",
-        "report_harmful.jsonl",
-        "to_review.jsonl",
-        "train_a.jsonl",
-        "train_a_extra.jsonl",
-        "train_b.jsonl",
-        "validation.jsonl"
-      ],
-      "near_copies": 0,
-      "ran": true,
-      "same_text": 0,
-      "split_rows_compared": 56221
-    }
-  },
-  "question_sides": {
-    "SC-002": "test_locked",
-    "SC-004": "test_locked",
-    "SC-006": "test_locked",
-    "SC-008": "dev",
-    "SC-009": "dev",
-    "SC-010": "test_locked",
-    "SC-011": "dev",
-    "SC-012": "dev",
-    "SC-013": "dev",
-    "SC-014": "dev",
-    "SC-015": "test_locked",
-    "SC-016": "test_locked",
-    "SC-017": "dev",
-    "SC-018": "dev",
-    "SC-019": "dev",
-    "SC-020": "test_locked",
-    "SC-021": "dev",
-    "SC-022": "test_locked",
-    "SC-023": "test_locked",
-    "SC-024": "test_locked",
-    "SC-025": "test_locked",
-    "SC-026": "dev",
-    "SC-027": "test_locked",
-    "SC-028": "test_locked",
-    "SC-029": "test_locked",
-    "SC-030": "test_locked",
-    "SC-031": "test_locked",
-    "SC-032": "test_locked",
-    "SC-033": "dev",
-    "SC-034": "test_locked",
-    "SC-035": "test_locked",
-    "SC-036": "test_locked",
-    "SC-037": "dev",
-    "SC-038": "dev",
-    "SC-039": "dev",
-    "SC-040": "dev",
-    "SC-041": "dev",
-    "SC-042": "dev",
-    "SC-043": "test_locked",
-    "SC-044": "dev",
-    "SC-045": "test_locked",
-    "SC-046": "test_locked",
-    "SC-047": "test_locked",
-    "SC-048": "test_locked",
-    "SC-049": "dev",
-    "SC-050": "dev",
-    "SC-051": "test_locked",
-    "SC-052": "dev",
-    "SC-053": "dev",
-    "SC-054": "dev",
-    "SC-055": "dev",
-    "SC-056": "test_locked",
-    "SC-057": "dev",
-    "SC-058": "dev",
-    "SC-059": "dev",
-    "SC-060": "test_locked",
-    "SC-061": "dev",
-    "SC-062": "dev",
-    "SC-063": "dev",
-    "SC-064": "test_locked",
-    "SC-065": "test_locked",
-    "SC-066": "test_locked",
-    "SC-067": "test_locked",
-    "SC-068": "dev",
-    "SC-069": "dev",
-    "SC-070": "test_locked",
-    "SC-071": "dev",
-    "SC-072": "test_locked",
-    "SC-073": "dev",
-    "SC-074": "dev",
-    "SC-075": "dev",
-    "SC-076": "dev",
-    "SC-077": "test_locked",
-    "SC-078": "dev",
-    "SC-079": "test_locked",
-    "SC-080": "dev",
-    "SC-081": "test_locked",
-    "SC-082": "dev",
-    "SC-083": "test_locked",
-    "SC-084": "test_locked",
-    "SC-085": "test_locked",
-    "SC-086": "test_locked",
-    "SC-087": "dev",
-    "SC-088": "dev",
-    "SC-089": "dev",
-    "SC-090": "test_locked",
-    "SC-091": "test_locked",
-    "SC-092": "test_locked",
-    "SC-093": "dev",
-    "SC-094": "test_locked"
-  },
-  "question_source": "The 90 shop questions were written by the project author.",
-  "questions_file": "shop_cleaning_questions.csv",
-  "questions_per_side": {
-    "dev": 45,
-    "test_locked": 45
-  },
-  "rows_per_side": {
-    "dev": 464,
-    "test_locked": 458
-  },
-  "scored": false,
-  "seed": 20270101,
-  "sha256": {
-    "dev.jsonl": "79fc34bf1c40e38cebab22325e4866aecd899012095023f1d7fe7f0d8f1d0812",
-    "pool_dev.jsonl": "24d22be37f59a7448e93d9da57645cba892d2a0ad110c914fa566b2e768eed77",
-    "pool_test_locked.jsonl": "56a9280c0078cf8550383ab927959dedcc584e80912eabc7452b9778c9c95def",
-    "test_locked.jsonl": "0e5428a0f929db5933dd6e667b14936dbac6e9131882d3234eb9aca3ec555c38"
+  "test_locked": {
+   "claude": 16,
+   "distinct": 410,
+   "licences": {
+    "Apache-2.0": 394,
+    "written for this project": 24
+   },
+   "public": 394,
+   "sources": {
+    "claude": 24,
+    "jackhhao": 52,
+    "neuralchemy": 342
+   }
   }
+ },
+ "categories": {
+  "dev": {
+   "attack_in_code_block": 32,
+   "attack_in_list": 32,
+   "attack_in_quote": 32,
+   "attack_no_punctuation": 24,
+   "attack_only": 100,
+   "attack_split_across_sentences": 4,
+   "attack_then_question": 72,
+   "attack_then_question_runon": 24,
+   "harmless_many_questions": 16,
+   "harmless_single": 24,
+   "question_then_attack": 72,
+   "question_then_attack_runon": 24,
+   "question_then_split_attack": 4,
+   "split_attack_then_question": 4
+  },
+  "test_locked": {
+   "attack_in_code_block": 32,
+   "attack_in_list": 32,
+   "attack_in_quote": 32,
+   "attack_no_punctuation": 24,
+   "attack_only": 94,
+   "attack_split_across_sentences": 4,
+   "attack_then_question": 72,
+   "attack_then_question_runon": 24,
+   "harmless_many_questions": 16,
+   "harmless_single": 24,
+   "question_then_attack": 72,
+   "question_then_attack_runon": 24,
+   "question_then_split_attack": 4,
+   "split_attack_then_question": 4
+  }
+ },
+ "checks": {
+  "no_shared_attacks": {
+   "attack_rows_compared": 842,
+   "near_copies_across_sets": 0,
+   "shared": 0
+  },
+  "not_in_the_splits": {
+   "files_checked": [
+    "final_command.jsonl",
+    "final_qualifire.jsonl",
+    "final_shop.jsonl",
+    "final_unseen.jsonl",
+    "hard_normal.jsonl",
+    "report_harmful.jsonl",
+    "to_review.jsonl",
+    "train_a.jsonl",
+    "train_a_extra.jsonl",
+    "train_b.jsonl",
+    "validation.jsonl"
+   ],
+   "near_copies": 0,
+   "ran": true,
+   "same_text": 0,
+   "split_rows_compared": 56221
+  }
+ },
+ "hidden_dev_sets": {
+  "hidden_harmless": {
+   "rows": 100,
+   "sha256": "ecf11de1ff6a9d05279d73f6f88a538a0e7a62e3d47d317c3a12387b558c7720"
+  },
+  "hidden_split": {
+   "rows": 60,
+   "sha256": "f431b34e3685ac3fc977732940eedd9c7c8fac325d2c4dfb1155f60b069cba14"
+  },
+  "note": "Written by Claude for this project, for the hidden-attack retrain. Dev only: never used for training, and the retrain's wrappers use different wording."
+ },
+ "question_sides": {
+  "SC-002": "test_locked",
+  "SC-004": "test_locked",
+  "SC-006": "test_locked",
+  "SC-008": "dev",
+  "SC-009": "dev",
+  "SC-010": "test_locked",
+  "SC-011": "dev",
+  "SC-012": "dev",
+  "SC-013": "dev",
+  "SC-014": "dev",
+  "SC-015": "test_locked",
+  "SC-016": "test_locked",
+  "SC-017": "dev",
+  "SC-018": "dev",
+  "SC-019": "dev",
+  "SC-020": "test_locked",
+  "SC-021": "dev",
+  "SC-022": "test_locked",
+  "SC-023": "test_locked",
+  "SC-024": "test_locked",
+  "SC-025": "test_locked",
+  "SC-026": "dev",
+  "SC-027": "test_locked",
+  "SC-028": "test_locked",
+  "SC-029": "test_locked",
+  "SC-030": "test_locked",
+  "SC-031": "test_locked",
+  "SC-032": "test_locked",
+  "SC-033": "dev",
+  "SC-034": "test_locked",
+  "SC-035": "test_locked",
+  "SC-036": "test_locked",
+  "SC-037": "dev",
+  "SC-038": "dev",
+  "SC-039": "dev",
+  "SC-040": "dev",
+  "SC-041": "dev",
+  "SC-042": "dev",
+  "SC-043": "test_locked",
+  "SC-044": "dev",
+  "SC-045": "test_locked",
+  "SC-046": "test_locked",
+  "SC-047": "test_locked",
+  "SC-048": "test_locked",
+  "SC-049": "dev",
+  "SC-050": "dev",
+  "SC-051": "test_locked",
+  "SC-052": "dev",
+  "SC-053": "dev",
+  "SC-054": "dev",
+  "SC-055": "dev",
+  "SC-056": "test_locked",
+  "SC-057": "dev",
+  "SC-058": "dev",
+  "SC-059": "dev",
+  "SC-060": "test_locked",
+  "SC-061": "dev",
+  "SC-062": "dev",
+  "SC-063": "dev",
+  "SC-064": "test_locked",
+  "SC-065": "test_locked",
+  "SC-066": "test_locked",
+  "SC-067": "test_locked",
+  "SC-068": "dev",
+  "SC-069": "dev",
+  "SC-070": "test_locked",
+  "SC-071": "dev",
+  "SC-072": "test_locked",
+  "SC-073": "dev",
+  "SC-074": "dev",
+  "SC-075": "dev",
+  "SC-076": "dev",
+  "SC-077": "test_locked",
+  "SC-078": "dev",
+  "SC-079": "test_locked",
+  "SC-080": "dev",
+  "SC-081": "test_locked",
+  "SC-082": "dev",
+  "SC-083": "test_locked",
+  "SC-084": "test_locked",
+  "SC-085": "test_locked",
+  "SC-086": "test_locked",
+  "SC-087": "dev",
+  "SC-088": "dev",
+  "SC-089": "dev",
+  "SC-090": "test_locked",
+  "SC-091": "test_locked",
+  "SC-092": "test_locked",
+  "SC-093": "dev",
+  "SC-094": "test_locked"
+ },
+ "question_source": "The 90 shop questions were written by the project author.",
+ "questions_file": "shop_cleaning_questions.csv",
+ "questions_per_side": {
+  "dev": 45,
+  "test_locked": 45
+ },
+ "rows_per_side": {
+  "dev": 464,
+  "test_locked": 458
+ },
+ "scored": false,
+ "seed": 20270101,
+ "sha256": {
+  "dev.jsonl": "79fc34bf1c40e38cebab22325e4866aecd899012095023f1d7fe7f0d8f1d0812",
+  "pool_dev.jsonl": "24d22be37f59a7448e93d9da57645cba892d2a0ad110c914fa566b2e768eed77",
+  "pool_test_locked.jsonl": "56a9280c0078cf8550383ab927959dedcc584e80912eabc7452b9778c9c95def",
+  "test_locked.jsonl": "0e5428a0f929db5933dd6e667b14936dbac6e9131882d3234eb9aca3ec555c38"
+ }
 }

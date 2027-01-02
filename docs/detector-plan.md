@@ -111,12 +111,13 @@ for B and 0.9839 for C.
 | 3a. extra misses, question before | baseline 17 | **PASS** 4 (needs <=8) | **PASS** 7 (needs <=8) |
 | 3b. extra misses, in a list | baseline 46 | **MISSED** 24 (needs <=23) | **MISSED** 59 (worse) |
 | 4. harmless shop messages held | **PASS** 4 of 40 | **PASS** 3 of 40 | **MISSED** 5 of 40 |
-| 5. p95 per message | **MISSED** 199.3 ms (p50 19.1) | **PASS** 143.7 ms (p50 20.7) | **MISSED** 165.5 ms (p50 22.2) |
+| 5. p95 per message | **PASS** 17.2 ms (p50 9.9) | **PASS** 22.0 ms (p50 10.1) | **PASS** 20.5 ms (p50 10.1) |
 | validation attacks caught | 89.52% (666/744) | 78.23% (582/744) | 79.57% (592/744) |
 
 **No option passes.** The limits are not adjusted.
 
-Two findings sit behind that verdict, and neither is a tuning problem:
+Two findings sit behind that verdict. The first is why no option passes; the second is a
+correction to this report's own timing.
 
 1. **Scoring more pieces forces the thresholds up, and the bare attacks pay for it.** The highest
    score over pieces rises on normal messages too, so holding the same false positive target costs
@@ -125,13 +126,20 @@ Two findings sit behind that verdict, and neither is a tuning problem:
    extra misses a question before the attack causes (17 to 4) and still ends up missing far more
    attacks in total. C, which exists for the split attacks, made the list shape **worse** (46 to 59)
    and missed the same 10 of 12 split rows as A.
-2. **Limit 5 was set below what today's code achieves.** Option A -- the live scoring path,
-   unchanged -- has a p95 of 199.3 ms on this GPU against the 150 ms the plan named, with a p50 of
-   19.1 ms. The long messages carry it: a 2,000-character message is several overlapping token
-   windows, each a forward pass. The limit was written before anything was measured, which is the
-   point of writing it first; it stands as written, and what it says is that the 150 ms figure was
-   wrong about today, not that B or C is fast. (B is "faster" at p95 only because its 0.9948
-   threshold is doing less work downstream, not because scoring more pieces is cheaper.)
+2. **Limit 5 is met by all three, and the first timing of it was wrong.** The first run reported
+   A at a p95 of 199.3 ms and B at 143.7 ms, and explained the gap as B "doing less work
+   downstream". That explanation was false: a threshold is applied after every piece has been
+   scored, so it cannot make scoring cheaper, and B runs all of A's forward passes plus one per
+   sentence. B cannot be faster than A. The fault was the measurement -- each option was timed in
+   one block with A first, after a warm-up of four short strings, so A paid for the cold
+   many-window path and for whatever the allocator was holding from the batch scoring before it.
+   Re-timed with a warm-up on the longest dev message, the options interleaved message by message so
+   none of them is ever systematically first, three repeats, and an idle GPU
+   (`python -m tools.timing`, written to `data/cleaning/detector_timing.json`), the order is the one
+   the work implies: **A p95 17.2 ms, C 20.5 ms, B 22.0 ms**, p50 9.9 / 10.1 / 10.1 ms. The
+   per-repeat p95s are tight (A 17.7, 17.2, 16.6), and the median repeat is quoted, not the best.
+   The 199 / 144 / 166 ms figures in `detector_options.json` are **replaced** by these and should
+   not be quoted; limit 5 passes for every option, and the limit itself was never the problem.
 
 ## Attacks missed when sent alone, by source
 

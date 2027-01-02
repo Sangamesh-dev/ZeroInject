@@ -318,10 +318,13 @@ adjusted.** Scoring each sentence does halve the extra misses that a question be
 causes, 17 to 4, but the highest score over pieces rises on ordinary messages too, so holding the
 same false positive rate pushes the review threshold from 0.605 to 0.995 -- and there, bare attacks
 are missed 48 times in 400 against today's 14, with validation detection 10 points lower. Adding
-neighbouring pairs made the list shape worse, not better. The live API was not changed. The same run
-also shows today's scoring path at a p95 of 199.3 ms per message on this laptop's GPU (p50 19.1 ms),
-against the 150 ms that plan asked for: the long messages are several overlapping token windows
-each.
+neighbouring pairs made the list shape worse, not better. The live API was not changed.
+
+That first run also mis-timed the options -- it ran each one in a block with A first after a short
+warm-up, and reported A slower than B, which cannot be true because B does all of A's work and more.
+Re-timed properly (warm-up on the longest message, options interleaved message by message, three
+repeats, idle GPU), the p95 per message is **A 17.2 ms, C 20.5 ms, B 22.0 ms**, so all three are
+well inside the 150 ms the plan asked for and the earlier 199 / 144 / 166 ms figures are replaced.
 
 The deep learning tests need the second environment:
 
