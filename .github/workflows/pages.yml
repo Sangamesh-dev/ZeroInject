@@ -1,23 +1,25 @@
-# The public demo, built and checked for GitHub Pages.
+# The public demo, built, checked, and published to GitHub Pages.
 #
-# MANUAL ONLY, and it does NOT publish. There is deliberately no deploy-pages job here: this
-# workflow assembles the site, proves it works in a real browser, and uploads it as a Pages
-# artifact. Publishing it needs someone to add a deploy job and turn Pages on, on purpose.
+# MANUAL ONLY. There is no push or schedule trigger: somebody has to start this from the Actions
+# tab, and the deploy job additionally refuses to run from anything but main. Building and checking
+# happens on any branch; publishing does not.
 #
-# Before anyone does that, read "Limit 6 is unproven on GitHub Pages" in docs/demo-plan.md: the
-# speed measurement used four WebAssembly threads, which needs cross-origin isolation headers that
-# GitHub Pages cannot send.
+# Before publishing for the first time, read "Limit 6 is unproven on GitHub Pages" in
+# docs/demo-plan.md. GitHub Pages cannot send the cross-origin isolation headers the speed
+# measurement used, and it cannot send Content-Security-Policy either, so the page carries its
+# policy in a meta tag and frame-ancestors is simply not available there.
 name: Demo site
 
 on:
   workflow_dispatch:
 
+# Nothing here may write by default. The deploy job asks for what it needs, and only it.
 permissions:
   contents: read
 
 concurrency:
   group: demo-site
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,8 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, runs on node24
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7, runs on node24
@@ -39,21 +39,27 @@ jobs:
         working-directory: demo
         run: npm ci
 
-      - name: The model the demo needs is committed
+      - name: The files the demo needs are committed
         run: |
-          test -f demo/site/model/tfidf/model.json
+          set -e
+          for each in demo/site/index.html demo/site/app.mjs demo/site/styles.css \
+                      demo/site/tfidf.mjs demo/site/examples.json \
+                      demo/site/model/tfidf/model.json \
+                      demo/site/fonts/geist-variable.woff2 \
+                      demo/site/fonts/geist-mono-variable.woff2 demo/site/fonts/OFL.txt; do
+            test -f "$each" || { echo "::error::missing $each"; exit 1; }
+          done
           echo "model.json is $(stat -c%s demo/site/model/tfidf/model.json) bytes"
 
       - name: The site asks for nothing off its own origin
-        # A demo that scores in the browser must not quietly fetch a font, a script or an analytics
-        # beacon. Anything absolute in the site's own files fails this.
+        # A page that scores in the browser must not quietly fetch a font, a script or a beacon.
         run: |
           if grep -rnE '(src|href)="https?://' demo/site/ --include=*.html --include=*.mjs --include=*.css; then
             echo "::error::the site references an absolute URL"; exit 1
           fi
           echo "no off-origin references"
 
-      - name: Scoring logic and the TF-IDF port
+      - name: Scoring logic and the model's own privacy rule
         working-directory: demo
         run: npm test
 
@@ -63,12 +69,26 @@ jobs:
           npx playwright install --with-deps chromium
           npx playwright test tests/demo.spec.mjs
 
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b  # v4
         with:
           path: demo/site
 
-      - name: Say plainly that nothing was published
-        run: |
-          echo "### Built, checked and uploaded. NOT published." >> $GITHUB_STEP_SUMMARY
-          echo "This workflow has no deploy job on purpose. See docs/demo-plan.md." >> $GITHUB_STEP_SUMMARY
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    # Only from main, and only after the build job's checks have all passed. A manual run from a
+    # feature branch builds and checks the site and stops there.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The only job in this repository that may write anything to Pages.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
+      - id: publish
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4

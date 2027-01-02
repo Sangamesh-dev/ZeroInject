@@ -15,6 +15,17 @@ file was committed; see docs/demo-plan.md for why.
 
 The DeBERTa weights are NOT in this repository and are never downloaded by the demo.
 
+FONTS IN THE DEMO
+-----------------
+Geist and Geist Mono
+    demo/site/fonts/geist-variable.woff2 and geist-mono-variable.woff2
+    https://github.com/vercel/geist-font
+    SIL Open Font License 1.1, Copyright (c) 2023 Vercel, in collaboration with basement.studio.
+    The full licence is committed beside them at demo/site/fonts/OFL.txt, as the OFL requires.
+    They are in the repository rather than loaded from a font host so the demo makes no request
+    to anyone: a page that promises to score in your browser should not tell a third party that
+    you visited it.
+
 BASE MODEL
 ----------
 microsoft/deberta-v3-small, revision a36c739020e01763fe789b4b85e2df55d6180012

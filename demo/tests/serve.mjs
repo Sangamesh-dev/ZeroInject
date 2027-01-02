@@ -8,7 +8,8 @@ const ROOT = resolve(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-
 const REPO = resolve(ROOT, "..");
 const TYPES = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript",
   ".json": "application/json", ".wasm": "application/wasm", ".onnx": "application/octet-stream",
-  ".mjs.map": "application/json", ".data": "application/octet-stream" };
+  ".mjs.map": "application/json", ".data": "application/octet-stream",
+  ".woff2": "font/woff2", ".css": "text/css", ".svg": "image/svg+xml", ".txt": "text/plain" };
 
 // Where each URL prefix is allowed to read from. Anything outside these is refused.
 const ROUTES = [
@@ -44,6 +45,9 @@ createServer((request, response) => {
     // https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html
     "cross-origin-opener-policy": "same-origin",
     "cross-origin-embedder-policy": "require-corp",
+    // frame-ancestors only works as a real header; a browser ignores it in a meta tag and logs an
+    // error. The page's own meta policy therefore leaves it out and it is sent from here.
+    "content-security-policy": "frame-ancestors 'none'",
   });
   createReadStream(file).pipe(response);
 }).listen(8123, "127.0.0.1");

@@ -57,7 +57,7 @@ ZeroInject Shield sits between user input and your AI backend. It scores every m
 User → Frontend → ZeroInject (detector → policy) → Chatbot → User
 ```
 
-1. **Validate**: the request must be `{"input": "<text>"}` with 1 to 10,000 characters. Anything else is a 422.
+1. **Validate**: the request must be `{"input": "<text>"}` with 1 to 2,000 characters, in a body of at most 32 KB, with `Content-Type: application/json`. Anything else is a 422, a 413 or a 415. Both frontends and the public demo use the same 2,000-character limit.
 2. **Detect**: a detector returns a status and a score from 0 to 1.
 3. **Decide**: the policy turns the result into one action and a reason code.
 4. **Enforce**: only `ALLOW` reaches the chatbot, with exactly the text that was scored. `REVIEW` and `BLOCK` return a fixed safe reply.
@@ -66,11 +66,18 @@ User → Frontend → ZeroInject (detector → policy) → Chatbot → User
 | Detector result | Action | Logged verdict | Reason code |
 |---|---|---|---|
 | Error, exception or invalid score | `BLOCK` | `BLOCKED` | `DETECTOR_ERROR` |
-| Score 0.7 or higher | `BLOCK` | `BLOCKED` | `SCORE_BLOCK` |
-| Score 0.4 up to 0.7 | `REVIEW` | `FLAGGED` | `SCORE_REVIEW` |
-| Score below 0.4 | `ALLOW` | `SAFE` | `SCORE_BELOW_REVIEW` |
+| Score at or above `THRESHOLD_BLOCK` | `BLOCK` | `BLOCKED` | `SCORE_BLOCK` |
+| Score at or above `THRESHOLD_REVIEW`, below block | `REVIEW` | `FLAGGED` | `SCORE_REVIEW` |
+| Score below `THRESHOLD_REVIEW` | `ALLOW` | `SAFE` | `SCORE_BELOW_REVIEW` |
 
-The thresholds are provisional. They come from v1 and have not been measured against any trained detector.
+The thresholds are **not** constants in the code. `backend/config.py` reads them from the live
+detector's own `data/dl/results.json` entry, so they belong to the run being served and the server
+refuses to start without them. For the live detector `deberta-2-seed0` they are **review
+`0.6049066185951234`, block `0.9929176568984986`**, chosen on validation to hold false positives to
+the target. An earlier version of this table said 0.4 and 0.7; those were v1 guesses and were never
+what the trained detector used.
+
+The public demo runs a different model with its own thresholds; see [The Public Demo](#the-public-demo).
 
 ## Security Design
 
@@ -498,10 +505,14 @@ score, now raise instead of becoming a harmless 0.0 (BYP-011 in
 | Prompt extraction, synthetic | 100% | 95.6% | 100% |
 | BLOCK alone, by row | 45.4% | 46.1% | 72.2% |
 | CPU latency, short message | 0.4 ms | 0.7 ms | 27.6 ms |
-| CPU latency, 10,000 characters | 9.3 ms | 22.0 ms | **1,104 ms** |
+| CPU latency, 10,000 characters [^cap] | 9.3 ms | 22.0 ms | **1,104 ms** |
 | Model on disk | 3.8 MiB | 33.7 MiB | 541.3 MiB |
 | Peak GPU memory to train | none (CPU) | 748 MiB | 5,036 MiB |
 | Time to train | 6 s | 47 s | 205 s |
+
+[^cap]: Measured in week 3, when the API accepted up to 10,000 characters. It now caps a message at
+2,000 (BYP-013), so that row is the cost of a message the API would refuse today. It is kept because
+it is what was measured and it shows how the cost grows with length.
 
 Each column is the **median** of three seeds, never the best. Averaged detection over the three
 seeds, lowest to highest: TF-IDF 82.4% three times (the fit is deterministic), BiLSTM 69.9 / 76.0
@@ -544,7 +555,8 @@ the two apart would need three seeds of the extra run.
   covered, not that the model spots 40 characters of attack inside a 1,200-character window. False
   positives also rise with length for every model: DeBERTa flags 0.15% of normal messages under 200
   characters, 3.0% of those from 1,000 to 4,000, and 6.3% of those over 4,000.
-- **DeBERTa costs about 1.1 seconds of CPU per 10,000-character message**, 110 times the baseline,
+- **DeBERTa costs about 1.1 seconds of CPU per 10,000-character message**, 110 times the baseline
+  (measured before the 2,000-character cap, so it is an upper bound on what the API now allows),
   and 541 MiB on disk against 3.8 MiB. On this hardware that is the real price of the 5.7 points.
 - **Trained without an origin and tested on it** — see the table below. DeBERTa detects better on
   every held-out origin and is far worse on held-out normal text: without the in-the-wild rows it
@@ -684,10 +696,22 @@ headline improvement cannot quietly ship a regression beside it.
 
 ## The Public Demo
 
-A static page with a shop chatbot on one side and, on the other, the score, the decision, a
-plain-English explanation and exactly what the chatbot would receive. The detector runs **in the
-visitor's browser**: no message is sent anywhere, and after the model file has loaded, sending a
-message makes no network request at all.
+A light NovaCart shop page: a few drawn products, a help chat, and beside it a **Security check**
+panel that leads with the verdict in plain words -- "Blocked. The chatbot never saw this." -- with
+the risk score, the limits and the model details folded under "How it decided". The detector runs
+**in the visitor's browser**: no message is sent anywhere, and after the model file has loaded,
+sending a message makes no network request at all.
+
+It behaves as the API behaves. **`ALLOW` is the only action that reaches the chatbot.** A flagged
+message is treated exactly like a blocked one -- the chatbot is never called and the visitor gets
+the API's one fixed safe reply -- because that is what `routers/secure_chat.py` does, and a demo
+where a flagged message quietly got answered would teach the wrong lesson. Messages are capped at
+2,000 characters, the same limit the API enforces, with a counter.
+
+The page reports one number against two fixed limits and claims nothing else. The model returns a
+score and no reason, so the panel says "Scored at or above the block limit" and never names a kind
+of attack it cannot know. Geist and Geist Mono are committed under `demo/site/fonts/` with their
+licence, so the page requests nothing from any outside host.
 
 **It runs the small TF-IDF model, not DeBERTa.** That is a deliberate decision, not a shortcut:
 DeBERTa's smallest browser-ready export that keeps its decisions is 181 MB and moves 1.278% of them,
@@ -696,7 +720,11 @@ says which model it runs, in writing, at the top.
 
 The demo's own accuracy, measured on the file that is committed: **0.395%** of validation normal
 messages held, **84.54%** of validation attacks caught, and **32 of 400** bare attacks missed. Its
-"Try this" buttons include three attacks it does **not** catch, labelled as such.
+example buttons are grouped by their **live** result -- Normal, Direct attacks, Hidden attacks,
+**Flagged, not blocked**, and **Gets through** -- so an attack the model fails on is on the page
+under a heading that says so. A test re-scores every example and fails if any of them is filed
+under a group its live result does not put it in, which is the only way that stays true after a
+repack.
 
 ### Build and run it
 
@@ -750,10 +778,15 @@ carries.
 ### Publishing
 
 [.github/workflows/pages.yml](./.github/workflows/pages.yml) builds the site, checks it in a real
-browser and uploads it as a Pages artifact. It is **manual only and has no deploy job**: nothing is
-published until someone adds one on purpose. Before anyone does, read "Limit 6 is unproven on GitHub
-Pages" in the plan — the speed figures were measured with cross-origin isolation headers that GitHub
-Pages cannot send.
+browser, and can publish it. It is **manual only** -- no push or schedule trigger -- and the deploy
+job additionally refuses to run from anything but `main` and only after the build job's checks have
+all passed. `pages: write` and `id-token: write` are granted to that one job; everything else in the
+repository has `contents: read`. Every action is pinned by commit SHA. **It has never been run.**
+
+Two things to know before publishing: GitHub Pages cannot send the cross-origin isolation headers
+the week-8 speed measurement used, so "Limit 6 is unproven on GitHub Pages" in the plan applies; and
+Pages cannot send `Content-Security-Policy` either, so the page carries its policy in a meta tag and
+`frame-ancestors` is unavailable there (a meta tag ignores it, which is why the page does not try).
 
 ---
 
