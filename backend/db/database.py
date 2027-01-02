@@ -41,6 +41,9 @@ class AnalysisLog(Base):
     # Added in week 4. Null on every row written before it, and those are never deleted
     # automatically: only rows that were given an expiry are cleared away.
     expires_at = Column(String, nullable=True, index=True)
+    # Added in week 5 for the sentence cleaner. v1 also wrote action_taken='SANITIZE', but this column
+    # did not exist then, so "cleaned_input IS NOT NULL" is what tells a v2 clean from a v1 row.
+    cleaned_input = Column(Text, nullable=True)
 
 
 def create_tables():
@@ -67,6 +70,9 @@ def _migrate_columns():
             if column not in existing_cols:
                 conn.execute(text(f"ALTER TABLE analysis_logs ADD COLUMN {column} VARCHAR"))
                 conn.commit()
+        if "cleaned_input" not in existing_cols:
+            conn.execute(text("ALTER TABLE analysis_logs ADD COLUMN cleaned_input TEXT"))
+            conn.commit()
 
 
 def get_db():

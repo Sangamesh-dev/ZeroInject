@@ -41,7 +41,7 @@ export default function ThreatLog() {
 
   const rowBg = (verdict) => {
     if (verdict === 'BLOCKED') return 'border-l-2 border-l-blocked'
-    if (verdict === 'FLAGGED') return 'border-l-2 border-l-flagged'
+    if (verdict === 'FLAGGED' || verdict === 'CLEANED') return 'border-l-2 border-l-flagged'
     return 'border-l-2 border-l-safe'
   }
 
@@ -147,6 +147,16 @@ export default function ThreatLog() {
                                 {log.original_input}
                               </p>
                             </div>
+                            {log.cleaned_input && (
+                              <div>
+                                <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">
+                                  Sent to the chatbot
+                                </p>
+                                <p className="text-slate-300 text-xs font-mono bg-card rounded p-3 border border-flagged/30 whitespace-pre-wrap break-words">
+                                  {log.cleaned_input}
+                                </p>
+                              </div>
+                            )}
                             {log.sanitized_input && (
                               <div>
                                 <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Sanitized Preview</p>

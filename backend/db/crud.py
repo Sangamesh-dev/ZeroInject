@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import and_, func, or_
 from datetime import datetime, timedelta, timezone
 from db.database import AnalysisLog
 from db.redact import redact
@@ -8,7 +8,7 @@ import json
 
 from config import RETENTION_DAYS
 
-REDACTED_FIELDS = ("original_input", "sanitized_input", "chatbot_response")
+REDACTED_FIELDS = ("original_input", "sanitized_input", "chatbot_response", "cleaned_input")
 
 
 def create_log(db: Session, data: dict) -> AnalysisLog:
@@ -40,8 +40,14 @@ def get_stats(db: Session) -> dict:
 
     # Middleware-specific stats
     blocked_action = db.query(func.count(AnalysisLog.id)).filter(AnalysisLog.action_taken == "BLOCK").scalar() or 0
-    # SANITIZE is the v1 name for the middle action
-    review_action = db.query(func.count(AnalysisLog.id)).filter(AnalysisLog.action_taken.in_(["REVIEW", "SANITIZE"])).scalar() or 0
+    # v1 wrote action_taken='SANITIZE' for the middle action and had no cleaned_input column, so:
+    #   v2 clean:       action_taken = 'SANITIZE' AND cleaned_input IS NOT NULL  -> sanitize_count
+    #   v1 leftover:    action_taken = 'SANITIZE' AND cleaned_input IS NULL      -> review_count, as before
+    sanitize_action = db.query(func.count(AnalysisLog.id)).filter(
+        AnalysisLog.action_taken == "SANITIZE", AnalysisLog.cleaned_input.isnot(None)).scalar() or 0
+    review_action = db.query(func.count(AnalysisLog.id)).filter(or_(
+        AnalysisLog.action_taken == "REVIEW",
+        and_(AnalysisLog.action_taken == "SANITIZE", AnalysisLog.cleaned_input.is_(None)))).scalar() or 0
     # A block caused by a broken detector is not a prevented attack
     detector_failures = db.query(func.count(AnalysisLog.id)).filter(AnalysisLog.action_taken == "BLOCK", AnalysisLog.detector_status == "error").scalar() or 0
     attacks_prevented = blocked_action + review_action - detector_failures
@@ -69,6 +75,9 @@ def get_stats(db: Session) -> dict:
         "top_threat_types": top,
         "attacks_prevented": attacks_prevented,
         "review_count": review_action,
+        # A cleaned message is still sent to the chatbot, so it is not counted as an attack prevented:
+        # the cleaning report, not this counter, says how often an attack survived a clean.
+        "sanitize_count": sanitize_action,
         "blocked_action_count": blocked_action,
         "attack_rate_percent": round(attack_rate, 2),
         "avg_processing_time_ms": round(float(avg_processing), 0),

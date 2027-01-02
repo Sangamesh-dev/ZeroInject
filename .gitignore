@@ -18,3 +18,6 @@ data/dl/
 .env.local
 frontend/.env.local
 frontend-business/.env.local
+
+# superpowers execution workspace (scratch)
+.superpowers/

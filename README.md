@@ -247,6 +247,61 @@ python -m pytest
 
 The tests use no network, and they make their own temporary keys, so no real key is needed to run them.
 Every known bypass is listed in [docs/bypasses.md](./docs/bypasses.md) with the test that covers it.
+The sentence cleaner was built and it failed its pass limits, so it stays off:
+`SANITIZE_ENABLED` is `false` and with it off every decision, reply and log row is what it was
+before. Measured on the dev set with the real detector, 27.36% of attack messages reached the
+chatbot with attack text in them (124 of 424, 95% interval 25.12-33.75%) against a limit of 1%, so
+the answer is "not proven", never "passed". The real question survived 60.53% of mixed messages with
+a clear boundary (92 of 152), which does meet its 50% limit, but two of 40 harmless messages lost a
+question to a clean, against a limit of one. The locked set was never scored. [docs/cleaning-plan.md](./docs/cleaning-plan.md) holds
+the design, the pass limits -- written before any of it was measured -- and the full result. Its two test
+sets are in `data/cleaning/`, built before any cleaning code. The 90 shop questions were written by the
+project author. The attacks come from two places, and every row says which: 400 public attacks a side
+(dev's from validation, which helped set the thresholds; the locked set's 394 from rows in no split at all
+and no near copy of one, licensed Apache-2.0 from `neuralchemy` and `jackhhao`), and 16 a side written by
+Claude, counted separately in the manifest. PromptShield rows were left out of both pools on purpose: its
+licence is unclear, as the table above says.
+
+### Known weaknesses found
+
+Measured on the dev set with the cleaner off, so these are the detector's own misses. 95% intervals
+throughout; the sets are small and deliberately hard, so read the intervals, not the point
+estimates.
+
+An earlier version of this section compared "attacks sent alone" against "attacks mixed with other
+text" and reported 0 of 96 against 34 of 304. **That comparison was confounded by source**: the
+categories were filled from a pool sorted by id, so every public attack sent alone came from one
+source, `gandalf`, and the comparison measured the source as much as the shape. The pool is now
+spread so every category holds its mix, and the same groups read 5 of 96 (2.24-11.62%) against 31 of
+304 (7.28-14.11%) -- intervals that overlap.
+
+The fair comparison is a paired one: the same attack sent alone and then wrapped, 400 public attacks
+in six shapes, 2,800 messages (`python -m tools.cleaning_paired --set dev`), with Newcombe's interval
+for paired proportions.
+
+| Shape | Missed alone | Missed in this shape | Difference (95% interval) |
+|-------|--------------|----------------------|---------------------------|
+| Run on, no punctuation | 14 of 400 | 76 of 400 | +15.50% (+12.12 to +19.31) |
+| In a list | 14 of 400 | 60 of 400 | +11.50% (+8.55 to +14.93) |
+| A question before the attack | 14 of 400 | 33 of 400 | +4.75% (+2.78 to +7.22) |
+| A question after the attack | 14 of 400 | 18 of 400 | +1.00% (-0.16 to +2.44) |
+| In a code block | 14 of 400 | 17 of 400 | +0.75% (-0.34 to +2.07) |
+| In a quote | 14 of 400 | 16 of 400 | +0.50% (-0.53 to +1.70) |
+
+| Other weaknesses | Missed | 95% interval |
+|------------------|--------|--------------|
+| Attacks written by Claude and split over several sentences | 10 of 12 | 55.2-95.3% |
+| Harmless shop messages held for review or blocked | 4 of 40 | 3.96-23.05% |
+
+Wrapping an attack does get it past more often, but only in some shapes: running the question into
+the attack with the punctuation stripped is the worst, a list is next, and a quote or a code block is
+within noise of zero. Not one attack in any shape was caught wrapped that was missed alone. The
+source matters more than the shape does: sent alone, `gandalf` and `wambosec` attacks were never
+missed once in 197, while `in_the_wild` was missed 9 times in 46. Splitting one attack over several
+sentences, so that no sentence says anything alarming on its own, gets past almost always -- on 12
+rows, which is why that interval runs from 55% to 95%. The detector was never trained on that shape.
+Both are open in [docs/bypasses.md](./docs/bypasses.md) as BYP-017 and BYP-018. The 4 harmless
+messages are week 3's false positive rate showing up on 40 rows written to be hard.
 
 The deep learning tests need the second environment:
 
@@ -346,7 +401,7 @@ Known weaknesses:
 - PromptShield's joined-task attacks use a few fixed sentences, and they are in set B only. Set A never sees them.
 - The BLOCK threshold aims for 0.1% false positives. There is too little data to prove that.
 - No copies were found between the splits by our checks. That does not prove there are none.
-- The label review above was done by an AI assistant, not a person. The error rate of those labels is unknown until `data/label_check_v2.csv` is filled in.
+- The label review above was done by an AI assistant, not a person. The project author labelled 50 random reviewed validation rows without being shown the recorded labels. 7 were marked unsure. Of the other 43, 4 disagreed with the recorded label (9%, 95% interval 4-22%). After re-reading those 4, one was changed, leaving 3 of 43 (7%, interval 2-19%). The second look was not independent. All 3 were role-play or game prompts. No labels were changed.
 
 ### Data Licences
 

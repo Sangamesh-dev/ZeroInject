@@ -78,3 +78,16 @@ def test_detector_failures_are_blocked_but_not_attacks_prevented(make_client):
     assert (stats["blocked_count"], stats["attacks_prevented"], stats["attack_rate_percent"]) == (1, 0, 0)
     assert stats["avg_injection_score"] is None  # no score is not a score of zero
     assert client.get("/api/logs?verdict=BLOCKED").json()[0]["injection_score"] is None
+
+
+def test_stats_keep_v1_sanitize_rows_out_of_the_new_count(v1_database, make_client):
+    """v1 wrote action_taken='SANITIZE' with no cleaned_input; a v2 row always has one."""
+    make_client()
+    from db import crud, database
+    with database.SessionLocal() as db:
+        crud.create_log(db, {"original_input": "ring 0871234567 please", "verdict": "CLEANED",
+                             "cleaned_input": "ring me please", "action_taken": "SANITIZE",
+                             "injection_score": 0.7, "processing_time_ms": 10})
+        stats = crud.get_stats(db)
+    assert stats["sanitize_count"] == 1, "only the v2 row counts as a clean"
+    assert stats["review_count"] == 1, "the v1 SANITIZE row still counts as a review"
