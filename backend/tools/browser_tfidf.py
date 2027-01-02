@@ -3,8 +3,9 @@ The TF-IDF baseline, packed for a phone, with a parity fixture.
 
     venv-onnx/Scripts/python -m tools.browser_tfidf
 
-This is a separate candidate with its own accuracy, never DeBERTa's: it is a different model and it
-gets its own thresholds from data/models/thresholds.json.
+This is a separate candidate with its own accuracy, never DeBERTa's: it is a different model, it
+is the windowed baseline from dl/baseline.py, and it gets the thresholds chosen for that version
+from data/dl/results.json.
 
 The hard part is not the size, it is reproducing scikit-learn's two vectorizers exactly. The word
 block tokenizes with `(?u)\\b\\w+\\b` over 1 and 2 grams; the char block is `char_wb` over 3 to 5

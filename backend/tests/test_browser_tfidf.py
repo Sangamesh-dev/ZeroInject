@@ -5,7 +5,11 @@ import re
 
 import pytest
 
-from tools.browser_tfidf import OUT
+# The packer reads the model through scikit-learn, so this file needs requirements-ml.txt. The
+# check itself is pure JSON; the import is what needs the packages.
+pytest.importorskip("sklearn", reason="needs requirements-ml.txt")
+
+from tools.browser_tfidf import OUT  # noqa: E402
 
 DIGIT_RUN = re.compile(r"\d{4,}")
 
