@@ -12,10 +12,9 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:8123",
     trace: "off",
     video: "off",
-    // DEMO_WEBGPU=1 drives the machine's own Chrome, which has a real WebGPU adapter; Playwright's
-    // headless shell has none, with or without the unsafe-webgpu flags. Limit 6 is judged on the
-    // default run, which is what the limit names: desktop Chrome with no GPU.
-    channel: process.env.DEMO_WEBGPU === "1" ? "chrome" : undefined,
+    // DEMO_CHROME=1 drives the machine's own Chrome rather than Playwright's headless shell, which
+    // is what limit 6 names: desktop Chrome. WebGPU is not used either way -- it was dropped.
+    channel: process.env.DEMO_CHROME === "1" ? "chrome" : undefined,
   },
   webServer: {
     command: "node tests/serve.mjs",

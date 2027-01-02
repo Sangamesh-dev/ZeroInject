@@ -15,13 +15,12 @@ const reference = existsSync(join(REPO, "data", "browser", "live_scores.json"));
 test.describe(`the detector in a real browser (${WHICH})`, () => {
   test.skip(!existsSync(MODEL), `no converted model at ${MODEL}; run tools.browser_export first`);
 
-  test("the page reports which backend it got, and WebGPU only when the browser has it", async ({ page }) => {
+  test("the page runs on plain WASM, with threads and cross-origin isolation", async ({ page }) => {
     await page.goto(`/?dtype=${WHICH}`);
     await page.evaluate(() => window.zeroinject.whenReady());
     const ready = await page.evaluate(() => window.zeroinject.ready());
-    expect(["webgpu", "wasm"]).toContain(ready.backend);
-    expect(ready.hasWebGPU).toBe(ready.backend === "webgpu" ? true : ready.hasWebGPU);
-    console.log(`  backend ${ready.backend}, WebGPU available: ${ready.hasWebGPU}, ` +
+    expect(ready.backend).toBe("wasm");
+    console.log(`  backend ${ready.backend}, ` +
       `threads ${ready.threads}, crossOriginIsolated ${ready.isolated}`);
   });
 

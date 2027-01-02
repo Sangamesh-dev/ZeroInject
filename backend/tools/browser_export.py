@@ -24,7 +24,7 @@ from pipeline.trained import read_thresholds
 
 OUT = DATA / "browser"
 # The sizes a visitor must fetch, reported per candidate. Limit 5 is 200 MB over everything.
-DTYPES = ("fp32", "fp16", "q8", "q4")
+DTYPES = ("fp32", "fp16", "q8", "q4", "q8q4")
 
 
 def window_plan(settings: dict) -> dict:
@@ -168,6 +168,34 @@ def to_q4(source: Path, out: Path) -> Path:
                                      algo_config=RTNWeightOnlyQuantConfig())
     quantizer.process()
     quantizer.model.save_model_to_file(str(out), use_external_data_format=False)
+    return out
+
+
+def to_q8q4(source, out):
+    """8-bit word embeddings with 4-bit MatMul weights.
+
+    Plain q8 reaches the embedding table but destroys the decisions; plain q4 leaves the table at
+    float32 and so is bigger than q8. This tries the combination: 4 bits for the MatMul weights,
+    8 bits for the Gather the embedding table is read through, and nothing else touched.
+    """
+    import onnx
+    from onnxruntime.quantization import QuantType, quantize_dynamic
+    from onnxruntime.quantization.matmul_nbits_quantizer import (
+        MatMulNBitsQuantizer, RTNWeightOnlyQuantConfig)
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    step = out.parent / "step-8bit-gather.onnx"
+    # The 8-bit pass goes FIRST. The other order fails: MatMulNBitsQuantizer emits com.microsoft
+    # MatMulNBits nodes, and quantize_dynamic then runs onnx shape inference over them and stops
+    # with "No opset import for domain com.microsoft optype MatMulNBits".
+    quantize_dynamic(source, step, weight_type=QuantType.QInt8, op_types_to_quantize=["Gather"],
+                     extra_options={"MatMulConstBOnly": False})
+    quantizer = MatMulNBitsQuantizer(onnx.load(str(step)), block_size=32, bits=4,
+                                     op_types_to_quantize=("MatMul",),
+                                     algo_config=RTNWeightOnlyQuantConfig())
+    quantizer.process()
+    quantizer.model.save_model_to_file(str(out), use_external_data_format=False)
+    step.unlink(missing_ok=True)
     return out
 
 

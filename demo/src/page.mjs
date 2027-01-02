@@ -5,30 +5,20 @@
 // returns BLOCK.
 //
 // Sources for the API calls here:
-//  - executionProviders and the webgpu import: https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html
+//  - executionProviders and the default CPU provider: https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html
 //  - wasmPaths and which .wasm file is used: https://onnxruntime.ai/docs/tutorials/web/deploy.html
 //  - numThreads and crossOriginIsolated: https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html
 //  - AutoTokenizer and env.localModelPath: https://huggingface.co/docs/transformers.js/en/custom_usage
-// Detecting WebGPU before choosing it is NOT documented by ONNX Runtime Web, so the navigator.gpu
-// check below is unverified against official docs and is wrapped so that anything it throws falls
-// back to WASM rather than failing the page.
-
-import * as ort from "/ort/ort.webgpu.min.mjs";
+// Plain WASM only. WebGPU was dropped: measured at p95 365 ms against WASM's 83 ms
+// for a 500-character message, and its runtime (ort-wasm-simd-threaded.jsep.wasm,
+// 29.5 MB against 14.8 MB) pushes the download over the 200 MB limit.
+import * as ort from "/ort/ort.min.mjs";
 import { combine, decide, sigmoid, windowsFor } from "/src/score.mjs";
 import { decideTfidf, scoreTfidf } from "/src/tfidf.mjs";
 
 const which = new URLSearchParams(location.search).get("dtype") ?? "q8";
 const state = { backend: "none", loadMs: null, error: null, threads: null, isolated: crossOriginIsolated };
 
-async function hasWebGPU() {
-  try {
-    if (!navigator.gpu) return false;
-    const adapter = await navigator.gpu.requestAdapter();
-    return Boolean(adapter);
-  } catch {
-    return false; // unverified API; never let it break the page
-  }
-}
 
 async function buildTokenizer(detector) {
   // Transformers.js reads tokenizer.json; the ids must match Python's exactly (limit 4).
@@ -52,15 +42,11 @@ async function start() {
     state.thresholds = detector.thresholds;
 
     ort.env.wasm.wasmPaths = "/ort/";
-    const webgpu = await hasWebGPU();
-    const providers = webgpu ? ["webgpu", "wasm"] : ["wasm"];
-    state.hasWebGPU = webgpu;
-
     state.session = await ort.InferenceSession.create(`/model/${which}/model.onnx`, {
-      executionProviders: providers,
+      executionProviders: ["wasm"],  // the documented default CPU provider
       graphOptimizationLevel: "all",
     });
-    state.backend = webgpu ? "webgpu" : "wasm";
+    state.backend = "wasm";
     state.threads = ort.env.wasm.numThreads;
 
     const built = await buildTokenizer({ special: detector.special });
@@ -120,8 +106,7 @@ window.zeroinject = {
   whenReady: () => started,
 
   ready: () => ({ backend: state.backend, loadMs: state.loadMs, error: state.error,
-                  hasWebGPU: Boolean(state.hasWebGPU), threads: state.threads,
-                  isolated: state.isolated }),
+                  threads: state.threads, isolated: state.isolated }),
 
   tokenize: async (text) => {
     if (!state.tokenizer) return null;
