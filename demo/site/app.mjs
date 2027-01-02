@@ -61,7 +61,24 @@ function addTurn(who, label, text) {
   turn.append(name, bubble);
   el("chat").append(turn);
   el("reset").classList.remove("hidden");
+  showNewest();
   return turn;
+}
+
+/** The newest message is the one worth reading, so keep the chat scrolled to it. */
+function showNewest() {
+  const chat = el("chat");
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/** One line until there is more to show, then up to four; the rest of the window is messages. */
+function grow(box) {
+  const style = getComputedStyle(box);
+  const frame = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  const inside = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const tallest = parseFloat(style.lineHeight) * 4 + inside + frame;
+  box.style.height = "auto";
+  box.style.height = `${Math.min(box.scrollHeight + frame, tallest)}px`;
 }
 
 /**
@@ -136,6 +153,7 @@ function handle(text) {
     addTurn("shop", "Automatic reply", SAFE_REPLY);
     state.last = "BLOCK";
     placePanel(turn, true);
+    showNewest();
     return;
   }
 
@@ -154,6 +172,7 @@ function handle(text) {
     addTurn("shop", "Automatic reply", SAFE_REPLY);
     state.last = "BLOCK";
     placePanel(turn, true);
+    showNewest();
     return;
   }
 
@@ -166,6 +185,7 @@ function handle(text) {
   addTurn("shop", allowed ? "Shop bot" : "Automatic reply",
           allowed ? answerFor(text) : SAFE_REPLY);
   placePanel(turn, true);
+  showNewest();
 }
 
 /** The group an example belongs in comes from its live result, never from a label in the file. */
@@ -231,6 +251,7 @@ function countUp() {
   const used = el("message").value.length;
   el("counter").textContent = `${format.format(used)} / ${format.format(2000)}`;
   el("counter").classList.toggle("is-full", used >= 2000);
+  grow(el("message"));
 }
 
 function usable() {

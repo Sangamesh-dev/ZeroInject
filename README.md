@@ -4,7 +4,7 @@
   <img src="docs/brand/logo-on-light.svg" alt="ZeroInject" width="360" />
 </picture>
 
-# ZeroInject Shield
+# ZeroInject
 
 Prompt injection defense middleware for LLM-powered applications.
 

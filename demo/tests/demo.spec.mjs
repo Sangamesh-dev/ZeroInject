@@ -69,11 +69,16 @@ test.describe("the public demo", () => {
     expect(policy).not.toContain("report-uri");
   });
 
-  test("no element carries an inline style attribute", async ({ page }) => {
+  test("no element carries an inline style attribute the page wrote itself", async ({ page }) => {
     await open(page);
     await send(page, "Where is my order?");
-    const offenders = await page.evaluate(() =>
-      [...document.querySelectorAll("[style]")].map((e) => `${e.tagName}.${e.className}`));
+    // The message box sizes itself to its own content, so the script sets its height through the
+    // CSSOM. CSP checks style attributes in markup and <style> blocks, not element.style, and the
+    // clean-console test above is what proves the policy is never tripped. Nothing else may
+    // carry one: an inline style in the markup would need style-src 'unsafe-inline'.
+    const offenders = await page.evaluate(() => [...document.querySelectorAll("[style]")]
+      .filter((e) => !(e.id === "message" && e.style.length === 1 && e.style.height))
+      .map((e) => `${e.tagName}#${e.id}.${e.className} -> ${e.getAttribute("style")}`));
     expect(offenders, offenders.join(", ")).toEqual([]);
   });
 
@@ -773,5 +778,95 @@ test.describe("the public demo", () => {
       expect(Math.abs(drawn - natural), `${src} drawn ${drawn} against ${natural}`)
         .toBeLessThan(0.06);
     }
+  });
+
+  // --------------------------------------------------------- the last message stays in view
+  test("on a desktop the whole last reply is inside the visible chat area", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page);
+    for (let i = 0; i < 6; i += 1) await send(page, `Where is order ${i}?`);
+    await send(page, "What is your returns policy?");
+    const fit = await page.evaluate(() => {
+      const chat = document.querySelector("#chat");
+      const last = chat.lastElementChild.getBoundingClientRect();
+      const box = chat.getBoundingClientRect();
+      return { top: last.top - box.top, bottom: box.bottom - last.bottom,
+               height: last.height, visible: box.height };
+    });
+    expect(fit.height).toBeLessThanOrEqual(fit.visible);
+    expect(fit.top, "the last reply is cut off at the top").toBeGreaterThanOrEqual(-1);
+    expect(fit.bottom, "the last reply is cut off at the bottom").toBeGreaterThanOrEqual(-1);
+  });
+
+  test("the message box starts at one line and grows to four", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page);
+    const box = page.locator("#message");
+    const oneLine = await box.evaluate((el) => el.getBoundingClientRect().height);
+    expect(oneLine).toBeLessThan(52);
+
+    await box.fill("one\ntwo\nthree\nfour");
+    const four = await box.evaluate((el) => el.getBoundingClientRect().height);
+    expect(four, "four lines should be visible").toBeGreaterThan(oneLine + 30);
+
+    await box.fill("one\ntwo\nthree\nfour\nfive\nsix\nseven\neight");
+    const many = await box.evaluate((el) => el.getBoundingClientRect().height);
+    expect(many, "it must stop growing at four lines").toBeLessThanOrEqual(four + 2);
+    const chatFull = await page.locator("#chat").evaluate((el) => el.clientHeight);
+
+    // The space the box gives up belongs to the messages, and most of the window is messages.
+    await box.fill("");
+    const chatRest = await page.locator("#chat").evaluate((el) => el.clientHeight);
+    expect(chatRest - chatFull, "the messages should get the space back").toBeGreaterThan(50);
+    const composer = await page.locator("#composer").evaluate((el) => el.clientHeight);
+    expect(chatRest, "the messages deserve more of the window than the box does")
+      .toBeGreaterThan(composer);
+  });
+
+  // ------------------------------------------------------------- the phone's row of examples
+  for (const width of [390, 360]) {
+    test(`on a ${width}px phone the examples are one row, one chip high`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page);
+      const row = await page.evaluate(() => {
+        const box = document.querySelector("#examples");
+        const chips = [...document.querySelectorAll("[data-example]")];
+        const tops = chips.map((c) => Math.round(c.getBoundingClientRect().top));
+        const main = document.querySelector("main");
+        return {
+          height: box.getBoundingClientRect().height,
+          rows: new Set(tops).size,
+          chip: chips[0].getBoundingClientRect().height,
+          firstLeft: chips[0].getBoundingClientRect().left,
+          pageLeft: main.getBoundingClientRect().left
+            + parseFloat(getComputedStyle(main).paddingLeft),
+        };
+      });
+      expect(row.rows, "every chip on one line").toBe(1);
+      expect(row.height).toBeLessThan(80);
+      expect(row.height, "no taller than one chip").toBeLessThan(row.chip + 12);
+      expect(Math.abs(row.firstLeft - row.pageLeft),
+        "the first chip should line up with the page margin").toBeLessThanOrEqual(1);
+    });
+  }
+
+  test("the mark is centred with the Security check heading", async ({ page }) => {
+    await open(page);
+    const gap = await page.evaluate(() => {
+      const heading = document.querySelector("#panel-heading");
+      const mark = heading.querySelector(".mark").getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const words = [...heading.childNodes]
+        .filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+      range.selectNodeContents(words[0]);
+      const text = range.getBoundingClientRect();
+      return {
+        mark: mark.top + mark.height / 2,
+        text: text.top + text.height / 2,
+      };
+    });
+    expect(Math.abs(gap.mark - gap.text),
+      "the mark's middle should meet the words' middle").toBeLessThanOrEqual(2);
   });
 });
