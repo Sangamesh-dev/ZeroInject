@@ -1,0 +1,31 @@
+{
+ "after_cap": 4244,
+ "after_near_copies": 4153,
+ "built": 12720,
+ "by_origin": {
+  "claude_wrapped": 40,
+  "gandalf": 525,
+  "in_the_wild": 338,
+  "jackhhao": 386,
+  "neuralchemy": 518,
+  "wambosec": 216
+ },
+ "by_shape": {
+  "both sides": 442,
+  "in a list": 433,
+  "question after": 682,
+  "question before": 2311,
+  "run on": 187,
+  "written harmless": 58,
+  "written split": 40
+ },
+ "dev_rows": 1268,
+ "dev_wrapped": 365,
+ "existing_attacks": 1667,
+ "existing_attacks_over_window": 282,
+ "final_sets_compared": true,
+ "forty_percent": 4563,
+ "training_rows": 11407,
+ "twenty_percent": 2281,
+ "window": 256
+}
