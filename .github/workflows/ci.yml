@@ -180,4 +180,4 @@ jobs:
         # weights, which are 172 MB and up and are never committed, so it would skip, not pass.
         run: |
           npx playwright install --with-deps chromium
-          npx playwright test tests/demo.spec.mjs
+          npx playwright test tests/demo.spec.mjs --reporter=github
