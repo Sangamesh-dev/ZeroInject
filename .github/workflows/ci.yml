@@ -180,4 +180,14 @@ jobs:
         # weights, which are 172 MB and up and are never committed, so it would skip, not pass.
         run: |
           npx playwright install --with-deps chromium
-          npx playwright test tests/demo.spec.mjs --reporter=github
+          set +e
+          FORCE_COLOR=0 npx playwright test tests/demo.spec.mjs --reporter=line > browser.log 2>&1
+          code=$?
+          set -e
+          cat browser.log
+          if [ "$code" -ne 0 ]; then
+            # On the check run, so a failure can be read without opening the log.
+            echo "::error::$(grep -hE '^ +[0-9]+\) |Error: |Expected|Received|expect\(' browser.log \
+              | head -40 | cut -c1-160 | tr '\n' '|')"
+            exit 1
+          fi
