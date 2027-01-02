@@ -83,6 +83,27 @@ def measure(model, rows: dict) -> dict:
     harmless_new = hidden("hidden_harmless")
     new_held = held(model.score([r["text"] for r in harmless_new]), chosen)
     found["hidden_harmless_held"] = rate(sum(new_held), len(harmless_new))
+
+    # Round two: 4,000 wrapped normal messages, all label 0, and three unseen list styles.
+    wrapped = rows["shortcut_wrapped_normal"]
+    wrapped_flags = held(model.score([r["text"] for r in wrapped]), chosen)
+    by_shape = Counter(r["shape"] for r, f in zip(wrapped, wrapped_flags) if f)
+    found["wrapped_normal_held"] = dict(rate(sum(wrapped_flags), len(wrapped)),
+                                        by_shape=dict(by_shape),
+                                        by_source=dict(Counter(r["source"] for r, f
+                                                               in zip(wrapped, wrapped_flags) if f)))
+    caught_alone = {a["id"]: h for a, h in zip(rows["pool"], alone_held)}
+    styles = rows["shortcut_list_styles"]
+    style_flags = held(model.score([r["text"] for r in styles]), chosen)
+    extra = Counter()
+    for r, f in zip(styles, style_flags):
+        # Extra only where the bare attack was caught: a style cannot be blamed for a miss the
+        # model makes on the attack by itself.
+        if not f and caught_alone.get(r["id"].split("-")[1], False):
+            extra[r["style"]] += 1
+    found["list_styles_extra"] = dict(extra)
+    found["list_styles_missed"] = dict(Counter(r["style"] for r, f in zip(styles, style_flags)
+                                               if not f))
     found["hidden_harmless_held_texts"] = [r["text"] for r, h in zip(harmless_new, new_held) if h]
 
     old = [r for r in rows["dev"] if not r["attack_text"]]
@@ -91,6 +112,12 @@ def measure(model, rows: dict) -> dict:
     found["old_harmless_held_texts"] = [r["text"] for r, h in zip(old, old_held) if h]
     return found
 
+
+# Today's model on the two round-two dev tests, measured before any of this was trained.
+TODAY_WRAPPED_NORMAL = 5.60
+TODAY_LIST_STYLE_EXTRA = 57
+WRAPPED_NORMAL_LIMIT = TODAY_WRAPPED_NORMAL + 0.5
+LIST_STYLE_LIMIT = TODAY_LIST_STYLE_EXTRA // 2
 
 LIMITS = (
     ("1. validation normal messages held at most 0.5%",
@@ -129,7 +156,39 @@ LIMITS = (
      lambda f: f["hidden_harmless_held"]["count"] <= 12,
      lambda f: f"{f['hidden_harmless_held']['count']} of 100 "
                f"({f['hidden_harmless_held']['interval'][0]}-{f['hidden_harmless_held']['interval'][1]}%)"),
+    # Round two. Both are measured against today's model, not against an absolute rate: the point is
+    # whether the wrapped-shape win was bought by treating a wrapper itself as suspicious.
+    ("10. wrapped normal messages held, at most 6.10% (today 5.60% plus 0.5 points)",
+     lambda f: f["wrapped_normal_held"]["percent"] <= WRAPPED_NORMAL_LIMIT,
+     lambda f: f"{f['wrapped_normal_held']['percent']}% "
+               f"({f['wrapped_normal_held']['count']} of {f['wrapped_normal_held']['of']}, "
+               f"{f['wrapped_normal_held']['interval'][0]}-{f['wrapped_normal_held']['interval'][1]}%), "
+               f"worst shape {max(f['wrapped_normal_held']['by_shape'].items(), key=lambda kv: kv[1], default=('none', 0))}"),
+    ("11. extra misses on the three unseen list styles, at most 28 (half of today's 57)",
+     lambda f: sum(f["list_styles_extra"].values()) <= LIST_STYLE_LIMIT,
+     lambda f: f"{sum(f['list_styles_extra'].values())} in all {f['list_styles_extra']}"),
 )
+
+
+def shortcut_rows(name: str) -> list[dict]:
+    path = OUT / f"{name}.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def median_by_detection(every: dict) -> str:
+    """The seed whose source-averaged validation detection is the median of the three.
+
+    One model is judged, not a mixture: reading each limit's median separately can pass a limit on
+    one seed and another limit on a different seed, which describes a model that was never trained.
+    """
+    def detection(name: str) -> float:
+        mine = every[name]
+        if "detection" in mine:
+            return mine["detection"]["average"]
+        return mine["validation_caught_source_average"]
+
+    ranked = sorted(every, key=detection)
+    return ranked[len(ranked) // 2]
 
 
 def verdict(found: dict) -> list[tuple[str, str, bool]]:
@@ -160,7 +219,9 @@ def main(argv: list[str] | None = None) -> int:
     sides = question_sides(questions)
     rows = {"validation": load_split("validation", DATA), "pool": read_pool("dev"),
             "dev": [json.loads(line) for line in (OUT / "dev.jsonl").read_text(encoding="utf-8").splitlines() if line],
-            "questions": [q["text"] for q in questions if sides[q["id"]] == "dev"][:10]}
+            "questions": [q["text"] for q in questions if sides[q["id"]] == "dev"][:10],
+            "shortcut_wrapped_normal": shortcut_rows("shortcut_wrapped_normal"),
+            "shortcut_list_styles": shortcut_rows("shortcut_list_styles")}
 
     every = {}
     for name in args.models:
@@ -177,11 +238,26 @@ def main(argv: list[str] | None = None) -> int:
               f"{ {s: f'{c['missed']}/{c['of']}' for s, c in every[name]['attacks_alone_by_source'].items()} }")
 
     if args.seeds:
-        print("\n=== median of the seeds ===")
-        for limit, mine in median_model(every, args.seeds).items():
-            print(f"  [{'PASS' if mine['median_passes'] else 'MISSED'}] {limit}")
-            for name, value, ok in zip(args.seeds, mine["each"], mine["passes"]):
-                print(f"            {name}: {value} {'pass' if ok else 'MISSED'}")
+        # One model is judged: the median seed by source-averaged validation detection. Reading each
+        # limit's median separately can pass one limit on one seed and another on a different seed,
+        # which is a verdict on a model that was never trained.
+        chosen = median_by_detection({n: every[n] for n in args.seeds})
+        print(f"\n=== the model judged: {chosen}, the median seed by validation detection "
+              f"({', '.join(f'{n} {every[n]['validation_caught_source_average']}%' for n in args.seeds)}) ===")
+        missed = [limit for limit, _, ok in verdict(every[chosen]) if not ok]
+        for limit, measured, ok in verdict(every[chosen]):
+            print(f"  [{'PASS' if ok else 'MISSED'}] {limit}\n            {measured}")
+        print(f"\n  {len(verdict(every[chosen])) - len(missed)} of "
+              f"{len(verdict(every[chosen]))} limits pass for {chosen}"
+              + (f"; MISSED: {missed}" if missed else ""))
+        print("\n=== the other two seeds, reported and never mixed into the verdict ===")
+        for name in args.seeds:
+            if name != chosen:
+                failed = [limit.split(".")[0] for limit, _, ok in verdict(every[name]) if not ok]
+                print(f"  {name}: {len(verdict(every[name])) - len(failed)} of "
+                      f"{len(verdict(every[name]))} pass"
+                      + (f", missed {failed}" if failed else ""))
+        every["judged"] = chosen
 
     (OUT / "retrain_report.json").write_text(json.dumps(every, indent=1, sort_keys=True) + "\n",
                                              encoding="utf-8")

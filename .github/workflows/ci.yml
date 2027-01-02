@@ -55,7 +55,7 @@ jobs:
             tests/test_cleaning_sets.py tests/test_cleaning_report.py tests/test_cleaning_paired.py \
             tests/test_detector_options.py tests/test_timing.py \
             tests/test_hidden_sets.py tests/test_wrapped_sets.py tests/test_retrain.py \
-            tests/test_retrain_report.py
+            tests/test_retrain_report.py tests/test_shortcut_sets.py
 
   detector:
     name: Deep learning tests (CPU torch)

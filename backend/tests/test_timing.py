@@ -55,3 +55,19 @@ def test_the_median_repeat_is_reported_not_the_best():
 def test_a_message_that_was_not_measured_in_every_repeat_is_an_error():
     with pytest.raises(ValueError, match="repeat"):
         timing.summarise({("A", 0): [10.0, 20.0]}, ["A"], repeats=3)
+
+
+def test_the_cpu_run_reports_the_median_repeat_not_the_best():
+    """Same rule as the GPU run: the best repeat is the one with the quietest machine."""
+    import inspect
+
+    source = inspect.getsource(timing.cpu_main)
+    assert "statistics.median" in source
+    assert "min(" not in source, "a min over repeats reports the luckiest run"
+
+
+def test_the_cpu_run_warms_up_on_the_longest_message():
+    import inspect
+
+    source = inspect.getsource(timing.cpu_main)
+    assert "longest" in source and "max(texts, key=len)" in source

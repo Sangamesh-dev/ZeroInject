@@ -68,7 +68,7 @@ def median_of(entries: list[dict], key: str) -> float:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["amounts", "seeds"])
+    parser.add_argument("stage", choices=["amounts", "seeds", "round2"])
     args = parser.parse_args(argv)
 
     from dl import deberta
@@ -96,6 +96,29 @@ def main(argv: list[str] | None = None) -> int:
         chosen = winner(results())
         print(f"\nwinner on the wrapped dev split: {chosen['fraction']:.0%} "
               f"({chosen['history']['dev_average_precision']:.4f})")
+    elif args.stage == "round2":
+        # Same setting and the same amount as round one's winner, three seeds, no sweep. The amount
+        # is whatever the rebuilt file holds: the stricter cap leaves fewer rows than 40% would ask
+        # for, and the count is reported as built rather than padded.
+        for seed in SEEDS:
+            rows, dev, added, weights = training_rows(0.4)
+            share = sum(r["label"] for r in rows) / len(rows)
+            print(f"\nseed {seed}: {len(rows)} rows ({added} wrapped, {share:.1%} attacks), "
+                  f"dev {len(dev)}", flush=True)
+            started = time.perf_counter()
+            model, history = deberta.fit(rows, dev, settings, seed=seed, weights=weights)
+            name = f"round2-seed{seed}"
+            model.save(MODELS / name)
+            record({"stage": "round2", "run": name, "fraction": 0.4, "added": added,
+                    "rows": len(rows), "seed": seed, "settings": settings, "history": history,
+                    "minutes": round((time.perf_counter() - started) / 60, 1),
+                    "model": f"dl/models/{name}"})
+            print(f"  dev average precision {history['dev_average_precision']:.4f}", flush=True)
+            del model
+        mine = [e for e in results() if e["stage"] == "round2"]
+        print(f"\nthree seeds, median dev average precision "
+              f"{median_of(mine, 'dev_average_precision'):.4f} "
+              f"(all: {[round(e['history']['dev_average_precision'], 4) for e in mine]})")
     else:
         chosen = winner(results())
         print(f"winner: {chosen['fraction']:.0%} new rows ({chosen['added']} rows)", flush=True)

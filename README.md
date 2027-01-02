@@ -394,7 +394,7 @@ python -m ml.build     # rebuild the splits. Writes data/manifest.json and data/
 python -m eval.run     # train and evaluate on validation. Writes data/results.json
 ```
 
-[docs/label-policy.md](./docs/label-policy.md) defines what counts as an attack. The final test sets are locked. They open only with `--final`, and every use is written to `data/final_uses.log`. They have not been opened yet.
+[docs/label-policy.md](./docs/label-policy.md) defines what counts as an attack. The final test sets are locked. They open only with `--final`, and every use is written to `data/final_uses.log`. **The final test has not been run.** The log now holds eight lines, two rounds of four, and all eight are from the near-copy check that the retrain's training data has to pass: the four files were read to compare their text against the new rows, which is a text comparison only. No model has scored a final row, no threshold was chosen on one, and no number in this repository comes from them.
 
 ### How the validation labels were cleaned
 
@@ -606,6 +606,35 @@ float from 0 to 1.
 **That repository's own config asks for float16.** transformers 5 honours it, so the first sweep
 trained in fp16, Adam turned the weights to NaN within three steps, and all five settings scored
 exactly the dev base rate of 0.1427. The loader now forces float32 and refuses anything else.
+
+### Week 7, round two: the wrapper shortcut, proved and half refuted
+
+The first retrain's training data had three defects, found by counting its rows: 2,072 of its 2,130
+wrapped normal rows were `bitext` and none came from the other six normal sources, all 433 of its
+training lists opened with the same words the dev measurement uses, and the origin cap had emptied
+the later shapes (1,140 "question before" attacks against 93 "run on"). Two new dev tests were
+written to price that: 1,000 validation normal messages spread evenly over all seven normal sources
+and wrapped four ways (4,000 rows, all harmless), and the same public attacks in three list styles no
+training row uses.
+
+The tests split the question. On the unseen list styles the retrained models still removed almost all
+of the advantage a list gives an attacker, so **the detection win generalises** and is not one
+memorised opening. But they held two to three times as many ordinary wrapped messages as today's
+model, worst in lists, so **the false positives were real**.
+
+Round two fixed all three defects and trained three fresh seeds. The model judged is the median seed
+by validation detection, and **one model is judged against all eleven limits** rather than a median
+taken limit by limit, which could describe a model that was never trained. It passes seven of eleven.
+Wrapping an attack has almost stopped working (extra misses 17/46/18 down to 2/2/2), but **the fix
+did not move the false positives**: wrapped normal messages held 10.82% against today's 5.60%, barely
+better than round one's 11.77% on the same seed. So the over-flagging is not caused by the bitext
+monoculture or the shared list opening; this round does not say what causes it. Plain attacks are
+still worse than today (23 of 400 against 14), and the judged seed lost ground on the split attacks.
+Four limits missed, none adjusted, **nothing promoted** -- the live detector is still
+`deberta-2-seed0`. On CPU, where the API actually runs, the judged model is 29.4 ms p50 and 127.2 ms
+p95 over the 464 dev messages: inside the 150 ms budget, with little room.
+
+Full numbers, all three seeds and both new dev tests: [docs/retrain-plan.md](./docs/retrain-plan.md).
 
 ---
 

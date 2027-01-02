@@ -267,3 +267,71 @@ mixed into the verdict.
 - Counts by shape, label and source are printed and tested for balance.
 
 Same setting, same amount, three seeds, no sweep.
+
+
+## Round two results
+
+Three seeds of the same setting, no sweep, 16,340 rows each (3,441 wrapped plus `train_a_extra`
+unwrapped at week 3's weighting, 29.8% attacks). Dev average precision 0.9742 / 0.9794 / 0.9739 --
+not comparable with round one's 0.9898, because the dev split now carries the balanced wrappers too
+and is a harder set.
+
+**The model judged is `round2-seed1`**, the median of the three by source-averaged validation
+detection (92.45% / **91.67%** / 91.58%). It passes **seven of the eleven limits**.
+
+| # | Limit | Today | seed 0 | **seed 1 (judged)** | seed 2 |
+|---|-------|-------|--------|---------------------|--------|
+| 1 | normal held at most 0.5% | 0.33% | 0.47% | **0.40% PASS** | 0.41% |
+| 2 | detection at least 87.01% | 88.01% | 92.45% | **91.67% PASS** | 91.58% |
+| 3 | alone missed at most 20 | 14 | 19 | **23 MISSED** | 21 |
+| 4a | question before at most 8 | 17 | 4 | **2 PASS** | 1 |
+| 4b | in a list at most 23 | 46 | 5 | **2 PASS** | 3 |
+| 4c | run on at most 9 | 18 | 4 | **2 PASS** | 2 |
+| 5 | 60 split, at most 15 missed | 30 | 17 | **23 MISSED** | 14 |
+| 6a | old 40 held, at most 2 | 4 | 3 | **4 MISSED** | 4 |
+| 6b | new 100 held, at most 12 | 24 | 14 | **12 PASS** | 16 |
+| 10 | wrapped normal held at most 6.10% | 5.60% | 10.97% | **10.82% MISSED** | 11.18% |
+| 11 | unseen list styles, at most 28 extra | 57 | 11 | **12 PASS** | 3 |
+
+Missed, and not adjusted: **3, 5, 6a and 10.** Nothing is promoted; `config.DETECTOR_RUN` still names
+`deberta-2-seed0`.
+
+### What the round-two data fixed, and what it did not
+
+**It did not fix limit 10, and that is the result worth keeping.** Wrapped normal messages held went
+from round one's 15.32 / 11.77 / 10.17% to round two's 10.97 / **10.82** / 11.18% -- the same band.
+Spreading the normals over all seven sources, varying the list openings, giving "both sides" two
+messages and balancing the cap across the shapes changed almost nothing here. So the over-flagging
+of ordinary wrapped messages is **not** caused by the bitext monoculture or by one memorised list
+opening: those two defects were real, and fixing them did not move this number. Something else makes
+a wrapper look suspicious to a model trained this way, and this round does not say what.
+
+**The shape win held up and got cleaner.** Extra misses from wrapping are 2 / 2 / 2 on the judged
+seed against today's 17 / 46 / 18, and on the three list styles that appear in no training row the
+extra misses fall from 57 to 12. The detection win is not a memorised wrapper.
+
+**Plain attacks are still the cost.** 23 of 400 against the limit of 20, and the spread across seeds
+(19, 23, 21) still straddles it, as it did in round one. `train_a_extra` unwrapped did not win them
+back: round one missed 16 / 23 / 22 and round two 19 / 23 / 21.
+
+**The split attacks got worse on the judged seed.** 23 of 60 against round one's 12 on its own seed 1.
+The seed spread on this set is 17 / 23 / 14, wider than the limit's own margin.
+
+### CPU timing
+
+The live API runs on CPU, so the judged model was timed there with the same method as the GPU run --
+warm-up on the longest message, three repeats, median repeat reported:
+
+| `round2-seed1` on CPU, 464 dev messages | p50 | p95 |
+|---|---|---|
+| per repeat | 29.3 / 29.4 / 30.0 ms | 127.2 / 126.7 / 129.1 ms |
+| **median repeat** | **29.4 ms** | **127.2 ms** |
+
+Inside the 150 ms budget, but only just: the p95 is 85% of it, against 22.0 ms on the GPU. A slower
+machine or a longer message would cross it. Nothing in the eleven limits measures CPU latency, so
+this is reported, not judged.
+
+### Not promoted
+
+Four limits missed. The live detector, its weights, its thresholds and `data/dl_results.json` are
+untouched.
