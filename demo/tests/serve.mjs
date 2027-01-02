@@ -12,6 +12,9 @@ const TYPES = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/ja
 
 // Where each URL prefix is allowed to read from. Anything outside these is refused.
 const ROUTES = [
+  // The public demo, served exactly as GitHub Pages would: its own folder, nothing above it.
+  ["/demo/", join(ROOT, "site")],
+  ["/site/", join(ROOT, "site")],
   ["/model/", join(REPO, "data", "browser")],
   ["/ort/", join(ROOT, "node_modules", "onnxruntime-web", "dist")],
   ["/tf/", join(ROOT, "node_modules", "@huggingface", "transformers", "dist")],

@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: /browser\.spec\.mjs/,
+  testMatch: /(browser|demo)\.spec\.mjs/,
   timeout: 15 * 60 * 1000, // a 568 MB model over a local server, plus a cold WASM start
   fullyParallel: false,
   workers: 1,

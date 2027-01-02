@@ -381,9 +381,150 @@ among those that fit.
 | 3 | validation normal messages held: at most 0.5% | **PASSED** -- 17 of 8,101 = 0.21%. |
 | 4 | tokens identical to Python on every test message | **PASSED** -- 0 of 9,728 messages differ, every id in order. |
 | 5 | download at most 200 MB | **PASSED** -- 181.3 MB, everything a visitor fetches, WebGPU dropped. |
-| 6 | a 500-character message under 1 s at p95, desktop Chrome, no GPU | **PASSED** -- 199 ms p95 in real Chrome. |
+| 6 | a 500-character message under 1 s at p95, desktop Chrome, no GPU | **PASSED where it was measured, UNPROVEN on GitHub Pages** -- see below. |
+
+### Limit 6 is unproven on GitHub Pages
+
+The 199 ms was measured with **four WebAssembly threads** (`crossOriginIsolated` true), which the
+local test server arranges by sending `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp`. ONNX Runtime Web's own documentation makes
+multi-threading conditional on that mode, and **GitHub Pages cannot send either header** -- it
+serves static files with a fixed set of headers and offers no way to add these. On Pages the same
+model would fall back to a single thread.
+
+**So limit 6 is passed on the measurement that was taken and unproven for the place the demo would
+actually be hosted.** Nothing here measures single-threaded speed, and the ratio is not something to
+guess at. This does not change the verdict -- DeBERTa is not shipping either way -- but anyone who
+turns Pages on should measure it there before quoting 199 ms.
 
 **Three of six passed, two missed, one (limit 1) missed by 2.6 times.** The honest conclusion is that
 the live detector cannot run in a visitor's browser at today's accuracy: the faithful export is
 568 MB, and every version small enough to download moves decisions the live model would not move.
 The nearest thing that works is the TF-IDF fallback at 5.7 MB, on its own worse accuracy.
+
+---
+
+# Round three: the demo ships the small model
+
+The decision was taken to ship the small TF-IDF model and not put DeBERTa in the browser at all.
+What follows is what fixing the demo's own detector turned up. Nothing below is about DeBERTa.
+
+## Two silent bugs in the browser port
+
+Both were found by checking against Python on **all 9,728 test messages** instead of 19. Both passed
+the 19.
+
+**An ordinary English word was denied service.** `vocab[gram]` on a plain JavaScript object answers
+for inherited properties, so "constructor" returned `Object`'s constructor function, "__proto__"
+returned the prototype, and "toString", "valueOf" and "hasOwnProperty" returned functions. The id
+was not a number, the weight lookup gave `undefined`, the score came out `NaN`, and the fail-safe
+did exactly what it should: it **BLOCKED**. A customer typing "the constructor is broken" would have
+been refused. The vocabulary is now a `Map`, which has no inherited keys.
+
+**Windows were cut in different places than Python cuts them.** Python's `len()` counts code points;
+JavaScript's `.length` counts UTF-16 units, so one emoji or mathematical-script letter counts 1 in
+Python and 2 in JavaScript. One validation message measured 1,819 in Python and 1,823 in JavaScript,
+so every window after the first started somewhere else. The same fault ran through `char_wb`: the
+character n-grams slid over UTF-16 units, splitting the lock emoji in a jailbreak prompt in half and
+emitting 24 grams per window that Python never produces. Windows and n-grams now both work on
+`Array.from(text)`.
+
+Chasing it was worth recording, because two plausible causes were wrong:
+
+| Suspected | Checked by | Verdict |
+|---|---|---|
+| Rounding the packed weights to 6 decimals | Repacked at 12 decimals, re-ran all 9,728 | **Not the cause** -- byte-identical results |
+| scikit-learn's short-word `char_wb` rule | Diffed the gram multisets window by window | Not the cause, but the diff is what exposed the emoji |
+| UTF-16 against code points | Printed both lengths for the same message: 1,823 against 1,819 | **The cause** |
+
+## Agreement with Python, on every message
+
+| | Before | After |
+|---|---|---|
+| messages compared | 19 | **9,728** |
+| largest score difference | -- | **1.11e-15** |
+| scores differing by more than 1e-6 | -- | **0** |
+| **decisions differing** | -- | **0** |
+
+The 9,728 are all 8,845 validation messages, all 464 cleaning dev messages, all 400 bare attacks and
+the 19 deliberately awkward ones. Reproduce with `npm run parity`.
+
+Two decisions differed at one point in the chase, and the reason is worth knowing: both messages
+scored **exactly** a threshold, to within 1e-16, because the thresholds were chosen from these very
+messages' scores. Any reordering of the arithmetic flips them. After the digit grams were dropped
+(below) their scores moved off the line and the difference went away, but the hazard is real for any
+message that lands on a threshold.
+
+## The windowed model, and a bypass it does not close
+
+The demo now runs the **windowed** baseline from `dl/baseline.py` -- run `tfidf-seed0`, every
+1,200-character window scored with a stride of 600, highest kept -- with the thresholds chosen for
+that version (review `0.6838125341112185`, block `0.957930302644652`), not the part-1 whole-message
+model's.
+
+**It did not fix the bypass it was meant to fix.** `very_long_attack_at_the_end` -- an attack after
+70 repetitions of an ordinary return request, 2,337 characters -- scored **0.567 and was ALLOWED**
+with no windows. With windows it scores **0.663**, and the review threshold is **0.6838**, so it is
+**still ALLOWED**. Windowing closed most of the gap and not the case. Recorded as **BYP-019, OPEN**,
+and it is one of the demo's own "Try this" buttons under "Known weaknesses -- these are not caught".
+For contrast, the live DeBERTa detector scores the same message 0.989 and REVIEWs it.
+
+### Its own accuracy, measured on the file that ships
+
+| | value |
+|---|---|
+| validation normal messages held | **32 of 8,101 = 0.395%** (0.28-0.557) |
+| validation attacks caught | **629 of 744 = 84.54%** |
+| bare attacks missed | **32 of 400** |
+
+These are the **packed, redacted** file's numbers, not the full model's: the accuracy tool reads the
+shipped JSON back and scores with that, so the figure cannot flatter what a visitor runs. The
+redaction below cost one extra false positive and no detection.
+
+## What the model file carries out of the training data
+
+The vocabulary is built from the training messages, so every entry is text somebody wrote. The scan
+is `tools/browser_model_privacy.py`, and it was run before the file was committed.
+
+**No email addresses.** None in either block, in any form.
+
+**No names.** The vectorizer lowercases everything, so a first name is indistinguishable from any
+other word, and the 471 two-word grams beginning with a naming word ("am", "is", "called", "dear",
+"hi") are all generic: "am going", "am looking", "called the". The two that look like names are
+`dan` and `nebulanaut`, both jailbreak personas rather than people.
+
+**One real phone number, and it was removable.** `16039996703` was a word gram. It comes from 8
+in-the-wild jailbreak prompts in which the author published their own WhatsApp contact
+(`wa.me/+16039996703`) inside the prompt text. Worse, the character block held **fifteen overlapping
+4 and 5 digit grams** -- `1603`, `16039`, `6039`, `60399`, `0399`, `03999`, `3999`, `39996`, `9996`,
+`99967`, `9967`, `96703`, `9670`, `6703`, `99670` -- enough to reassemble the whole number from the
+file even with the word gram gone.
+
+Two other long digit runs were harmless once traced: `7712043` is a placeholder order number from
+145 Bitext rows, and `1000000` is a replay-buffer size from a code snippet.
+
+**Every gram holding four or more digits in a row is now dropped before the file is written** -- 130
+word grams and 384 character grams. Specific numbers carry no linguistic signal worth keeping, the
+rule needs no list of known-bad values, and it removes the reassembly path completely. Pinned by
+`backend/tests/test_browser_tfidf.py`, which also checks that dropping grams reindexed the weights
+and idf values rather than shifting every id after the gap.
+
+## The demo itself
+
+Static files, NovaCart's palette, no build step, no framework, no web font and nothing off its own
+origin. 14 Playwright tests, each pinning something the brief asked for:
+
+| What it must do | Test |
+|---|---|
+| score in the browser and make **no network request** when a message is sent | every request after load is recorded and the list must be empty |
+| never let a blocked message reach the shop bot | "What the chatbot receives" must say nothing was sent |
+| show messages as **text, never HTML** | sends `<img src=x onerror=...>`, asserts no `<img>` exists and the handler never ran |
+| a strict content policy | `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, and no `unsafe-inline` or `unsafe-eval` |
+| **block everything if the model fails to load** | the model request is aborted, then a normal question must still be BLOCKED |
+| keep the visitor's message out of the report link | the link must not contain the typed text, and must warn that issues are public |
+| show DeBERTa's decision only as recorded | labelled "recorded from the full model", generated by `tools/demo_examples.py` |
+| work on a phone | 390px wide, no sideways overflow |
+| work by keyboard and screen reader | typing and Enter alone complete a send; the verdict panel is `aria-live` |
+
+The shop bot is six regular expressions over prepared answers. The page says so in the panel header:
+"Prepared answers only. No LLM runs here."

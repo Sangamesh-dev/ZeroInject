@@ -14,7 +14,7 @@
 // 29.5 MB against 14.8 MB) pushes the download over the 200 MB limit.
 import * as ort from "/ort/ort.min.mjs";
 import { combine, decide, sigmoid, windowsFor } from "/src/score.mjs";
-import { decideTfidf, scoreTfidf } from "/src/tfidf.mjs";
+import { decideTfidf, scoreTfidf } from "/site/tfidf.mjs";
 
 const which = new URLSearchParams(location.search).get("dtype") ?? "q8";
 const state = { backend: "none", loadMs: null, error: null, threads: null, isolated: crossOriginIsolated };
@@ -134,7 +134,7 @@ window.zeroinject = {
   loadTfidf: async () => {
     const began = performance.now();
     try {
-      state.tfidf = await fetch("/model/tfidf/model.json").then((r) => r.json());
+      state.tfidf = await fetch("/site/model/tfidf/model.json").then((r) => r.json());
       return { ok: true, loadMs: Math.round(performance.now() - began),
                weights: state.tfidf.weights.length };
     } catch (error) {

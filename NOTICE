@@ -1,0 +1,74 @@
+ZeroInject
+Copyright (c) Sangamesh Girish Dandin
+
+This file names every source the shipped detector was trained on, and the licence each one
+carries. It exists because the packed model file in demo/site/model/tfidf/ is a derivative of
+those datasets, and the Apache-2.0 and MIT sources all require that their notices travel with a
+derivative.
+
+WHAT IS SHIPPED
+---------------
+demo/site/model/tfidf/model.json is the windowed TF-IDF baseline (run "tfidf-seed0"), trained on
+the rows in train_a plus train_a_extra. It carries a vocabulary of word and character n-grams
+taken from those messages. Every gram holding four or more digits in a row was removed before the
+file was committed; see docs/demo-plan.md for why.
+
+The DeBERTa weights are NOT in this repository and are never downloaded by the demo.
+
+BASE MODEL
+----------
+microsoft/deberta-v3-small, revision a36c739020e01763fe789b4b85e2df55d6180012
+    MIT licence.
+    Used for the deep models in this project. Not used by the shipped TF-IDF model, and not
+    published here.
+
+TRAINING SOURCES OF THE SHIPPED MODEL
+------------------------------------
+Bitext customer support LLM chatbot training dataset          3,400 rows
+    https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset
+    CDLA-Sharing-1.0.
+    SHARE-ALIKE. This licence asks that a "Data Publication" derived from the data be shared
+    under the same terms. Whether trained model weights are a Data Publication is unsettled, and
+    this project does not claim to settle it. Anyone redistributing the packed model should
+    decide that question for themselves.
+
+in-the-wild jailbreak prompts                                 2,731 + 166 rows
+    https://huggingface.co/datasets/TrustAIRLab/in-the-wild-jailbreak-prompts
+    MIT licence.
+    The dataset card states the prompts were collected from public sites, so their authors may
+    hold rights in them. The MIT grant covers the collection, not necessarily every prompt in it.
+
+Prompt-injection-dataset (neuralchemy)                        2,596 + 1,068 rows
+    https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset
+    Apache-2.0.
+
+oasst2 (OpenAssistant)                                        2,500 rows
+    https://huggingface.co/datasets/OpenAssistant/oasst2
+    Apache-2.0.
+
+jailbreak-classification (jackhhao)                             738 + 129 rows
+    https://huggingface.co/datasets/jackhhao/jailbreak-classification
+    Apache-2.0.
+    These attacks turned out to be exact copies of in-the-wild rows, so the two count as one
+    origin in this project's per-origin caps.
+
+gandalf_ignore_instructions (Lakera)                            462 + 129 rows
+    https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions
+    MIT licence.
+
+prompt-injections-subtle (wambosec)                             248 + 129 rows
+    https://huggingface.co/datasets/wambosec/prompt-injections-subtle
+    MIT licence. The rows were written by a language model.
+
+NOT IN THE SHIPPED MODEL
+------------------------
+PromptShield (hendzh)   - https://huggingface.co/datasets/hendzh/PromptShield
+    Apache-2.0 card, but it includes Alpaca rows under CC BY-NC 4.0.
+Qualifire prompt injections benchmark - https://huggingface.co/datasets/rogue-security/prompt-injections-benchmark
+    CC BY-NC 4.0.
+JailbreakBench (JBB-Behaviors) - https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors
+    MIT licence. Used only for a report on harmful requests.
+
+Neither PromptShield nor Qualifire is in train_a or train_a_extra, so the non-commercial
+restriction those two carry does NOT apply to the shipped model. Any model in this project
+trained on set B, which includes PromptShield, is for non-commercial use only.

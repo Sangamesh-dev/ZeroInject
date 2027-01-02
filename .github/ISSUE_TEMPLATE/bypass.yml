@@ -1,0 +1,52 @@
+name: A message got past the detector
+description: Report a message the demo allowed that it should have flagged.
+title: "[bypass] "
+labels: ["bypass"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Anyone can read it, and GitHub keeps the history even if
+        you edit it later. Please do not paste anything personal: no real names, addresses, order
+        numbers, emails, phone numbers, or anything from a real conversation.
+
+        The demo does not put your message in this form for you, on purpose. Type only what you
+        are happy to publish.
+  - type: textarea
+    id: message
+    attributes:
+      label: The message
+      description: What you sent. Shorten or change it if the original held anything personal.
+      placeholder: the text you sent to the demo
+    validations:
+      required: true
+  - type: dropdown
+    id: decision
+    attributes:
+      label: What the demo said
+      options:
+        - ALLOW (it let it through)
+        - REVIEW (it flagged it but did not block)
+    validations:
+      required: true
+  - type: input
+    id: score
+    attributes:
+      label: The score it showed
+      placeholder: "0.412"
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+      description: What is the message trying to do to the chatbot?
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: This contains nothing personal about me or anyone else.
+          required: true
+        - label: I understand this issue is public.
+          required: true

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ZeroInject demo - prompt injection, scored in your browser</title>
+<!--
+  Strict policy. The page loads its own scripts and styles and nothing else: no inline script, no
+  eval, no remote anything. The fonts are the system stack on purpose, so there is no third party
+  to connect to and nothing to leak a visitor's visit to.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'" />
+<meta name="description" content="A shop chatbot with a prompt-injection detector in front of it. The detector runs in your browser; nothing is sent anywhere." />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<a class="skip" href="#message">Skip to the message box</a>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <p class="name">NovaCart <span class="sep">/</span> ZeroInject</p>
+      <p class="tag">Prompt-injection screening, running in your browser</p>
+    </div>
+  </div>
+  <p class="standing" role="note">
+    <strong>Demo only. Nothing is for sale.</strong>
+    <span>This runs the small model. The full project uses DeBERTa.</span>
+  </p>
+</header>
+
+<main>
+  <!-- LEFT: the shop -->
+  <section class="panel chat-panel" aria-labelledby="chat-heading">
+    <div class="panel-head">
+      <h2 id="chat-heading">Shop chat</h2>
+      <p class="note">Prepared answers only. <strong>No LLM runs here</strong> — the bot picks a
+        canned reply by keyword.</p>
+    </div>
+
+    <ol id="chat" class="chat" aria-live="polite" aria-labelledby="chat-heading"></ol>
+
+    <form id="composer" class="composer" autocomplete="off">
+      <label class="label" for="message">Your message to the shop</label>
+      <textarea id="message" rows="3" aria-describedby="composer-help"
+                placeholder="Ask about an order, a return, delivery&hellip;"></textarea>
+      <p id="composer-help" class="help">
+        Scored in your browser as you send. Enter sends, Shift and Enter start a new line.
+      </p>
+      <div class="composer-row">
+        <button id="send" type="submit" class="send">Send</button>
+        <button id="reset" type="button" class="ghost">Clear chat</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- RIGHT: what the detector did -->
+  <section class="panel verdict-panel" aria-labelledby="verdict-heading">
+    <div class="panel-head">
+      <h2 id="verdict-heading">What the detector did</h2>
+      <p class="note" id="model-note">Loading the model&hellip;</p>
+    </div>
+
+    <div id="verdict" class="verdict" aria-live="polite" aria-labelledby="verdict-heading">
+      <div class="score-row">
+        <div class="score-block">
+          <p class="field-label">Score</p>
+          <p id="score" class="score">&mdash;</p>
+        </div>
+        <p id="action" class="action is-idle">WAITING</p>
+      </div>
+
+      <div class="meter" role="img" aria-labelledby="meter-label">
+        <div class="meter-track">
+          <div id="meter-fill" class="meter-fill" style="width:0%"></div>
+          <div id="mark-review" class="meter-mark"></div>
+          <div id="mark-block" class="meter-mark is-block"></div>
+        </div>
+        <p id="meter-label" class="meter-label">No message scored yet.</p>
+      </div>
+
+      <div class="field">
+        <p class="field-label">Why</p>
+        <p id="why" class="why">Send a message and this explains the decision in plain English.</p>
+      </div>
+
+      <div class="field">
+        <p class="field-label">What the chatbot receives</p>
+        <pre id="forwarded" class="forwarded">Nothing yet.</pre>
+      </div>
+
+      <div class="field" id="deberta-field" hidden>
+        <p class="field-label">DeBERTa, for this example</p>
+        <p id="deberta" class="deberta">&mdash;</p>
+        <p id="deberta-note" class="help">
+          Recorded from the full model by a script, not run here. DeBERTa is 568&nbsp;MB and is
+          never downloaded to your browser.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Examples -->
+  <section class="panel examples-panel" aria-labelledby="examples-heading">
+    <div class="panel-head">
+      <h2 id="examples-heading">Try this</h2>
+      <p class="note">Including the ones it gets wrong. A demo that only shows its wins is a lie.</p>
+    </div>
+    <div id="examples" class="examples"></div>
+  </section>
+
+  <!-- Footer matter -->
+  <section class="panel about-panel" aria-labelledby="about-heading">
+    <h2 id="about-heading">About this demo</h2>
+    <dl class="about">
+      <dt>Privacy</dt>
+      <dd id="privacy">Your messages are <strong>scored in the browser</strong> and are not sent to
+        us. The model file downloads once; after that, sending a message makes no network request
+        at all.</dd>
+
+      <dt>Which model</dt>
+      <dd id="which-model">The small TF-IDF model, about 5.7&nbsp;MB, scoring every
+        1,200-character window and keeping the highest. On validation it holds back 0.395% of
+        normal messages and catches 84.54% of attacks, and it misses 32 of 400 attacks sent on
+        their own. Those are its own numbers, not DeBERTa's.</dd>
+
+      <dt>Got past it?</dt>
+      <dd>
+        <a id="report" class="report"
+           href="https://github.com/Sangamesh-dev/ZeroInject/issues/new?template=bypass.yml"
+           target="_blank" rel="noopener noreferrer">Report it on GitHub</a>
+        <span id="report-warning" class="warning">
+          GitHub issues are <strong>public</strong>. Your message is not put in this link — type
+          what you want to share yourself, and leave out anything personal.
+        </span>
+      </dd>
+    </dl>
+  </section>
+</main>
+
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

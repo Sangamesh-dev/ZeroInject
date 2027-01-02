@@ -23,6 +23,7 @@ ZeroInject Shield sits between user input and your AI backend. It scores every m
 - [Tests](#tests)
 - [Data and Baseline Model](#data-and-baseline-model)
 - [Deep Learning Detectors](#deep-learning-detectors)
+- [The Public Demo](#the-public-demo)
 - [v1 Resources](#v1-resources)
 - [Troubleshooting](#troubleshooting)
 
@@ -678,6 +679,81 @@ headline improvement cannot quietly ship a regression beside it.
    real or noise.
 3. Find out why the judged seed lost ground on the split attacks (23 of 60, against 12 on the same
    seed in round one) while two other seeds did not.
+
+---
+
+## The Public Demo
+
+A static page with a shop chatbot on one side and, on the other, the score, the decision, a
+plain-English explanation and exactly what the chatbot would receive. The detector runs **in the
+visitor's browser**: no message is sent anywhere, and after the model file has loaded, sending a
+message makes no network request at all.
+
+**It runs the small TF-IDF model, not DeBERTa.** That is a deliberate decision, not a shortcut:
+DeBERTa's smallest browser-ready export that keeps its decisions is 181 MB and moves 1.278% of them,
+against a 0.5% limit. The whole measurement is in [docs/demo-plan.md](./docs/demo-plan.md). The page
+says which model it runs, in writing, at the top.
+
+The demo's own accuracy, measured on the file that is committed: **0.395%** of validation normal
+messages held, **84.54%** of validation attacks caught, and **32 of 400** bare attacks missed. Its
+"Try this" buttons include three attacks it does **not** catch, labelled as such.
+
+### Build and run it
+
+The model file the demo needs is committed, so a fresh clone needs nothing else. Node 20 or newer:
+
+```bash
+cd demo
+npm ci
+npm run demo
+```
+
+Then open **http://127.0.0.1:8123/demo/**. There is no build step: the site is static files under
+`demo/site/`, and `npm run demo` only serves them.
+
+| Command | What it does |
+|---|---|
+| `npm run demo` | Serves the demo at `http://127.0.0.1:8123/demo/` |
+| `npm test` | The scoring logic and the TF-IDF port, 19 tests, no browser |
+| `npm run browser` | Playwright: the demo and the DeBERTa feasibility page in real Chromium |
+| `npm run parity` | Compares JavaScript against Python on all 9,728 test messages |
+
+`npm run browser` needs browsers installed once: `npx playwright install chromium`. `npm run parity`
+needs reference files that `backend/tools/browser_tfidf_parity.py` and `browser_tokens.py` write,
+and those need `data/dl`, so it only works in a checkout that has trained models.
+
+### Rebuilding the model file
+
+Only needed if the baseline is retrained. From `backend/`, with `venv-dl` active:
+
+```bash
+python -m tools.browser_tfidf            # packs data/dl/models/tfidf-seed0 into demo/site/model/
+python -m tools.browser_tfidf_accuracy   # its own accuracy, measured on the packed file
+python -m tools.browser_model_privacy    # what the vocabulary carries out of the training data
+python -m tools.demo_examples            # records both models' decisions for the Try this buttons
+```
+
+`tools.browser_tfidf` **drops every vocabulary entry holding four or more digits in a row** before
+it writes the file — 130 word grams and 384 character grams. The vocabulary is built from the
+training messages, and one jailbreak author published their own phone number inside 8 of them; the
+character block held fifteen overlapping fragments that reassembled it. `backend/tests/test_browser_tfidf.py`
+fails if a digit run ever comes back. No email address and no real personal name was found; the full
+scan is in [docs/demo-plan.md](./docs/demo-plan.md).
+
+**No DeBERTa weights are committed**, and the demo never downloads them. `tools.demo_examples` runs
+the real DeBERTa once, locally, and writes only its score and decision for the 15 example messages
+into `demo/site/examples.json`, labelled on the page as "recorded from the full model".
+
+[NOTICE](./NOTICE) names every dataset the shipped model was trained on and the licence each one
+carries.
+
+### Publishing
+
+[.github/workflows/pages.yml](./.github/workflows/pages.yml) builds the site, checks it in a real
+browser and uploads it as a Pages artifact. It is **manual only and has no deploy job**: nothing is
+published until someone adds one on purpose. Before anyone does, read "Limit 6 is unproven on GitHub
+Pages" in the plan — the speed figures were measured with cross-origin isolation headers that GitHub
+Pages cannot send.
 
 ---
 

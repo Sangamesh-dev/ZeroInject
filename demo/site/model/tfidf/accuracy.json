@@ -1,0 +1,26 @@
+{
+ "thresholds": {
+  "review": 0.6838125341112185,
+  "block": 0.957930302644652
+ },
+ "model": "tfidf-seed0 as packed for the browser (windowed TF-IDF, 1200 characters, stride 600, highest, digit grams dropped)",
+ "validation_normal_held": {
+  "count": 32,
+  "of": 8101,
+  "percent": 0.395,
+  "interval": [
+   0.28,
+   0.557
+  ]
+ },
+ "validation_attacks_caught": {
+  "count": 629,
+  "of": 744,
+  "percent": 84.54
+ },
+ "attacks_alone_missed": {
+  "count": 32,
+  "of": 400
+ },
+ "cleaning_dev_scores": 464
+}

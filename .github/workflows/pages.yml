@@ -1,0 +1,74 @@
+# The public demo, built and checked for GitHub Pages.
+#
+# MANUAL ONLY, and it does NOT publish. There is deliberately no deploy-pages job here: this
+# workflow assembles the site, proves it works in a real browser, and uploads it as a Pages
+# artifact. Publishing it needs someone to add a deploy job and turn Pages on, on purpose.
+#
+# Before anyone does that, read "Limit 6 is unproven on GitHub Pages" in docs/demo-plan.md: the
+# speed measurement used four WebAssembly threads, which needs cross-origin isolation headers that
+# GitHub Pages cannot send.
+name: Demo site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check the demo site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, runs on node24
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7, runs on node24
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: demo/package-lock.json
+
+      - name: Install
+        working-directory: demo
+        run: npm ci
+
+      - name: The model the demo needs is committed
+        run: |
+          test -f demo/site/model/tfidf/model.json
+          echo "model.json is $(stat -c%s demo/site/model/tfidf/model.json) bytes"
+
+      - name: The site asks for nothing off its own origin
+        # A demo that scores in the browser must not quietly fetch a font, a script or an analytics
+        # beacon. Anything absolute in the site's own files fails this.
+        run: |
+          if grep -rnE '(src|href)="https?://' demo/site/ --include=*.html --include=*.mjs --include=*.css; then
+            echo "::error::the site references an absolute URL"; exit 1
+          fi
+          echo "no off-origin references"
+
+      - name: Scoring logic and the TF-IDF port
+        working-directory: demo
+        run: npm test
+
+      - name: The demo in a real browser
+        working-directory: demo
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test tests/demo.spec.mjs
+
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b  # v4
+        with:
+          path: demo/site
+
+      - name: Say plainly that nothing was published
+        run: |
+          echo "### Built, checked and uploaded. NOT published." >> $GITHUB_STEP_SUMMARY
+          echo "This workflow has no deploy job on purpose. See docs/demo-plan.md." >> $GITHUB_STEP_SUMMARY
