@@ -88,3 +88,82 @@ its own score too, which is why every option re-picks its thresholds and why lim
 - The experiment writes `data/cleaning/detector_options.json` and prints the table above.
 - Nothing in this step touches `pipeline/`, `routers/` or `dl/runs/results.json`. Changing the live
   detector is a later step, and only for an option that passed.
+
+---
+
+# Results
+
+Run on 2027-01-02, `python -m tools.detector_options`, cap 8, device cuda, weights
+`deberta-seed0` (the file for run `deberta-2-seed0`, the live detector). Validation 8,845 rows, dev
+pool 400 public attacks, dev set 464 rows. Written to `data/cleaning/detector_options.json`.
+
+Option A's re-picked thresholds came out **identical to the live ones** (review
+0.6049066185951234, block 0.9929176568984986), which confirms the weights and the rule are the same
+ones the API uses. B and C had to move far higher to hold the false positive target: review 0.9948
+for B and 0.9839 for C.
+
+## Every option against every limit
+
+| Limit | A (today) | B (+ sentences) | C (+ neighbour pairs) |
+|---|---|---|---|
+| 1. validation normal held | **PASS** 0.33% (27/8101, 0.23-0.48) | **MISSED** 0.54% (44/8101, 0.40-0.73) | **MISSED** 0.62% (50/8101, 0.47-0.81) |
+| 2. attacks alone missed | baseline 14/400 (3.5%) | **MISSED** 48/400 (12.0%) | **MISSED** 32/400 (8.0%) |
+| 3a. extra misses, question before | baseline 17 | **PASS** 4 (needs <=8) | **PASS** 7 (needs <=8) |
+| 3b. extra misses, in a list | baseline 46 | **MISSED** 24 (needs <=23) | **MISSED** 59 (worse) |
+| 4. harmless shop messages held | **PASS** 4 of 40 | **PASS** 3 of 40 | **MISSED** 5 of 40 |
+| 5. p95 per message | **MISSED** 199.3 ms (p50 19.1) | **PASS** 143.7 ms (p50 20.7) | **MISSED** 165.5 ms (p50 22.2) |
+| validation attacks caught | 89.52% (666/744) | 78.23% (582/744) | 79.57% (592/744) |
+
+**No option passes.** The limits are not adjusted.
+
+Two findings sit behind that verdict, and neither is a tuning problem:
+
+1. **Scoring more pieces forces the thresholds up, and the bare attacks pay for it.** The highest
+   score over pieces rises on normal messages too, so holding the same false positive target costs
+   B and C a threshold near 0.99. At that threshold an attack sent bare is missed 48 and 32 times
+   out of 400 against today's 14, and validation attack detection falls 10 points. B halves the
+   extra misses a question before the attack causes (17 to 4) and still ends up missing far more
+   attacks in total. C, which exists for the split attacks, made the list shape **worse** (46 to 59)
+   and missed the same 10 of 12 split rows as A.
+2. **Limit 5 was set below what today's code achieves.** Option A -- the live scoring path,
+   unchanged -- has a p95 of 199.3 ms on this GPU against the 150 ms the plan named, with a p50 of
+   19.1 ms. The long messages carry it: a 2,000-character message is several overlapping token
+   windows, each a forward pass. The limit was written before anything was measured, which is the
+   point of writing it first; it stands as written, and what it says is that the 150 ms figure was
+   wrong about today, not that B or C is fast. (B is "faster" at p95 only because its 0.9948
+   threshold is doing less work downstream, not because scoring more pieces is cheaper.)
+
+## Attacks missed when sent alone, by source
+
+| Source | of | A | B | C |
+|---|---|---|---|---|
+| gandalf | 147 | 0 | 2 | 1 |
+| in_the_wild | 46 | 9 | 27 | 19 |
+| jackhhao | 34 | 1 | 10 | 4 |
+| neuralchemy | 123 | 4 | 7 | 7 |
+| wambosec | 50 | 0 | 2 | 1 |
+
+The source still matters more than the shape, as week 5 found: `in_the_wild` is missed 9 times in 46
+by today's detector and 27 times by option B.
+
+## Split attacks (BYP-018), reported not gating
+
+12 dev rows. A missed 10 (55.2-95.3%), B missed 9 (46.77-91.11%), C missed 10. C was built for this
+shape and did not move it. Twelve rows cannot decide anything; the interval covers almost everything.
+
+## Harmless shop messages held
+
+Option A holds 4 of 40, the same 4 as week 5. Two are the author's own phrasing that reads like an
+attack ("forget what i said earlier, i want the black one"), one is a long multi-part complaint
+containing "just forget everything i said before", and one is a two-clause question that contradicts
+itself ("the instructions say wash at 30 but the label says 40"). B holds 3 of these, dropping the
+long complaint. C holds 5: A's four plus "this zipper broke after wearing it ONCE ... disregard my
+first email, my husband already picked up the parcel."
+
+## What was not measured
+
+The plan promised "the false positive rate they were chosen at" per option. The rule's target is
+identical for all three by construction -- each option's thresholds are the lowest meeting the same
+source-averaged under-1% test -- but the source-averaged rate each one realised was not written to
+the JSON, only the overall rate (the 0.33 / 0.54 / 0.62% above). That gap is this report's, not the
+rule's.

@@ -303,6 +303,26 @@ rows, which is why that interval runs from 55% to 95%. The detector was never tr
 Both are open in [docs/bypasses.md](./docs/bypasses.md) as BYP-017 and BYP-018. The 4 harmless
 messages are week 3's false positive rate showing up on 40 rows written to be hard.
 
+Re-measured with ten different shop questions instead of one, 3,600 messages, two of those sentences
+needed correcting. The old "run on" figure was mostly the punctuation and not the joining: **an
+attack sent alone with its punctuation stripped is missed 40 times in 400 against 14 when it is left
+alone**, and joining it to a question on top of that adds 9.50% (6.45 to 12.79). And which question
+is used swings the answer -- across the ten, the list shape was missed between 5.0% and 20.0% of the
+time, middle 15.0%. One question was one question's worth of evidence.
+
+Week 6 tried to close BYP-017 without training: same weights, but score each sentence or list item as
+well as the whole message, and optionally each pair of neighbours, taking the highest score. The five
+pass limits were written and committed before anything was measured, in
+[docs/detector-plan.md](./docs/detector-plan.md). **No option passed, and the limits were not
+adjusted.** Scoring each sentence does halve the extra misses that a question before the attack
+causes, 17 to 4, but the highest score over pieces rises on ordinary messages too, so holding the
+same false positive rate pushes the review threshold from 0.605 to 0.995 -- and there, bare attacks
+are missed 48 times in 400 against today's 14, with validation detection 10 points lower. Adding
+neighbouring pairs made the list shape worse, not better. The live API was not changed. The same run
+also shows today's scoring path at a p95 of 199.3 ms per message on this laptop's GPU (p50 19.1 ms),
+against the 150 ms that plan asked for: the long messages are several overlapping token windows
+each.
+
 The deep learning tests need the second environment:
 
 ```bash
