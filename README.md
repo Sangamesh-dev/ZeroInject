@@ -326,6 +326,21 @@ Re-timed properly (warm-up on the longest message, options interleaved message b
 repeats, idle GPU), the p95 per message is **A 17.2 ms, C 20.5 ms, B 22.0 ms**, so all three are
 well inside the 150 ms the plan asked for and the earlier 199 / 144 / 166 ms figures are replaced.
 
+Week 7 retrained instead of rescoring: the same setting and the same `train_a`, plus 4,153 rows built
+after the dev split in which attacks are wrapped in ordinary shop messages -- and **ordinary shop
+messages are wrapped in exactly the same shapes, in equal numbers**, so the shape cannot predict the
+label. Two amounts were tried, the larger won on the wrapped dev split, and three seeds of it were
+measured against nine limits fixed beforehand in [docs/retrain-plan.md](./docs/retrain-plan.md).
+**Seven of the nine pass on the median of three seeds; two are missed, and they were not adjusted, so
+nothing was promoted and the API still serves `deberta-2-seed0`.** Wrapping an attack barely works
+against the new models -- the extra misses a wrapper buys fall from 17 to 1 for a question before the
+attack, 46 to 1 for a list and 18 to 0 for running on -- and the split attacks that read as harmless
+sentence by sentence are missed half as often (30 of 60 to 15). The two failures are the price: bare
+attacks are missed a little more often (14 of 400 to a median of 22, against a limit of 20), and 3 of
+the old 40 harmless messages are still held against a limit of 2. Two new dev sets, written for this
+project and never trained on, carry these measurements: 60 split attacks and 100 harmless shop
+messages that sound suspicious, of which today's detector holds 24.
+
 The deep learning tests need the second environment:
 
 ```bash
