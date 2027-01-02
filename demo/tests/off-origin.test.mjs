@@ -76,6 +76,22 @@ test("an import split over several lines is still rejected", () => {
   assert.deepEqual(found("a.mjs", js), ["https://esm.example.com/multi.js"]);
 });
 
+test("an unquoted address is rejected", () => {
+  // HTML allows src=https://x with no quotes, and a checker that only reads quoted values would
+  // wave it through.
+  assert.deepEqual(found("a.html", "<script src=https://cdn.example.com/bare.js></script>"),
+    ["https://cdn.example.com/bare.js"]);
+  assert.deepEqual(found("a.html", "<img src=//cdn.example.com/bare.png alt=x />"),
+    ["//cdn.example.com/bare.png"]);
+  assert.deepEqual(found("a.html", "<link rel=stylesheet href=https://cdn.example.com/bare.css>"),
+    ["https://cdn.example.com/bare.css"]);
+  assert.deepEqual(found("a.html", "<script\n  defer\n  src=https://cdn.example.com/split.js\n></script>"),
+    ["https://cdn.example.com/split.js"]);
+  // An unquoted link is still only a link.
+  assert.deepEqual(found("a.html", "<a href=https://github.com/owner/repo>code</a>"), []);
+  assert.deepEqual(found("a.html", "<img src=./mark.svg alt=x />"), []);
+});
+
 test("a protocol-relative address is rejected", () => {
   assert.deepEqual(found("a.html", '<script src="//cdn.example.com/x.js"></script>'),
     ["//cdn.example.com/x.js"]);
@@ -112,6 +128,17 @@ test("it reports where the problem is", () => {
   assert.equal(first.line, 3);
   assert.equal(first.what, "script src");
   assert.equal(first.file, "index.html");
+});
+
+test("an address named in a meta tag is not a load", () => {
+  // Open Graph and Twitter cards have to carry the site's full public address. The browser never
+  // fetches them; the crawler does, from its own machine.
+  const tags = [
+    '<meta property="og:image" content="https://example.com/social-preview.png" />',
+    '<meta property="og:url" content="https://example.com/" />',
+    '<meta name="twitter:image" content="https://example.com/social-preview.png" />',
+  ].join("\n");
+  assert.deepEqual(found("a.html", tags), []);
 });
 
 test("the site that ships asks for nothing off its own origin", () => {

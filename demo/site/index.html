@@ -13,6 +13,25 @@
 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <meta name="description" content="A shop chatbot with a prompt-injection detector in front of it. The detector runs in your browser and nothing is sent anywhere." />
+<!--
+  The preview card a chat app or a social site shows when the link is shared. These addresses have
+  to be whole, because the crawler fetches them from its own machine, not from the page. A meta
+  tag's content is never loaded by the browser, so the page still requests nothing but its own
+  files and the policy above is unchanged.
+-->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://sangamesh.is-a.dev/ZeroInject/" />
+<meta property="og:title" content="Can you trick this shop chatbot?" />
+<meta property="og:description" content="A shop chatbot with a prompt-injection detector in front of it. The detector runs in your browser and nothing is sent anywhere." />
+<meta property="og:image" content="https://sangamesh.is-a.dev/ZeroInject/social-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="ZeroInject: can you trick this shop chatbot?" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Can you trick this shop chatbot?" />
+<meta name="twitter:description" content="A shop chatbot with a prompt-injection detector in front of it. The detector runs in your browser and nothing is sent anywhere." />
+<meta name="twitter:image" content="https://sangamesh.is-a.dev/ZeroInject/social-preview.png" />
+<meta name="twitter:image:alt" content="ZeroInject: can you trick this shop chatbot?" />
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png" />
 <link rel="apple-touch-icon" href="./apple-touch-icon-180.png" />

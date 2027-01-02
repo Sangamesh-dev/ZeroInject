@@ -869,4 +869,29 @@ test.describe("the public demo", () => {
     expect(Math.abs(gap.mark - gap.text),
       "the mark's middle should meet the words' middle").toBeLessThanOrEqual(2);
   });
+
+  // --------------------------------------------------------------------- the shared preview
+  test("it carries a preview card addressed at the published site", async ({ page }) => {
+    await open(page);
+    const site = "https://sangamesh.is-a.dev/ZeroInject/";
+    const meta = await page.evaluate(() => Object.fromEntries(
+      [...document.querySelectorAll("meta[property], meta[name]")]
+        .map((m) => [m.getAttribute("property") ?? m.getAttribute("name"), m.getAttribute("content")])));
+
+    expect(meta["og:title"]).toBeTruthy();
+    expect(meta["og:description"]).toBeTruthy();
+    expect(meta["og:type"]).toBe("website");
+    expect(meta["og:url"]).toBe(site);
+    expect(meta["og:image"]).toBe(`${site}social-preview.png`);
+    expect(meta["twitter:card"]).toBe("summary_large_image");
+    expect(meta["twitter:image"]).toBe(`${site}social-preview.png`);
+    // A crawler fetches the image from its own machine, so the address must be whole.
+    for (const key of ["og:url", "og:image", "twitter:image"]) {
+      expect(meta[key], key).toMatch(/^https:\/\//);
+    }
+    // And the file it points at is committed, under the name the tag gives.
+    const answer = await page.request.get(new URL("./social-preview.png", page.url()).toString());
+    expect(answer.status()).toBe(200);
+    expect(answer.headers()["content-type"]).toContain("image/png");
+  });
 });

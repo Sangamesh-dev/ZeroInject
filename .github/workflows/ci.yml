@@ -145,8 +145,8 @@ jobs:
     # and those package names belong to a particular Ubuntu.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, runs on node24
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7, runs on node24
         with:
           node-version: "24"
           cache: npm
@@ -164,7 +164,8 @@ jobs:
                       demo/site/fonts/geist-mono-variable.woff2 demo/site/fonts/OFL.txt \
                       demo/site/favicon.svg demo/site/favicon-32.png \
                       demo/site/apple-touch-icon-180.png \
-                      demo/site/mark-on-light.svg demo/site/logo-on-light.svg; do
+                      demo/site/mark-on-light.svg demo/site/logo-on-light.svg \
+                      demo/site/social-preview.png; do
             test -f "$each" || { echo "::error::missing $each"; exit 1; }
           done
           echo "model.json is $(stat -c%s demo/site/model/tfidf/model.json) bytes"

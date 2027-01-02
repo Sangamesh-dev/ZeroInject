@@ -22,7 +22,9 @@ const ABSOLUTE = /^(?:https?:)?\/\//i;
 
 /** One tag, however many lines it is spread over, with its attributes kept whole. */
 const TAG = /<([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
-const ATTR = /([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+// HTML does not require quotes: src=https://x is valid, and a pattern that insisted on them
+// would wave exactly the address this check exists to catch straight through.
+const ATTR = /([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
 const LOADS = new Set(["src", "srcset", "poster"]);
 
 const BLOCK = (tag) => new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}\\s*>`, "gi");
@@ -74,7 +76,7 @@ function inTags(text, file) {
     ATTR.lastIndex = 0;
     for (let attr; (attr = ATTR.exec(tag[2])); ) {
       const key = attr[1].toLowerCase();
-      const value = attr[2] ?? attr[3] ?? "";
+      const value = attr[2] ?? attr[3] ?? attr[4] ?? "";
       // srcset is a list of candidates; each one is a load.
       const urls = key === "srcset" ? value.split(",").map((c) => c.trim().split(/\s+/)[0]) : [value];
       const loads = LOADS.has(key) || (key === "href" && name === "link");

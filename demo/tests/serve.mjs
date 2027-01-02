@@ -9,7 +9,10 @@ const REPO = resolve(ROOT, "..");
 const TYPES = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript",
   ".json": "application/json", ".wasm": "application/wasm", ".onnx": "application/octet-stream",
   ".mjs.map": "application/json", ".data": "application/octet-stream",
-  ".woff2": "font/woff2", ".css": "text/css", ".svg": "image/svg+xml", ".txt": "text/plain" };
+  ".woff2": "font/woff2", ".css": "text/css", ".svg": "image/svg+xml", ".txt": "text/plain",
+  // The icons and the preview card. Without this they went out as application/octet-stream, which
+  // browsers sniff their way past but a link crawler does not.
+  ".png": "image/png" };
 
 // Where each URL prefix is allowed to read from. Anything outside these is refused.
 const ROUTES = [
