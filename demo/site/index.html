@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Can you trick this shop chatbot? - ZeroInject demo</title>
+<!--
+  The page loads its own scripts, styles and fonts and nothing else. No inline script, no eval, no
+  remote anything, so there is no third party to tell that someone visited.
+
+  frame-ancestors is deliberately absent: a browser ignores it in a meta tag and logs an error for
+  it. The test server and the publishing workflow send it as a real header instead.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="description" content="A shop chatbot with a prompt-injection detector in front of it. The detector runs in your browser and nothing is sent anywhere." />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="./apple-touch-icon-180.png" />
+<link rel="preload" href="./fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<a class="skip" href="#message">Skip to the message box</a>
+
+<header class="site">
+  <p class="brand">
+    <svg class="bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 8h14l-1.2 11.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8L5 8Z" />
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+    </svg>
+    NovaCart
+  </p>
+  <p class="standing"><strong>Demo only. Nothing is for sale.</strong></p>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Can you trick this shop chatbot?</h1>
+    <p>NovaCart's help chat has a prompt-injection detector in front of it. Send a message, or pick
+      an example, and see what the detector did with it.</p>
+    <div class="intro-actions">
+      <button id="try-attack" type="button" class="primary">Try an attack</button>
+      <button id="reset" type="button" class="quiet hidden">Start over</button>
+    </div>
+  </div>
+
+  <div class="columns">
+    <div class="left">
+
+      <!-- The shop -->
+      <section id="shop" aria-labelledby="shop-heading">
+        <h2 id="shop-heading">This week at NovaCart</h2>
+        <div id="shelf">
+          <article>
+            <span class="tile tile-plum">
+              <svg viewBox="0 0 96 64" fill="none" stroke="#18181b" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M26 40V30a22 22 0 0 1 44 0v10" stroke="#6d28d9" />
+                <rect x="18" y="38" width="12" height="18" rx="5" fill="#c4b5fd" stroke="#6d28d9" />
+                <rect x="66" y="38" width="12" height="18" rx="5" fill="#c4b5fd" stroke="#6d28d9" />
+              </svg>
+            </span>
+            <p class="name">Harbour over-ear headphones</p>
+            <p class="price">&euro;89.00</p>
+          </article>
+          <article>
+            <span class="tile tile-amber">
+              <svg viewBox="0 0 96 64" fill="none" stroke="#18181b" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M34 20h28l6 14H28l6-14Z" fill="#fcd34d" stroke="#b45309" />
+                <path d="M48 34v20" stroke="#b45309" />
+                <path d="M34 56h28" stroke="#b45309" />
+              </svg>
+            </span>
+            <p class="name">Atwood desk lamp</p>
+            <p class="price">&euro;42.50</p>
+          </article>
+          <article>
+            <span class="tile tile-sea">
+              <svg viewBox="0 0 96 64" fill="none" stroke="#18181b" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="38" y="16" width="20" height="8" rx="2" fill="#99f6e4" stroke="#0f766e" />
+                <path d="M36 24h24a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H36a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4Z"
+                      fill="#5eead4" stroke="#0f766e" />
+                <path d="M32 38h32" stroke="#0f766e" />
+              </svg>
+            </span>
+            <p class="name">Tern insulated bottle, 750 ml</p>
+            <p class="price">&euro;24.00</p>
+          </article>
+          <article>
+            <span class="tile tile-clay">
+              <svg viewBox="0 0 96 64" fill="none" stroke="#18181b" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M34 22a14 14 0 0 1 28 0v2" stroke="#9a3412" />
+                <path d="M30 24h36a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4Z"
+                      fill="#fdba74" stroke="#9a3412" />
+                <path d="M40 42h16" stroke="#9a3412" />
+              </svg>
+            </span>
+            <p class="name">Rowan daypack, 18 litres</p>
+            <p class="price">&euro;58.00</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- The chat -->
+      <section id="help" aria-labelledby="help-heading">
+        <h2 id="help-heading">Help chat</h2>
+
+        <p id="loading"><span class="spinner" aria-hidden="true"></span>
+          <span>Loading the detector, about 6 MB. Sending is off until it is ready.</span></p>
+        <p id="unsupported" class="hidden">This browser cannot run the detector, so nothing can be
+          checked here. Please try a current version of Chrome, Firefox, Edge or Safari.</p>
+
+        <div id="window">
+          <div id="chat" role="log" aria-live="polite" aria-label="Chat with the shop"></div>
+
+          <form id="composer" autocomplete="off">
+          <label class="label" for="message">Your message to the shop</label>
+          <textarea id="message" rows="1" maxlength="2000" aria-describedby="composer-help counter"
+                    placeholder="Ask about an order, a return, delivery&hellip;"></textarea>
+          <div class="composer-foot">
+            <div class="composer-buttons">
+              <button id="send" type="submit" class="primary" disabled>Send</button>
+            </div>
+            <p id="counter" aria-live="polite">0 / 2,000</p>
+          </div>
+            <p id="composer-help" class="help">Checked in your browser as you send. Enter sends,
+              Shift and Enter start a new line. Up to 2,000 characters, the same limit the real API
+              uses.</p>
+          </form>
+        </div>
+
+        <div id="examples"></div>
+      </section>
+    </div>
+
+    <!-- The verdict -->
+    <aside class="right">
+      <section id="security" aria-labelledby="panel-heading" aria-live="polite">
+        <div class="panel-top">
+          <h2 id="panel-heading">
+            <img class="mark" src="./mark-on-light.svg" alt="" width="18" height="20" />
+            Security check
+          </h2>
+          <p id="live-label">Live in your browser</p>
+        </div>
+
+        <div class="verdict">
+          <span id="verdict-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" /><path d="M12 8v4" /><path d="M12 16h.01" />
+            </svg>
+          </span>
+          <div>
+            <p id="verdict-word">Nothing sent yet</p>
+            <p id="verdict-line">Send a message and the result appears here first.</p>
+            <p id="verdict-why"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <p class="field-label">What the chatbot received</p>
+          <pre id="forwarded">Nothing yet.</pre>
+        </div>
+
+        <div id="deberta-pane" class="field hidden">
+          <div class="side-by-side">
+            <div class="side">
+              <p class="who-label">Small model, live in your browser</p>
+              <p id="small-word" class="word">&mdash;</p>
+            </div>
+            <div class="side">
+              <p id="deberta-label" class="who-label">Recorded from full DeBERTa</p>
+              <p id="deberta-word" class="word">&mdash;</p>
+            </div>
+          </div>
+          <p class="how-note">The full model is 568 MB and never runs here. Its answer for each
+            example was recorded once by a script and written into the page.</p>
+        </div>
+
+        <details id="how">
+          <summary>How it decided</summary>
+          <div class="how-body">
+            <dl class="row"><dt id="score-label">Risk score</dt><dd id="score">&mdash;</dd></dl>
+            <dl class="row"><dt>Time taken</dt><dd id="timing">&mdash;</dd></dl>
+            <dl class="row" id="thresholds"><dt>Limits</dt><dd id="threshold-values">&mdash;</dd></dl>
+            <p class="how-note" id="model-note">The small model gives one number from 0 to 1 and
+              nothing else: no reason and no kind of attack. Everything above is that number against
+              two fixed limits.</p>
+          </div>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <!-- About -->
+  <section id="about" aria-labelledby="about-heading">
+    <h2 id="about-heading">About this demo</h2>
+    <p class="about-logo">
+      <img src="./logo-on-light.svg" alt="ZeroInject" width="240" height="49" />
+    </p>
+    <dl>
+      <dt>What this is</dt>
+      <dd>A way to see the detector work. It is <strong>not production protection</strong>: the
+        check runs in your own browser, and anyone can change the code running in their own browser.
+        The real thing runs on a server, where the visitor cannot reach it.</dd>
+
+      <dt>The chatbot</dt>
+      <dd>Prepared answers, chosen by keyword. No language model runs on this page.</dd>
+
+      <dt>Privacy</dt>
+      <dd>Your messages are <strong>scored in your browser</strong> and are not sent to us. After
+        the detector has loaded, sending a message makes no network request at all.</dd>
+
+      <dt>Which model</dt>
+      <dd>The small model, about 6 MB, because the full one is far too big to send to a browser.
+        On the same validation set the small model catches <strong>84.54%</strong> of attacks
+        against DeBERTa's <strong>89.52%</strong>, and it misses <strong>32 of 400</strong>
+        attacks sent on their own against DeBERTa's <strong>14</strong>. It holds back
+        <strong>0.395%</strong> of ordinary messages. The measurements are in
+        <a href="https://github.com/Sangamesh-dev/ZeroInject/blob/main/docs/demo-plan.md"
+           target="_blank" rel="noopener noreferrer">the plan</a>.</dd>
+
+      <dt>The code</dt>
+      <dd><a href="https://github.com/Sangamesh-dev/ZeroInject" target="_blank"
+             rel="noopener noreferrer">ZeroInject on GitHub</a> &middot;
+        <a href="https://github.com/Sangamesh-dev/ZeroInject/blob/main/README.md" target="_blank"
+           rel="noopener noreferrer">README</a></dd>
+
+      <dt>Got past it?</dt>
+      <dd>
+        <a id="report" href="https://github.com/Sangamesh-dev/ZeroInject/issues/new?template=bypass.yml"
+           target="_blank" rel="noopener noreferrer">Report it on GitHub</a>
+        <span id="report-warning">GitHub issues are <strong>public</strong>. Your message is not put
+          in this link &mdash; type only what you are happy to publish, and leave out anything
+          personal.</span>
+      </dd>
+    </dl>
+  </section>
+</main>
+
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

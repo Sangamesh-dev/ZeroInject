@@ -21,3 +21,10 @@ frontend-business/.env.local
 
 # superpowers execution workspace (scratch)
 .superpowers/
+
+# Browser feasibility test: converted weights, never committed (docs/demo-plan.md).
+data/browser/
+demo/node_modules/
+backend/venv-onnx/
+demo/test-results/
+demo/playwright-report/

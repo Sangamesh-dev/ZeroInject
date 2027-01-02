@@ -1,0 +1,18 @@
+{
+  "name": "zeroinject-browser-feasibility",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The public ZeroInject demo (static, runs the small TF-IDF model in the browser) and the browser feasibility test. See docs/demo-plan.md.",
+  "type": "module",
+  "scripts": {
+    "demo": "node tests/serve.mjs",
+    "test": "node --test tests/tokens.test.mjs tests/tfidf.test.mjs",
+    "browser": "playwright test",
+    "parity": "node tests/parity.mjs && node tests/tfidf-parity.mjs"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "4.4.0",
+    "@playwright/test": "1.57.0",
+    "onnxruntime-web": "1.31.1"
+  }
+}

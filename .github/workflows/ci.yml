@@ -55,7 +55,8 @@ jobs:
             tests/test_cleaning_sets.py tests/test_cleaning_report.py tests/test_cleaning_paired.py \
             tests/test_detector_options.py tests/test_timing.py \
             tests/test_hidden_sets.py tests/test_wrapped_sets.py tests/test_retrain.py \
-            tests/test_retrain_report.py tests/test_shortcut_sets.py
+            tests/test_retrain_report.py tests/test_shortcut_sets.py \
+            tests/test_browser_export.py tests/test_browser_compare.py
 
   detector:
     name: Deep learning tests (CPU torch)
@@ -134,3 +135,25 @@ jobs:
       - name: npm audit (NovaCart)
         working-directory: frontend-business
         run: npm audit --audit-level=high
+
+  demo:
+    name: Browser feasibility test (logic only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: demo/package-lock.json
+      - name: Install
+        working-directory: demo
+        run: npm ci
+      - name: Tests
+        working-directory: demo
+        # The scoring logic, the window plan and the TF-IDF port, against the fixtures Python wrote.
+        # The Playwright tests are not run here: they need the converted weights, which are 172 MB
+        # and up and are never committed, so they would skip rather than pass.
+        run: |
+          node --test tests/tokens.test.mjs
+          node --test tests/tfidf.test.mjs
