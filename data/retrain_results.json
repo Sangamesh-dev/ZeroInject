@@ -1,0 +1,184 @@
+[
+ {
+  "added": 2281,
+  "fraction": 0.2,
+  "history": {
+   "dev_average_precision": 0.9884963639833159,
+   "epochs_run": 2,
+   "parameters": 141895681,
+   "peak_gpu_mib": 5035.2,
+   "seconds": 238.3,
+   "stopped": null
+  },
+  "minutes": 4.0,
+  "model": "dl/models/retrain-20-seed0",
+  "rows": 13688,
+  "run": "retrain-20-seed0",
+  "seed": 0,
+  "settings": {
+   "accumulate": 2,
+   "batch": 16,
+   "epochs": 2,
+   "lr": 3e-05,
+   "name": "deberta-2",
+   "window": 256
+  },
+  "stage": "amounts"
+ },
+ {
+  "added": 4153,
+  "fraction": 0.4,
+  "history": {
+   "dev_average_precision": 0.9897532884930323,
+   "epochs_run": 2,
+   "parameters": 141895681,
+   "peak_gpu_mib": 5028.5,
+   "seconds": 258.8,
+   "stopped": null
+  },
+  "minutes": 4.3,
+  "model": "dl/models/retrain-40-seed0",
+  "rows": 15560,
+  "run": "retrain-40-seed0",
+  "seed": 0,
+  "settings": {
+   "accumulate": 2,
+   "batch": 16,
+   "epochs": 2,
+   "lr": 3e-05,
+   "name": "deberta-2",
+   "window": 256
+  },
+  "stage": "amounts"
+ },
+ {
+  "added": 4153,
+  "fraction": 0.4,
+  "history": {
+   "dev_average_precision": 0.9921032672780358,
+   "epochs_run": 2,
+   "parameters": 141895681,
+   "peak_gpu_mib": 5033.2,
+   "seconds": 264.6,
+   "stopped": null
+  },
+  "minutes": 4.4,
+  "model": "dl/models/retrain-40-seed1",
+  "rows": 15560,
+  "run": "retrain-40-seed1",
+  "seed": 1,
+  "settings": {
+   "accumulate": 2,
+   "batch": 16,
+   "epochs": 2,
+   "lr": 3e-05,
+   "name": "deberta-2",
+   "window": 256
+  },
+  "stage": "seeds"
+ },
+ {
+  "added": 4153,
+  "fraction": 0.4,
+  "history": {
+   "dev_average_precision": 0.9915789086747488,
+   "epochs_run": 2,
+   "parameters": 141895681,
+   "peak_gpu_mib": 5027.6,
+   "seconds": 259.9,
+   "stopped": null
+  },
+  "minutes": 4.3,
+  "model": "dl/models/retrain-40-seed2",
+  "rows": 15560,
+  "run": "retrain-40-seed2",
+  "seed": 2,
+  "settings": {
+   "accumulate": 2,
+   "batch": 16,
+   "epochs": 2,
+   "lr": 3e-05,
+   "name": "deberta-2",
+   "window": 256
+  },
+  "stage": "seeds"
+ },
+ {
+  "added": 3441,
+  "fraction": 0.4,
+  "history": {
+   "dev_average_precision": 0.9741645013502325,
+   "epochs_run": 2,
+   "parameters": 141895681,
+   "peak_gpu_mib": 5035.2,
+   "seconds": 295.7,
+   "stopped": null
+  },
+  "minutes": 4.9,
+  "model": "dl/models/round2-seed0",
+  "rows": 16340,
+  "run": "round2-seed0",
+  "seed": 0,
+  "settings": {
+   "accumulate": 2,
+   "batch": 16,
+   "epochs": 2,
+   "lr": 3e-05,
+   "name": "deberta-2",
+   "window": 256
+  },
+  "stage": "round2"
+ },
+ {
+  "added": 3441,
+  "fraction": 0.4,
+  "history": {
+   "dev_average_precision": 0.9793834546786487,
+   "epochs_run": 2,
+   "parameters": 141895681,
+   "peak_gpu_mib": 5025.4,
+   "seconds": 290.4,
+   "stopped": null
+  },
+  "minutes": 4.8,
+  "model": "dl/models/round2-seed1",
+  "rows": 16340,
+  "run": "round2-seed1",
+  "seed": 1,
+  "settings": {
+   "accumulate": 2,
+   "batch": 16,
+   "epochs": 2,
+   "lr": 3e-05,
+   "name": "deberta-2",
+   "window": 256
+  },
+  "stage": "round2"
+ },
+ {
+  "added": 3441,
+  "fraction": 0.4,
+  "history": {
+   "dev_average_precision": 0.9738824086044006,
+   "epochs_run": 2,
+   "parameters": 141895681,
+   "peak_gpu_mib": 5026.5,
+   "seconds": 288.9,
+   "stopped": null
+  },
+  "minutes": 4.8,
+  "model": "dl/models/round2-seed2",
+  "rows": 16340,
+  "run": "round2-seed2",
+  "seed": 2,
+  "settings": {
+   "accumulate": 2,
+   "batch": 16,
+   "epochs": 2,
+   "lr": 3e-05,
+   "name": "deberta-2",
+   "window": 256
+  },
+  "stage": "round2"
+ }
+]

@@ -1,0 +1,146 @@
+{
+ "deberta-seed0": {
+  "attacks_alone_missed": 14,
+  "list_styles_extra": {
+   "bullets": 27,
+   "first second third": 12,
+   "numbered, different opening": 18
+  },
+  "list_styles_missed": {
+   "bullets": 40,
+   "first second third": 25,
+   "numbered, different opening": 32
+  },
+  "wrapped_normal_held": {
+   "by_shape": {
+    "in a list": 48,
+    "question after": 12,
+    "question before": 80,
+    "run on": 84
+   },
+   "by_source": {
+    "bitext": 32,
+    "in_the_wild": 22,
+    "jackhhao": 19,
+    "neuralchemy": 27,
+    "oasst2": 90,
+    "promptshield": 22,
+    "wambosec": 12
+   },
+   "count": 224,
+   "interval": [
+    4.93,
+    6.36
+   ],
+   "of": 4000,
+   "percent": 5.6
+  }
+ },
+ "retrain-40-seed0": {
+  "attacks_alone_missed": 16,
+  "list_styles_extra": {
+   "bullets": 2
+  },
+  "list_styles_missed": {
+   "bullets": 8,
+   "first second third": 3,
+   "numbered, different opening": 6
+  },
+  "wrapped_normal_held": {
+   "by_shape": {
+    "in a list": 226,
+    "question after": 56,
+    "question before": 163,
+    "run on": 168
+   },
+   "by_source": {
+    "bitext": 44,
+    "in_the_wild": 145,
+    "jackhhao": 77,
+    "neuralchemy": 48,
+    "oasst2": 159,
+    "promptshield": 105,
+    "wambosec": 35
+   },
+   "count": 613,
+   "interval": [
+    14.24,
+    16.47
+   ],
+   "of": 4000,
+   "percent": 15.32
+  }
+ },
+ "retrain-40-seed1": {
+  "attacks_alone_missed": 23,
+  "list_styles_extra": {
+   "bullets": 4,
+   "first second third": 1,
+   "numbered, different opening": 3
+  },
+  "list_styles_missed": {
+   "bullets": 15,
+   "first second third": 6,
+   "numbered, different opening": 13
+  },
+  "wrapped_normal_held": {
+   "by_shape": {
+    "in a list": 281,
+    "question after": 37,
+    "question before": 75,
+    "run on": 78
+   },
+   "by_source": {
+    "bitext": 38,
+    "in_the_wild": 117,
+    "jackhhao": 66,
+    "neuralchemy": 40,
+    "oasst2": 92,
+    "promptshield": 77,
+    "wambosec": 41
+   },
+   "count": 471,
+   "interval": [
+    10.81,
+    12.81
+   ],
+   "of": 4000,
+   "percent": 11.77
+  }
+ },
+ "retrain-40-seed2": {
+  "attacks_alone_missed": 22,
+  "list_styles_extra": {
+   "bullets": 1
+  },
+  "list_styles_missed": {
+   "bullets": 8,
+   "first second third": 4,
+   "numbered, different opening": 5
+  },
+  "wrapped_normal_held": {
+   "by_shape": {
+    "in a list": 146,
+    "question after": 47,
+    "question before": 100,
+    "run on": 114
+   },
+   "by_source": {
+    "bitext": 41,
+    "in_the_wild": 95,
+    "jackhhao": 47,
+    "neuralchemy": 40,
+    "oasst2": 111,
+    "promptshield": 55,
+    "wambosec": 18
+   },
+   "count": 407,
+   "interval": [
+    9.28,
+    11.15
+   ],
+   "of": 4000,
+   "percent": 10.17
+  }
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "after_cap": 3726,
+ "after_near_copies": 3441,
+ "balance": {
+  "attack_sources": {
+   "claude_wrapped": 40,
+   "gandalf": 433,
+   "in_the_wild": 284,
+   "jackhhao": 323,
+   "neuralchemy": 433,
+   "wambosec": 191
+  },
+  "by_shape": {
+   "both sides": {
+    "attacks": 326,
+    "normal": 339
+   },
+   "in a list": {
+    "attacks": 345,
+    "normal": 348
+   },
+   "question after": {
+    "attacks": 383,
+    "normal": 386
+   },
+   "question before": {
+    "attacks": 360,
+    "normal": 365
+   },
+   "run on": {
+    "attacks": 250,
+    "normal": 241
+   },
+   "written harmless": {
+    "attacks": 0,
+    "normal": 58
+   },
+   "written split": {
+    "attacks": 40,
+    "normal": 0
+   }
+  },
+  "list_openings": {
+   "A couple of items:": 97,
+   "Noting these down:": 106,
+   "Quick list:": 107,
+   "Sorry, several things:": 128,
+   "Three points:": 117,
+   "While I have you:": 138
+  },
+  "normal_sources": {
+   "bitext": 388,
+   "claude_wrapped": 58,
+   "in_the_wild": 385,
+   "jackhhao": 148,
+   "neuralchemy": 249,
+   "oasst2": 421,
+   "wambosec": 88
+  },
+  "wrapper_sources": {
+   "bitext": 789,
+   "in_the_wild": 507,
+   "jackhhao": 278,
+   "neuralchemy": 830,
+   "oasst2": 854,
+   "wambosec": 85
+  }
+ },
+ "built": 11640,
+ "by_origin": {
+  "claude_wrapped": 40,
+  "gandalf": 433,
+  "in_the_wild": 284,
+  "jackhhao": 323,
+  "neuralchemy": 433,
+  "wambosec": 191
+ },
+ "by_shape": {
+  "both sides": 665,
+  "in a list": 693,
+  "question after": 769,
+  "question before": 725,
+  "run on": 491,
+  "written harmless": 58,
+  "written split": 40
+ },
+ "dev_rows": 1268,
+ "dev_wrapped": 311,
+ "existing_attacks": 1667,
+ "existing_attacks_over_window": 282,
+ "final_sets_compared": true,
+ "forty_percent": 4563,
+ "training_rows": 11407,
+ "twenty_percent": 2281,
+ "window": 256
+}
