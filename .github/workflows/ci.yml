@@ -137,7 +137,10 @@ jobs:
         run: npm audit --audit-level=high
 
   demo:
-    name: Browser feasibility test (logic only)
+    # Everything the Demo site workflow checks before it publishes, so a broken demo fails here,
+    # on the branch, instead of at the moment somebody tries to publish it. The one step not
+    # repeated is the Pages upload itself.
+    name: Demo site checks and browser tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -149,11 +152,32 @@ jobs:
       - name: Install
         working-directory: demo
         run: npm ci
+      - name: The files the demo needs are committed
+        run: |
+          set -e
+          for each in demo/site/index.html demo/site/app.mjs demo/site/styles.css \
+                      demo/site/tfidf.mjs demo/site/examples.json \
+                      demo/site/model/tfidf/model.json \
+                      demo/site/fonts/geist-variable.woff2 \
+                      demo/site/fonts/geist-mono-variable.woff2 demo/site/fonts/OFL.txt \
+                      demo/site/favicon.svg demo/site/favicon-32.png \
+                      demo/site/apple-touch-icon-180.png \
+                      demo/site/mark-on-light.svg demo/site/logo-on-light.svg; do
+            test -f "$each" || { echo "::error::missing $each"; exit 1; }
+          done
+          echo "model.json is $(stat -c%s demo/site/model/tfidf/model.json) bytes"
+      - name: The site asks for nothing off its own origin
+        working-directory: demo
+        run: node tools/off-origin.mjs site
       - name: Tests
         working-directory: demo
-        # The scoring logic, the window plan and the TF-IDF port, against the fixtures Python wrote.
-        # The Playwright tests are not run here: they need the converted weights, which are 172 MB
-        # and up and are never committed, so they would skip rather than pass.
+        # The scoring logic, the window plan, the TF-IDF port against the fixtures Python wrote,
+        # and the off-origin rule itself.
+        run: npm test
+      - name: The demo in a real browser
+        working-directory: demo
+        # Only the demo's own spec. browser.spec.mjs is left out: it needs the converted DeBERTa
+        # weights, which are 172 MB and up and are never committed, so it would skip, not pass.
         run: |
-          node --test tests/tokens.test.mjs
-          node --test tests/tfidf.test.mjs
+          npx playwright install --with-deps chromium
+          npx playwright test tests/demo.spec.mjs
